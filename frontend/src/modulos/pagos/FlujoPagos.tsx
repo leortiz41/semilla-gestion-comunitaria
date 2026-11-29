@@ -1,24 +1,8 @@
 import { useEffect,useState,type FormEvent } from 'react';
 import SelectorBuscable from './SelectorBuscable';
-const API=import.meta.env.VITE_API_URL||'http://localhost:3000/api';
-type Proyecto={id:string;nombre:string;presupuesto:number};
-type Proveedor={id:string;nombre:string};
-type Personal={id:string;proyectoId:string;nombre:string;cargo:string;valor:number};
-type Opciones={proyectos:Proyecto[];proveedores:Proveedor[];personal:Personal[]};
-type Solicitud={id:string;proyecto:string;concepto:string;fecha:string;monto:number;estado:string;proveedor:string|null;contratado:string|null;reservado:number;confirmado:number};
-type Abono={id:string;solicitudId:string;proyecto:string;monto:number;estado:string;fecha:string};
-type Contrato={id:string;proyecto:string;persona:string;cargo:string;valor:number;estado:string};
-type Resumen={solicitudes:Solicitud[];pagos:Abono[];contratos:Contrato[]};
-async function api<T>(token:string,ruta:string,opciones:RequestInit={}):Promise<T>{
- const r=await fetch(`${API}/pagos${ruta}`,{...opciones,cache:'no-store',headers:{
-  Authorization:`Bearer ${token}`,'Content-Type':'application/json',...opciones.headers,
- }});
- if(!r.ok){const d=await r.json().catch(()=>({})) as {message?:string};throw Error(d.message||'No se completó la operación.');}
- return r.json() as Promise<T>;
-}
-const fechaSolicitud=(valor:string)=>{const partes=/^(\d{4})-(\d{2})-(\d{2})$/.exec(valor||'');return partes?`${partes[3]}/${partes[2]}/${partes[1]}`:'Sin fecha registrada';};
-const saldo=(s:Solicitud)=>Math.max(0,Math.round(s.monto*100)-Math.round(s.reservado*100))/100;
-const dinero=(n:number)=>new Intl.NumberFormat('es-HN',{style:'currency',currency:'HNL'}).format(n);
+import {solicitarPagos as api} from './servicios/pagos.api';
+import type {Opciones,Resumen} from './tipos/pagos.types';
+import {fechaSolicitud,saldo,dinero} from './utilidades/formatoFinanciero';
 export default function FlujoPagos({token,puedeSolicitar,puedeGestionar,onActualizar,vista='solicitudes'}:{
  token:string;puedeSolicitar:boolean;puedeGestionar:boolean;onActualizar:()=>void;vista?:'solicitudes'|'desembolsos';
 }){
