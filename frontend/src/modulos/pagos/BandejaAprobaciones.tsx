@@ -6,6 +6,7 @@ type Solicitud={
  proveedor:string|null;contratado:string|null;fecha:string;
  solicitante:string|null;solicitanteId:string|null;revisor:string|null;
  revisadoEn:string|null;motivoRevision:string|null;
+ presupuesto:number;comprometido:number;
 };
 type Vista='pendientes'|'aprobadas'|'rechazadas'|'historial';
 const estados:Record<Vista,string[]>={
@@ -104,6 +105,12 @@ export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:
     {s.revisor&&<p><strong>Revisó:</strong> {s.revisor}</p>}
     {s.revisadoEn&&<p><strong>Fecha de revisión:</strong> {new Date(s.revisadoEn).toLocaleString('es-HN')}</p>}
     {s.motivoRevision&&<p><strong>Motivo:</strong> {s.motivoRevision}</p>}
+    {s.estado==='SOLICITADA'&&<div className="pagos-indicadores">
+     <article><span>Presupuesto asignado</span><strong>{dinero(s.presupuesto)}</strong></article>
+     <article><span>Comprometido</span><strong>{dinero(s.comprometido)}</strong></article>
+     <article><span>Disponible</span><strong>{dinero(s.presupuesto-s.comprometido)}</strong></article>
+     <article><span>Saldo después de aprobar</span><strong>{dinero(s.presupuesto-s.comprometido-s.monto)}</strong></article>
+    </div>}
     {puedeGestionar&&vista==='pendientes'&&<div className="pagos-bandeja__revision">
      <label htmlFor={`pagos-motivo-${s.id}`}>Observaciones o motivo del rechazo
       <textarea id={`pagos-motivo-${s.id}`} maxLength={2000} rows={2}
@@ -111,7 +118,7 @@ export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:
        onChange={e=>setMotivos(actual=>({...actual,[s.id]:e.target.value}))}/>
      </label>
      <div className="pagos-bandeja__acciones">
-      <button type="button" disabled={procesando!==null||!s.solicitanteId}
+      <button type="button" disabled={procesando!==null||!s.solicitanteId||!Number.isFinite(s.presupuesto)||Math.round(s.presupuesto*100)<=0||Math.round(s.comprometido*100)+Math.round(s.monto*100)>Math.round(s.presupuesto*100)}
        title={!s.solicitanteId?'No se puede aprobar una solicitud sin solicitante registrado.':undefined}
        onClick={()=>void revisar(s,'APROBADA')}>Aprobar</button>
       <button type="button" disabled={procesando!==null||!motivos[s.id]?.trim()||!s.solicitanteId}
