@@ -36,7 +36,7 @@ export async function consultarResumenPagos(pool: Consultable, organizacionId: s
     pool.query(
       `SELECT pa.id,pa.solicitud_pago_id AS "solicitudId",pa.monto::float8 AS monto,
          pa.fecha_pago::text AS fecha,pa.estado_pago AS estado,pa.metodo_pago AS metodo,
-         pa.referencia,p.nombre AS proyecto
+         pa.referencia,pa.fecha_entrega::text AS "fechaEntrega",pa.receptor_entrega AS receptor,pa.autoconfirmado,p.nombre AS proyecto
        FROM pagos pa JOIN solicitudes_pago sp ON sp.id=pa.solicitud_pago_id
        JOIN proyectos p ON p.id=sp.proyecto_id
        JOIN comunidades c ON c.id=p.comunidad_id AND c.organizacion_id=$1
