@@ -5,7 +5,7 @@ type Proyecto={id:string;nombre:string;presupuesto:number};
 type Proveedor={id:string;nombre:string};
 type Personal={id:string;proyectoId:string;nombre:string;cargo:string;valor:number};
 type Opciones={proyectos:Proyecto[];proveedores:Proveedor[];personal:Personal[]};
-type Solicitud={id:string;proyecto:string;concepto:string;monto:number;estado:string;proveedor:string|null;contratado:string|null;reservado:number;confirmado:number};
+type Solicitud={id:string;proyecto:string;concepto:string;fecha:string;monto:number;estado:string;proveedor:string|null;contratado:string|null;reservado:number;confirmado:number};
 type Abono={id:string;solicitudId:string;proyecto:string;monto:number;estado:string;fecha:string};
 type Contrato={id:string;proyecto:string;persona:string;cargo:string;valor:number;estado:string};
 type Resumen={solicitudes:Solicitud[];pagos:Abono[];contratos:Contrato[]};
@@ -16,6 +16,7 @@ async function api<T>(token:string,ruta:string,opciones:RequestInit={}):Promise<
  if(!r.ok){const d=await r.json().catch(()=>({})) as {message?:string};throw Error(d.message||'No se completó la operación.');}
  return r.json() as Promise<T>;
 }
+const fechaSolicitud=(valor:string)=>{const partes=/^(\d{4})-(\d{2})-(\d{2})$/.exec(valor||'');return partes?`${partes[3]}/${partes[2]}/${partes[1]}`:'Sin fecha registrada';};
 const saldo=(s:Solicitud)=>Math.max(0,Math.round(s.monto*100)-Math.round(s.reservado*100))/100;
 const dinero=(n:number)=>new Intl.NumberFormat('es-HN',{style:'currency',currency:'HNL'}).format(n);
 export default function FlujoPagos({token,puedeSolicitar,puedeGestionar,onActualizar,vista='solicitudes'}:{
@@ -132,10 +133,10 @@ export default function FlujoPagos({token,puedeSolicitar,puedeGestionar,onActual
     <div className="pagos-flujo__acciones"><button disabled={guardando} type="submit">Registrar abono</button><button type="button" onClick={()=>setFormulario(null)}>Cancelar</button></div>
    </form>}
   </div>}
-  {resumen&&vista==='solicitudes'&&<><h3>Solicitudes registradas</h3><div className="pagos-listado">{resumen.solicitudes.map(s=><article key={s.id}><strong>{s.concepto}</strong><span>{s.proyecto} · {s.proveedor||s.contratado||'Sin beneficiario'}</span><span>{dinero(s.monto)} · {s.estado}</span></article>)}</div></>}
+  {resumen&&vista==='solicitudes'&&<><h3>Solicitudes registradas</h3><div className="pagos-listado">{resumen.solicitudes.map(s=><article key={s.id}><strong>{s.concepto}</strong><span>{s.proyecto} · {s.proveedor||s.contratado||'Sin beneficiario'}</span><span>Fecha de solicitud: {fechaSolicitud(s.fecha)}</span><span>{dinero(s.monto)} · {s.estado}</span></article>)}</div></>}
   {resumen&&vista==='desembolsos'&&<>
    <h3>Solicitudes autorizadas</h3>
-   <div className="pagos-listado">{resumen.solicitudes.filter(s=>s.estado==='APROBADA').map(s=><article key={s.id}><strong>{s.concepto}</strong><span>{s.proyecto} · {s.proveedor||s.contratado||'Sin beneficiario'}</span><span>Autorizado: {dinero(s.monto)}</span><span>Registrado sin confirmar: {dinero(Math.max(0,s.reservado-s.confirmado))}</span><span>Confirmado: {dinero(s.confirmado)}</span><span>Disponible para registrar: {dinero(saldo(s))}</span>{puedeGestionar&&<button disabled={saldo(s)<=0||guardando} type="button" onClick={()=>{setAbono({solicitudId:s.id,monto:'',metodo:'TRANSFERENCIA',referencia:''});setFormulario('abono');}}>Registrar desembolso</button>}</article>)}</div>
+   <div className="pagos-listado">{resumen.solicitudes.filter(s=>s.estado==='APROBADA').map(s=><article key={s.id}><strong>{s.concepto}</strong><span>{s.proyecto} · {s.proveedor||s.contratado||'Sin beneficiario'}</span><span>Fecha de solicitud: {fechaSolicitud(s.fecha)}</span><span>Autorizado: {dinero(s.monto)}</span><span>Registrado sin confirmar: {dinero(Math.max(0,s.reservado-s.confirmado))}</span><span>Confirmado: {dinero(s.confirmado)}</span><span>Disponible para registrar: {dinero(saldo(s))}</span>{puedeGestionar&&<button disabled={saldo(s)<=0||guardando} type="button" onClick={()=>{setAbono({solicitudId:s.id,monto:'',metodo:'TRANSFERENCIA',referencia:''});setFormulario('abono');}}>Registrar desembolso</button>}</article>)}</div>
    <h3>Desembolsos pendientes de confirmación</h3>
    <div className="pagos-listado">{resumen.pagos.filter(p=>p.estado==='REGISTRADO').map(p=><article key={p.id}>
     <strong>{dinero(p.monto)}</strong><span>{p.proyecto} · {p.fecha}</span><span>{p.estado}</span>
