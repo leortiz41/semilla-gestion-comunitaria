@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { databasePool } from '../config/database.js';
 import { authenticateAccessToken,requirePermission,requireRole } from '../middleware/auth.middleware.js';
 import { esUuid } from '../domain/expediente.js';
+import { autorizarRevisionPago } from '../domain/autorizacion-pagos.js';
 import { importeValido, presupuestoDisponible, abonoDentroDelSaldo, solicitudTotalmentePagada } from '../domain/controles-financieros.js';
 
 export const pagosOperacionesRouter=Router();
@@ -122,8 +123,20 @@ pagosOperacionesRouter.post('/solicitudes/:id/revisar',...gestionar,async(req,re
     WHERE sp.id=$1 FOR UPDATE OF sp,p`,[id,req.auth!.organizacionId]);
   const solicitudPago=rows[0];
   if(!solicitudPago){await clienteTransaccion.query('ROLLBACK');res.status(404).json({message:'Solicitud no disponible.'});return;}
-  if(solicitudPago.estado!=='SOLICITADA'||!solicitudPago.autor||solicitudPago.autor===req.auth!.sub){
-   await clienteTransaccion.query('ROLLBACK');res.status(409).json({message:'Solicitud ya revisada, sin autor, o autoaprobación no permitida.'});return;
+  const decisionRevision = autorizarRevisionPago({
+   estadoActual:solicitudPago.estado,
+   solicitanteId:solicitudPago.autor,
+   revisorId:req.auth!.sub,
+   rolesVigentes:req.auth!.roles,
+  });
+  if(decisionRevision!=='PERMITIDA'){
+   const mensajes:Record<Exclude<typeof decisionRevision,'PERMITIDA'>,string>={
+    ESTADO_INVALIDO:'La solicitud ya fue revisada y no puede volver a procesarse.',
+    SIN_AUTOR:'La solicitud no tiene un solicitante registrado.',
+    AUTOAPROBACION_RESTRINGIDA:'Para COORDINADOR, la solicitud debe revisarla otro usuario. El rol ADMINISTRADOR puede revisar su propia solicitud.',
+   };
+   await clienteTransaccion.query('ROLLBACK');
+   res.status(409).json({message:mensajes[decisionRevision]});return;
   }
   // Control presupuestario: no aprobar sin presupuesto asignado y disponible.
   if(estado==='APROBADA'){
@@ -136,7 +149,7 @@ pagosOperacionesRouter.post('/solicitudes/:id/revisar',...gestionar,async(req,re
   await clienteTransaccion.query(`UPDATE solicitudes_pago SET estado=$2, revisado_por_usuario_id=$3,
     revisado_en=NOW(),fecha_confirmacion=CASE WHEN $2='APROBADA' THEN CURRENT_DATE ELSE NULL END,
     motivo_revision=NULLIF($4,''),actualizado_en=NOW() WHERE id=$1`,[id,estado,req.auth!.sub,motivo]);
-  await auditar(clienteTransaccion,req.auth!.sub,'REVISAR_SOLICITUD','solicitudes_pago',id,{estado,motivo});
+  await auditar(clienteTransaccion,req.auth!.sub,'REVISAR_SOLICITUD','solicitudes_pago',id,{estado,motivo,autoRevision:solicitudPago.autor===req.auth!.sub,rolAdministrador:req.auth!.roles.includes('ADMINISTRADOR')});
   await clienteTransaccion.query('COMMIT');res.json({id,estado});
  }catch(error){await clienteTransaccion.query('ROLLBACK');console.error('Error revisando pago:',error);
   res.status(500).json({message:'No se pudo revisar la solicitud.'});
