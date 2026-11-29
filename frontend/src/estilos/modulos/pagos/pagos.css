@@ -81,3 +81,17 @@
 .pagos-selector-buscable__opciones>button:hover,.pagos-selector-buscable__opciones>button.activo{background:#e9f3e8;color:#1d5430}
 .pagos-selector-buscable__opciones>button[aria-selected=true]{font-weight:700}
 .pagos-selector-buscable__sin-resultados,.pagos-selector-buscable__opciones>small{display:block;padding:.8rem;color:#6a756b;font-size:.85rem}
+
+
+/* La bandeja usa el ancho real del panel, no el ancho de la ventana. */
+.pagos-bandeja{min-width:0;grid-template-columns:minmax(0,1fr)}
+.pagos-bandeja>.pagos-listado{grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));align-items:start}
+.pagos-bandeja>.pagos-listado>.pagos-bandeja__solicitud{min-width:0;grid-template-columns:minmax(0,1fr);align-content:start;overflow-wrap:anywhere}
+.pagos-bandeja__cabecera>strong{min-width:0;flex:1 1 100%;line-height:1.5}
+.pagos-bandeja__cabecera>span{justify-self:start;flex:0 0 auto}
+.pagos-bandeja__solicitud>.pagos-indicadores{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:.55rem;margin:.45rem 0;min-width:0}
+.pagos-bandeja__solicitud>.pagos-indicadores>article{padding:.7rem;min-width:0;grid-template-columns:minmax(0,1fr);align-content:start;background:#f4f8f2;gap:.3rem}
+.pagos-bandeja__solicitud>.pagos-indicadores>article>span{font-size:.78rem;line-height:1.35;overflow-wrap:normal}
+.pagos-bandeja__solicitud>.pagos-indicadores>article>strong{font-size:1.05rem;line-height:1.4;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pagos-bandeja__revision{min-width:0;grid-template-columns:minmax(0,1fr)}
+.pagos-bandeja__acciones>button{max-width:100%;white-space:normal}
