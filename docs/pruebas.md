@@ -24,9 +24,9 @@ Se priorizan las áreas cuyo fallo produciría accesos indebidos, pérdida de in
 
 **Integración.** Ejecutar SQL y transacciones sobre PostgreSQL embebido (PGlite) con datos descartables; cubrir restricciones por tenant, sumatorias de pagos, auditoría y rollback. La prueba monetaria de semana 7 usa tablas mínimas de `NUMERIC(14,2)` para verificar cálculos SQL sin afirmar cobertura del router financiero real. La integración multitenant existente es `backend/tests/plataforma-aislamiento-multitenant-integration.test.ts` e incluye migraciones reales de permisos.
 
-**E2E a nivel API.** `backend/tests/autorizacion-regresion.test.ts` y `backend/tests/plataforma-aislamiento-multitenant-integration.test.ts` recorren peticiones HTTP a Express, autenticación y persistencia PGlite, verificando rechazo de JWT engañoso y pérdida/restauración de permisos en A sin afectar B. Son recorridos API integrados; **no equivalen a un recorrido E2E de interfaz de navegador**. El recorrido completo de pagos, desde solicitud hasta confirmación, tampoco dispone aún de E2E automatizado y **permanece requisito abierto**.
+**E2E del flujo central de Proyectos a nivel API.** `backend/tests/avances-actividad.test.ts` monta el router real de actividades de Proyectos en un servidor Express temporal con PGlite y credenciales de usuarios. La prueba `HU-12: conserva avances legados y audita estados, permisos, resultados e aislamiento` recorre el registro de avances, envío a revisión, validación/devolución con un revisor distinto, corrección, control de metas, lectura de resultados y aislamiento entre organizaciones. Su ejecución se incluye en `npm run test:expedientes`. Esta prueba cubre el flujo central **de extremo a extremo a nivel API y persistencia**, no la interacción gráfica del navegador. Como cobertura complementaria, `backend/tests/autorizacion-regresion.test.ts` y `backend/tests/plataforma-aislamiento-multitenant-integration.test.ts` prueban autorización HTTP y aislamiento. El E2E específico del tercer flujo de Pagos (solicitud a confirmación) permanece pendiente.
 
-**Calidad en CI.** `.github/workflows/calidad-semana-7.yml` se dispara sin filtros para cada `push` y `pull_request`, ejecuta `npm ci`, compilación TypeScript y pruebas de backend, además de compilación frontend. Los workflows históricos con filtros continúan disponibles. No incluir credenciales de producción en pruebas. No usar Neon Production, Render Production ni R2 privado para pruebas destructivas.
+**Calidad en CI.** `.github/workflows/calidad-semana-7.yml` se dispara sin filtros para cada `push` y `pull_request`. El backend ejecuta `npm ci`, compilación y pruebas. El frontend utiliza **temporalmente** `npm install --no-audit --no-fund`, como el CI histórico; se verificó que `npm ci` falla porque el lockfile frontend no está sincronizado con las dependencias Tiptap de `package.json`. Sincronizar y versionar el lockfile para volver a `npm ci` es una deuda de reproducibilidad identificada. Los workflows históricos con filtros continúan disponibles. No incluir credenciales de producción en pruebas. No usar Neon Production, Render Production ni R2 privado para pruebas destructivas.
 
 ### Comandos reproducibles
 
@@ -36,7 +36,7 @@ npm ci
 npm run build
 npm run test:expedientes
 cd ../frontend
-npm ci
+npm install --no-audit --no-fund
 npm run build
 ```
 
@@ -72,5 +72,5 @@ El workflow por sí solo **no protege `main`**. En GitHub, configurar Rulesets o
 ## 5. Criterios de cierre y límites
 
 - **Cumplido parcialmente:** estrategia documentada, pruebas unitarias y de integración monetarias, integración de autorización real y workflow por cada evento.
-- **Pendiente de verificación:** protección efectiva de `main`, E2E completo del tercer flujo con interfaz o API productiva, PR fusionado y despliegue de tercer flujo en producción, release `semana-7`.
+- **Pendiente de verificación:** protección efectiva de `main`, E2E específico de Pagos, PR fusionado y despliegue del tercer flujo en producción, release `semana-7`, lockfile frontend sincronizado. El flujo central de Proyectos tiene E2E a nivel API con PostgreSQL embebido.
 - Nunca insertar datos de prueba en Neon Production. No generar una versión/release basada en `develop` y presentarla como despliegue de `main`.
