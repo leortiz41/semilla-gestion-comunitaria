@@ -17,7 +17,7 @@ async function api<T>(token:string,ruta:string,opciones:RequestInit={}):Promise<
 }
 const dinero=(n:number)=>new Intl.NumberFormat('es-HN',{style:'currency',currency:'HNL'}).format(n);
 export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token:string;puedeSolicitar:boolean;puedeGestionar:boolean}){
- const [vista,setVista]=useState<'pagos'|'aprobaciones'|'proveedores'|'contratos'>('pagos');
+ const [vista,setVista]=useState<'pagos'|'aprobaciones'|'desembolsos'|'historial'|'proveedores'|'contratos'>('pagos');
  const [proveedores,setProveedores]=useState<Proveedor[]>([]);
  const [tipos,setTipos]=useState<TipoProveedor[]>([]);
  const [nuevoTipo,setNuevoTipo]=useState(false);
@@ -73,8 +73,10 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token
    <p className="pagina-modulo__descripcion">Gestioná los proveedores y consultá solicitudes, personal contratado y pagos vinculados a proyectos.</p>
   </header>
   <div className="pagos-pestanas" role="group" aria-label="Vistas financieras">
-   <button type="button" aria-pressed={vista==='pagos'} onClick={()=>setVista('pagos')}>Pagos y solicitudes</button>
+   <button type="button" aria-pressed={vista==='pagos'} onClick={()=>setVista('pagos')}>Solicitudes</button>
    {puedeGestionar&&<button type="button" aria-pressed={vista==='aprobaciones'} onClick={()=>setVista('aprobaciones')}>Bandeja de aprobaciones{resumen ? ` (${resumen.solicitudes.filter(s=>s.estado==='SOLICITADA').length})` : ''}</button>}
+   {puedeGestionar&&<button type="button" aria-pressed={vista==='desembolsos'} onClick={()=>setVista('desembolsos')}>Desembolsos</button>}
+   {puedeGestionar&&<button type="button" aria-pressed={vista==='historial'} onClick={()=>setVista('historial')}>Historial de pagos</button>}
    <button type="button" aria-pressed={vista==='proveedores'} onClick={()=>setVista('proveedores')}>Proveedores y contratistas</button>
    <button type="button" aria-pressed={vista==='contratos'} onClick={()=>setVista('contratos')}>Gestor de contratos</button>
   </div>
@@ -90,6 +92,8 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token
    <FlujoPagos token={token} puedeSolicitar={puedeSolicitar} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>
 
   </>}
+  {vista==='desembolsos'&&puedeGestionar&&<FlujoPagos key="desembolsos" vista="desembolsos" token={token} puedeSolicitar={false} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
+  {vista==='historial'&&puedeGestionar&&resumen&&<section><h2>Historial de pagos</h2><p>Movimientos recientes registrados y confirmados.</p><div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th>Fecha</th><th>Proyecto</th><th>Monto</th><th>Estado</th></tr></thead><tbody>{resumen.pagos.map(p=><tr key={p.id}><td>{p.fecha}</td><td>{p.proyecto}</td><td>{dinero(p.monto)}</td><td>{p.estado}</td></tr>)}</tbody></table></div>{!resumen.pagos.length&&<p>No hay pagos registrados.</p>}</section>}
   {vista==='aprobaciones'&&puedeGestionar&&<BandejaAprobaciones token={token} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
   {vista==='contratos'&&<GestorContratos token={token} puedeGestionar={puedeGestionar}/>}
   {vista==='proveedores'&&<>
