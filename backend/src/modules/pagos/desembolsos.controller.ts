@@ -1,3 +1,4 @@
+import {validarEntrega} from './confirmacion-pago.domain.js';
 import type {RequestHandler} from 'express';
 import {databasePool} from '../../config/database.js';
 import {esUuid} from '../../domain/expediente.js';
@@ -13,5 +14,6 @@ export const confirmarAbono:RequestHandler=async(req,res)=>{
  const id=req.params.id;
  if(typeof id!=='string'||!esUuid(id)){res.status(400).json({message:'Abono no válido.'});return;}
  if(!databasePool){res.status(503).json({message:'Base no disponible.'});return;}
- try{res.json(await confirmarDesembolso(databasePool,req.auth!,id));}catch(error){if(error instanceof ErrorDesembolso){res.status(error.status).json({message:error.message});return;}console.error('Error confirmando abono:',error);res.status(500).json({message:'No se pudo confirmar el abono.'});}
+ if(!validarEntrega(req.body)){res.status(400).json({message:'Completá fecha efectiva, receptor y observaciones válidas.'});return;}
+ try{res.json(await confirmarDesembolso(databasePool,req.auth!,id,req.body));}catch(error){if(error instanceof ErrorDesembolso){res.status(error.status).json({message:error.message});return;}console.error('Error confirmando abono:',error);res.status(500).json({message:'No se pudo confirmar el abono.'});}
 };
