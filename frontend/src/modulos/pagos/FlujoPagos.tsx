@@ -1,3 +1,4 @@
+import FormularioConfirmacion from './formularios/FormularioConfirmacion';
 import {useState} from 'react';
 import EvidenciasDesembolso from './componentes/EvidenciasDesembolso';
 import {useFlujoPagos} from './hooks/useFlujoPagos';
@@ -9,9 +10,11 @@ import FormularioDesembolso from './formularios/FormularioDesembolso';
 export default function FlujoPagos({token,puedeSolicitar,puedeGestionar,onActualizar,vista='solicitudes'}:{
  token:string;puedeSolicitar:boolean;puedeGestionar:boolean;onActualizar:()=>void;vista?:'solicitudes'|'desembolsos';
 }){
+ const [pagoConfirmar,setPagoConfirmar]=useState<string|null>(null);
  const [pagoDocumental,setPagoDocumental]=useState<string|null>(null);
  const flujo=useFlujoPagos(token,onActualizar);
  const {opciones,resumen,cargando,error,mensaje,guardando,formulario,setFormulario,setAbono,ejecutar}=flujo;
+ const seleccionado=resumen?.pagos.find(p=>p.id===pagoConfirmar&&p.estado==='REGISTRADO');
  return <section className="pagos-flujo" aria-label="Ciclo de pagos por proyecto">
   <div className="pagos-flujo__cabecera">
    <h2>{vista==='desembolsos'?'Gestión de desembolsos':'Gestión de contrataciones y solicitudes'}</h2>
@@ -36,7 +39,8 @@ export default function FlujoPagos({token,puedeSolicitar,puedeGestionar,onActual
    <h3>Solicitudes autorizadas</h3>
    <div className="pagos-listado">{resumen.solicitudes.filter(s=>s.estado==='APROBADA').map(s=><TarjetaSolicitud key={s.id} solicitud={s} autorizada guardando={guardando} onRegistrar={puedeGestionar?()=>{setAbono({solicitudId:s.id,monto:'',metodo:'TRANSFERENCIA',referencia:''});setFormulario('abono');}:undefined}/>)}</div>
    <h3>Desembolsos pendientes de confirmación</h3>
-   <div className="pagos-listado">{resumen.pagos.filter(p=>p.estado==='REGISTRADO').map(p=><TarjetaDesembolso key={p.id} pago={p} guardando={guardando} onEvidencias={puedeGestionar?()=>setPagoDocumental(p.id):undefined} onConfirmar={puedeGestionar?()=>{if(window.confirm('¿Verificaste que el dinero fue entregado al beneficiario?'))void ejecutar(`/abonos/${p.id}/confirmar`,{},'Abono confirmado y contabilizado.');}:undefined}/>)}
+   {seleccionado&&puedeGestionar&&<FormularioConfirmacion key={seleccionado.id} token={token} pago={seleccionado} guardando={guardando} onCancelar={()=>setPagoConfirmar(null)} onConfirmar={async d=>{const ok=await ejecutar(`/abonos/${seleccionado.id}/confirmar`,d,'Abono confirmado y contabilizado.');if(ok)setPagoConfirmar(null);return ok;}}/>}
+   <div className="pagos-listado">{resumen.pagos.filter(p=>p.estado==='REGISTRADO').map(p=><TarjetaDesembolso key={p.id} pago={p} guardando={guardando} onEvidencias={puedeGestionar?()=>setPagoDocumental(p.id):undefined} onConfirmar={puedeGestionar?()=>{setPagoDocumental(null);setPagoConfirmar(p.id);}:undefined}/>)}
    {pagoDocumental&&puedeGestionar&&<EvidenciasDesembolso key={pagoDocumental} token={token} pagoId={pagoDocumental} editable={resumen.pagos.some(p=>p.id===pagoDocumental&&p.estado==='REGISTRADO')} onCerrar={()=>setPagoDocumental(null)}/>}
    {!resumen.pagos.length&&<p>Aún no se han registrado abonos.</p>}</div>
   </>}
