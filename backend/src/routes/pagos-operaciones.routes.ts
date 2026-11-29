@@ -3,7 +3,9 @@ import { databasePool } from '../config/database.js';
 import { authenticateAccessToken,requirePermission,requireRole } from '../middleware/auth.middleware.js';
 import { esUuid } from '../domain/expediente.js';
 import { crearSolicitud,revisarSolicitud } from '../modules/pagos/solicitudes.controller.js';
-import { importeValido, abonoDentroDelSaldo, solicitudTotalmentePagada } from '../domain/controles-financieros.js';
+import { importeValido } from '../domain/controles-financieros.js';
+
+import { registrarAbono,confirmarAbono } from '../modules/pagos/desembolsos.controller.js';
 
 export const pagosOperacionesRouter=Router();
 pagosOperacionesRouter.use(
@@ -76,78 +78,5 @@ pagosOperacionesRouter.post('/contratos',...gestionar,async(req,res)=>{
 pagosOperacionesRouter.post('/solicitudes',...solicitar,crearSolicitud);
 pagosOperacionesRouter.post('/solicitudes/:id/revisar',...gestionar,revisarSolicitud);
 
-// Registro administrativo de un abono: sin transferencia bancaria externa.
-pagosOperacionesRouter.post('/solicitudes/:id/abonos',...gestionar,async(req,res)=>{
- const id=req.params.id,datosSolicitud=req.body||{};
- if(!esUuid(id)||!dinero(datosSolicitud.monto)||!['EFECTIVO','TRANSFERENCIA','CHEQUE','OTRO'].includes(datosSolicitud.metodo)||
-    (datosSolicitud.referencia!=null&&(typeof datosSolicitud.referencia!=='string'||datosSolicitud.referencia.length>120))){
-  res.status(400).json({message:'Importe, método o referencia inválidos.'});return;
- }
- if(!databasePool){res.status(503).json({message:'Base no disponible.'});return;}
- const clienteTransaccion=await databasePool.connect();
- try{
-  await clienteTransaccion.query('BEGIN');
-  const {rows}=await clienteTransaccion.query(`SELECT sp.id,sp.estado,sp.valor_solicitado::float8 AS monto
-    FROM solicitudes_pago sp JOIN proyectos p ON p.id=sp.proyecto_id
-    JOIN comunidades c ON c.id=p.comunidad_id AND c.organizacion_id=$2
-    WHERE sp.id=$1 FOR UPDATE OF sp`,[id,req.auth!.organizacionId]);
-  if(!rows[0]||!['APROBADA','PAGADA'].includes(rows[0].estado)){
-   await clienteTransaccion.query('ROLLBACK');res.status(409).json({message:'Solicitud no aprobada.'});return;
-  }
-  const {rows:totales}=await clienteTransaccion.query(`SELECT COALESCE(SUM(monto),0)::float8 AS reservado
-    FROM pagos WHERE solicitud_pago_id=$1 AND estado_pago<>'ANULADO'`,[id]);
-  if(!abonoDentroDelSaldo(rows[0].monto, totales[0].reservado, datosSolicitud.monto)){
-   await clienteTransaccion.query('ROLLBACK');res.status(409).json({message:'El abono supera el saldo autorizado.'});return;
-  }
-  const {rows:pagos}=await clienteTransaccion.query(`INSERT INTO pagos
-    (solicitud_pago_id,tipo_pago,monto,metodo_pago,referencia,registrado_por_usuario_id)
-    VALUES($1,'ABONO',$2,$3,NULLIF($4,''),$5) RETURNING id`,
-    [id,datosSolicitud.monto,datosSolicitud.metodo,typeof datosSolicitud.referencia==='string'?datosSolicitud.referencia.trim():'',req.auth!.sub]);
-  await auditar(clienteTransaccion,req.auth!.sub,'REGISTRAR_ABONO','pagos',pagos[0].id,{solicitudId:id,monto:datosSolicitud.monto});
-  await clienteTransaccion.query('COMMIT');res.status(201).json({id:pagos[0].id,estado:'REGISTRADO'});
- }catch(error){await clienteTransaccion.query('ROLLBACK');console.error('Error registrando abono:',error);
-  res.status(500).json({message:'No se pudo registrar el abono.'});
- }finally{clienteTransaccion.release();}
-});
-
-pagosOperacionesRouter.post('/abonos/:id/confirmar',...gestionar,async(req,res)=>{
- const id=req.params.id;
- if(!esUuid(id)){res.status(400).json({message:'Abono no válido.'});return;}
- if(!databasePool){res.status(503).json({message:'Base no disponible.'});return;}
- const clienteTransaccion=await databasePool.connect();
- try{
-  await clienteTransaccion.query('BEGIN');
-  // Bloquear la solicitud primero para serializar confirmaciones concurrentes.
-  const {rows:datos}=await clienteTransaccion.query(`SELECT sp.id AS solicitud_id
-    FROM pagos pa JOIN solicitudes_pago sp ON sp.id=pa.solicitud_pago_id
-    JOIN proyectos p ON p.id=sp.proyecto_id JOIN comunidades c ON c.id=p.comunidad_id
-    WHERE pa.id=$1 AND c.organizacion_id=$2`,[id,req.auth!.organizacionId]);
-  if(!datos[0]){await clienteTransaccion.query('ROLLBACK');res.status(404).json({message:'Abono no disponible.'});return;}
-  const solicitudId=datos[0].solicitud_id;
-  const {rows:solicitudes}=await clienteTransaccion.query(
-    'SELECT id,estado,valor_solicitado::float8 AS monto FROM solicitudes_pago WHERE id=$1 FOR UPDATE',
-    [solicitudId]);
-  const {rows:abonos}=await clienteTransaccion.query(`SELECT id,estado_pago,monto::float8 AS monto,
-     registrado_por_usuario_id AS autor FROM pagos WHERE id=$1 AND solicitud_pago_id=$2 FOR UPDATE`,[id,solicitudId]);
-  const abono=abonos[0],solicitud=solicitudes[0];
-  if(!abono||abono.estado_pago!=='REGISTRADO'||abono.autor===req.auth!.sub||!abono.autor||
-    !['APROBADA','PAGADA'].includes(solicitud.estado)){
-   await clienteTransaccion.query('ROLLBACK');res.status(409).json({message:'No se puede confirmar este abono o existe autoaprobación.'});return;
-  }
-  const {rows:sumas}=await clienteTransaccion.query(`SELECT COALESCE(SUM(monto),0)::float8 AS total
-    FROM pagos WHERE solicitud_pago_id=$1 AND estado_pago='CONFIRMADO'`,[solicitudId]);
-  if(!abonoDentroDelSaldo(solicitud.monto, sumas[0].total, abono.monto)){
-   await clienteTransaccion.query('ROLLBACK');res.status(409).json({message:'El abono supera el monto autorizado.'});return;
-  }
-  await clienteTransaccion.query(`UPDATE pagos SET estado_pago='CONFIRMADO',confirmado_por_usuario_id=$2,
-    confirmado_en=NOW(),actualizado_en=NOW() WHERE id=$1`,[id,req.auth!.sub]);
-  if(solicitudTotalmentePagada(solicitud.monto, sumas[0].total, abono.monto)){
-   await clienteTransaccion.query(`UPDATE solicitudes_pago SET estado='PAGADA',actualizado_en=NOW()
-     WHERE id=$1`,[solicitudId]);
-  }
-  await auditar(clienteTransaccion,req.auth!.sub,'CONFIRMAR_ABONO','pagos',id,{solicitudId:solicitudId,monto:abono.monto});
-  await clienteTransaccion.query('COMMIT');res.json({id,estado:'CONFIRMADO'});
- }catch(error){await clienteTransaccion.query('ROLLBACK');console.error('Error confirmando abono:',error);
-  res.status(500).json({message:'No se pudo confirmar el abono.'});
- }finally{clienteTransaccion.release();}
-});
+pagosOperacionesRouter.post('/solicitudes/:id/abonos',...gestionar,registrarAbono);
+pagosOperacionesRouter.post('/abonos/:id/confirmar',...gestionar,confirmarAbono);
