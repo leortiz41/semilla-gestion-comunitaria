@@ -15,7 +15,7 @@ export default function FormularioDesembolso({flujo}:{flujo:ReturnType<typeof us
      <option value="TRANSFERENCIA">Transferencia</option><option value="EFECTIVO">Efectivo</option><option value="CHEQUE">Cheque</option><option value="OTRO">Otro</option>
     </select></label>
     <label>Referencia<input maxLength={120} value={abono.referencia} onChange={e=>setAbono({...abono,referencia:e.target.value})}/></label>
-    <p className="pagos-nota">Registrar no significa confirmar ni transferir fondos. La confirmación requiere otro usuario autorizado.</p>
+    <p className="pagos-nota">Registrar no significa confirmar ni transferir fondos. La confirmación requiere evidencia y un usuario autorizado.</p>
     <div className="pagos-flujo__acciones"><button disabled={guardando} type="submit">Registrar abono</button><button type="button" onClick={()=>setFormulario(null)}>Cancelar</button></div>
    </form>;
 }
