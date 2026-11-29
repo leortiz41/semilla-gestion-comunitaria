@@ -1,0 +1,11 @@
+export type Proyecto={id:string;nombre:string;presupuesto:number};
+export type ProveedorOpcion={id:string;nombre:string};
+export type Personal={id:string;proyectoId:string;nombre:string;cargo:string;valor:number};
+export type Opciones={proyectos:Proyecto[];proveedores:ProveedorOpcion[];personal:Personal[]};
+export type Solicitud={id:string;proyecto:string;concepto:string;fecha:string;monto:number;estado:string;proveedor:string|null;contratado:string|null;reservado:number;confirmado:number;solicitante:string|null;solicitanteId:string|null;revisor:string|null;revisadoEn:string|null;motivoRevision:string|null;presupuesto:number;comprometido:number};
+export type Abono={id:string;solicitudId:string;proyecto:string;monto:number;estado:string;fecha:string};
+export type Contrato={id:string;proyecto:string;persona:string;cargo:string;valor:number;estado:string};
+export type Resumen={solicitudes:Solicitud[];pagos:Abono[];contratos:Contrato[]};
+export type TipoProveedor={codigo:string;nombre:string;descripcion:string|null};
+export type Proveedor={id:string;nombre:string;tipo:string;categoria:string|null;telefono:string|null;email:string|null;rtn:string|null;propietario:string|null;direccion:string|null;observaciones:string|null;activo:boolean};
+export type Formulario={nombre:string;tipo:string;categoria:string;telefono:string;email:string;rtn:string;propietario:string;direccion:string;observaciones:string;activo:boolean};
