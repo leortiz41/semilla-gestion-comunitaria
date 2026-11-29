@@ -170,3 +170,24 @@ export function diagnosticarErrorR2(error: unknown): {categoria:string;codigo:st
   const codigoSeguro=/^[A-Za-z][A-Za-z0-9_]{0,79}$/.test(codigoIdentificado)?codigoIdentificado:'DESCONOCIDO';
   return {categoria,codigo:codigoSeguro,estado:inspeccion.estado};
 }
+
+/** Documentos financieros privados. No amplía los formatos de las API de fotografías. */
+export async function cargarDocumentoFinancieroR2(clave:string,mime:string,datos:Buffer){
+ validarClave(clave);
+ if(!/^organizaciones\/[^/]+\/pagos\/[^/]+\/[^/]+$/.test(clave)||!['application/pdf','image/jpeg','image/png'].includes(mime)||!datos.length||datos.length>10*1024*1024)throw new Error('Documento financiero inválido.');
+ const {cliente,bucket}=clienteR2();
+ try{await cliente.send(new PutObjectCommand({Bucket:bucket,Key:clave,Body:datos,ContentType:mime}));}finally{cliente.destroy();}
+}
+export async function leerDocumentoFinancieroR2(clave:string){
+ validarClave(clave);
+ if(!/^organizaciones\/[^/]+\/pagos\/[^/]+\/[^/]+$/.test(clave))throw new Error('Documento financiero inválido.');
+ const {cliente,bucket}=clienteR2();
+ try{
+ const salida=await cliente.send(new GetObjectCommand({Bucket:bucket,Key:clave}));
+ const mime=salida.ContentType?.split(';')[0]?.trim().toLowerCase()||'';
+ if(!salida.Body||!['application/pdf','image/jpeg','image/png'].includes(mime)||!salida.ContentLength||salida.ContentLength>10*1024*1024)throw new Error('Documento financiero inválido.');
+ const datos=await salida.Body.transformToByteArray();
+ if(!datos.length||datos.length>10*1024*1024)throw new Error('Documento financiero inválido.');
+ return {datos,mime};
+ }finally{cliente.destroy();}
+}
