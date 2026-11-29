@@ -17,8 +17,8 @@ async function api<T>(token:string,ruta:string,opciones:RequestInit={}):Promise<
  return r.json() as Promise<T>;
 }
 const dinero=(n:number)=>new Intl.NumberFormat('es-HN',{style:'currency',currency:'HNL'}).format(n);
-export default function FlujoPagos({token,puedeGestionar,onActualizar}:{
- token:string;puedeGestionar:boolean;onActualizar:()=>void;
+export default function FlujoPagos({token,puedeSolicitar,puedeGestionar,onActualizar}:{
+ token:string;puedeSolicitar:boolean;puedeGestionar:boolean;onActualizar:()=>void;
 }){
  const [opciones,setOpciones]=useState<Opciones|null>(null);
  const [resumen,setResumen]=useState<Resumen|null>(null);
@@ -55,7 +55,7 @@ export default function FlujoPagos({token,puedeGestionar,onActualizar}:{
   if(!solicitud.proyectoId||!solicitud.destinatarioId){
    setError('Seleccioná un proyecto y un beneficiario de los resultados de búsqueda.');return;
   }
-  const ok=await ejecutar('/solicitudes',{...solicitud,monto:Number(solicitud.monto)},'Solicitud registrada. Está pendiente de revisión por otra persona autorizada.');
+  const ok=await ejecutar('/solicitudes',{...solicitud,monto:Number(solicitud.monto)},'Solicitud registrada. Pendiente de revisión por COORDINADOR o ADMINISTRADOR.');
   if(ok)setFormulario(null);
  }
  async function enviarAbono(e:FormEvent){e.preventDefault();
@@ -72,10 +72,10 @@ export default function FlujoPagos({token,puedeGestionar,onActualizar}:{
   <div className="pagos-flujo__cabecera">
    <h2>Gestión de contrataciones y solicitudes</h2>
    <p>Proyecto → Contratación o proveedor → Solicitud → Autorización → Abonos confirmados.</p>
-   {puedeGestionar&&<div className="pagos-flujo__acciones">
-    <button type="button" onClick={()=>setFormulario('contrato')}>+ Contratar personal</button>
-    <button type="button" onClick={()=>setFormulario('solicitud')}>+ Solicitar pago</button>
-    <button type="button" onClick={()=>setFormulario('abono')}>+ Registrar abono</button>
+   {(puedeSolicitar||puedeGestionar)&&<div className="pagos-flujo__acciones">
+    {puedeGestionar&&<button type="button" onClick={()=>setFormulario('contrato')}>+ Contratar personal</button>}
+    {puedeSolicitar&&<button type="button" onClick={()=>setFormulario('solicitud')}>+ Solicitar pago</button>}
+    {puedeGestionar&&<button type="button" onClick={()=>setFormulario('abono')}>+ Registrar abono</button>}
    </div>}
   </div>
   {error&&<p role="alert" className="pagos-error">{error}</p>}
@@ -111,7 +111,7 @@ export default function FlujoPagos({token,puedeGestionar,onActualizar}:{
       :'No hay proveedores activos registrados en esta organización. Registralos en la pestaña Proveedores y contratistas.'}/> 
     <label>Concepto del pago *<input required maxLength={400} placeholder="Ej. Primer avance de construcción" value={solicitud.concepto} onChange={e=>setSolicitud({...solicitud,concepto:e.target.value})}/></label>
     <label>Monto solicitado (L) *<input required type="number" min=".01" step=".01" value={solicitud.monto} onChange={e=>setSolicitud({...solicitud,monto:e.target.value})}/></label>
-    <p className="pagos-nota">La solicitud no se paga automáticamente. Otra persona deberá aprobarla, verificando presupuesto.</p>
+    <p className="pagos-nota">La solicitud no se paga automáticamente. COORDINADOR o ADMINISTRADOR deberá revisarla y verificar el presupuesto.</p>
     <div className="pagos-flujo__acciones"><button disabled={guardando} type="submit">Enviar solicitud</button><button type="button" onClick={()=>setFormulario(null)}>Cancelar</button></div>
    </form>}
    {formulario==='abono'&&<form onSubmit={e=>void enviarAbono(e)}>
