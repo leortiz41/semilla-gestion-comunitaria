@@ -9,6 +9,7 @@ export const pagosOperacionesRouter=Router();
 pagosOperacionesRouter.use(
  authenticateAccessToken,requireRole('ADMINISTRADOR','COORDINADOR','CAMPO'),requirePermission('pagos.ver'),
 );
+const solicitar=[requireRole('ADMINISTRADOR','COORDINADOR','CAMPO'),requirePermission('pagos.ver')];
 const gestionar=[requireRole('ADMINISTRADOR','COORDINADOR'),requirePermission('pagos.gestionar')];
 const dinero = importeValido;
 const texto=(valor:unknown,longitudMaxima:number)=>typeof valor==='string'&&valor.trim().length>0&&valor.trim().length<=longitudMaxima;
@@ -72,7 +73,7 @@ pagosOperacionesRouter.post('/contratos',...gestionar,async(req,res)=>{
  }finally{clienteTransaccion.release();}
 });
 
-pagosOperacionesRouter.post('/solicitudes',...gestionar,async(req,res)=>{
+pagosOperacionesRouter.post('/solicitudes',...solicitar,async(req,res)=>{
  const datosSolicitud=req.body||{};
  if(!esUuid(datosSolicitud.proyectoId)||!texto(datosSolicitud.concepto,400)||!dinero(datosSolicitud.monto)||
     !['PROVEEDOR','PERSONAL'].includes(datosSolicitud.destinatarioTipo)||!esUuid(datosSolicitud.destinatarioId)){
