@@ -4,18 +4,10 @@ import BandejaAprobaciones from './BandejaAprobaciones';
 import GestorContratos from './GestorContratos';
 import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/pagos/pagos.css';
-const API=import.meta.env.VITE_API_URL||'http://localhost:3000/api';
-type TipoProveedor={codigo:string;nombre:string;descripcion:string|null};
-type Proveedor={id:string;nombre:string;tipo:string;categoria:string|null;telefono:string|null;email:string|null;rtn:string|null;propietario:string|null;direccion:string|null;observaciones:string|null;activo:boolean};
-type Formulario={nombre:string;tipo:string;categoria:string;telefono:string;email:string;rtn:string;propietario:string;direccion:string;observaciones:string;activo:boolean};
-type Resumen={solicitudes:{id:string;proyecto:string;concepto:string;monto:number;estado:string}[];pagos:{id:string;proyecto:string;monto:number;fecha:string;estado:string}[];contratos:{id:string;persona:string;proyecto:string;cargo:string;valor:number;estado:string}[]};
+import {solicitarApi as api} from './servicios/pagos.api';
+import type {TipoProveedor,Proveedor,Formulario,Resumen} from './tipos/pagos.types';
+import {dinero} from './utilidades/formatoFinanciero';
 const vacio:Formulario={nombre:'',tipo:'PROVEEDOR',categoria:'',telefono:'',email:'',rtn:'',propietario:'',direccion:'',observaciones:'',activo:true};
-async function api<T>(token:string,ruta:string,opciones:RequestInit={}):Promise<T>{
- const r=await fetch(`${API}${ruta}`,{...opciones,headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json',...opciones.headers},cache:'no-store'});
- if(!r.ok){const e=await r.json().catch(()=>({})) as {message?:string};throw Error(e.message||'No se pudo completar la operación.');}
- return r.status===204?undefined as T:r.json() as Promise<T>;
-}
-const dinero=(n:number)=>new Intl.NumberFormat('es-HN',{style:'currency',currency:'HNL'}).format(n);
 export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token:string;puedeSolicitar:boolean;puedeGestionar:boolean}){
  const [vista,setVista]=useState<'pagos'|'aprobaciones'|'desembolsos'|'historial'|'proveedores'|'contratos'>('pagos');
  const [proveedores,setProveedores]=useState<Proveedor[]>([]);
