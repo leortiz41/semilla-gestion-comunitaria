@@ -1,30 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 
-const API=import.meta.env.VITE_API_URL||'http://localhost:3000/api';
-type Solicitud={
- id:string;proyecto:string;concepto:string;monto:number;estado:string;
- proveedor:string|null;contratado:string|null;fecha:string;
- solicitante:string|null;solicitanteId:string|null;revisor:string|null;
- revisadoEn:string|null;motivoRevision:string|null;
- presupuesto:number;comprometido:number;
-};
+import {solicitarRevision as solicitar} from './servicios/pagos.api';
+import type {Solicitud} from './tipos/pagos.types';
+import {dinero,fechaSolicitud} from './utilidades/formatoFinanciero';
 type Vista='pendientes'|'aprobadas'|'rechazadas'|'historial';
 const estados:Record<Vista,string[]>={
  pendientes:['SOLICITADA'],aprobadas:['APROBADA'],rechazadas:['RECHAZADA'],
  historial:['SOLICITADA','APROBADA','RECHAZADA','PAGADA','CANCELADA'],
 };
-const dinero=(n:number)=>new Intl.NumberFormat('es-HN',{style:'currency',currency:'HNL'}).format(n);
-async function solicitar<T>(token:string,ruta:string,options:RequestInit={}):Promise<T>{
- const respuesta=await fetch(`${API}/pagos${ruta}`,{
-  ...options,cache:'no-store',
-  headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json',...options.headers},
- });
- if(!respuesta.ok){
-  const error=await respuesta.json().catch(()=>({})) as {message?:string};
-  throw Error(error.message||'No se pudo completar la revisión.');
- }
- return respuesta.json() as Promise<T>;
-}
 export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:{
  token:string;puedeGestionar:boolean;onActualizar:()=>void;
 }){
@@ -101,7 +84,7 @@ export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:
     <p><strong>Beneficiario:</strong> {s.proveedor||s.contratado||'Sin identificar'}</p>
     <p><strong>Importe solicitado:</strong> {dinero(s.monto)}</p>
     <p><strong>Solicitante:</strong> {s.solicitante||'No registrado'}</p>
-    <p><strong>Fecha de solicitud:</strong> {s.fecha?new Date(s.fecha).toLocaleDateString('es-HN'):'No registrada'}</p>
+    <p><strong>Fecha de solicitud:</strong> {fechaSolicitud(s.fecha)}</p>
     {s.revisor&&<p><strong>Revisó:</strong> {s.revisor}</p>}
     {s.revisadoEn&&<p><strong>Fecha de revisión:</strong> {new Date(s.revisadoEn).toLocaleString('es-HN')}</p>}
     {s.motivoRevision&&<p><strong>Motivo:</strong> {s.motivoRevision}</p>}
