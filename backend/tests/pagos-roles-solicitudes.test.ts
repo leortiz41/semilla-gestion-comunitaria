@@ -11,7 +11,9 @@ import {createAccessToken} from '../src/security/token.js';
 import {autorizarRevisionPago} from '../src/domain/autorizacion-pagos.js';
 
 const migraciones=['001_esquema_inicial','002_configurar_roles_permisos',
- '003_multi_organizacion_base','004_aislamiento_territorial','039_solicitudes_pago_por_roles'];
+ '003_multi_organizacion_base','004_aislamiento_territorial',
+ '034_restricciones_permisos_usuarios_tenant','035_permisos_roles_tenant',
+ '039_solicitudes_pago_por_roles'];
 
 test('Regla de aprobación: CAMPO no aprueba; COORDINADOR revisa solo solicitud ajena; ADMINISTRADOR puede autorrevisar',()=>{
  const datos={estadoActual:'SOLICITADA',solicitanteId:'a',revisorId:'a'};
