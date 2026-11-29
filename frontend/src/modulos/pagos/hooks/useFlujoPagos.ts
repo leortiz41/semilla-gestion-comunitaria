@@ -47,7 +47,7 @@ export function useFlujoPagos(token:string,onActualizar:()=>void){
   if(!seleccion||seleccion.estado!=='APROBADA'||!Number.isFinite(Number(abono.monto))||Number(abono.monto)<=0||Number(abono.monto)>saldo(seleccion)){setError('El monto debe ser positivo y no superar el saldo disponible.');return;}
   const ok=await ejecutar(`/solicitudes/${abono.solicitudId}/abonos`,{
    monto:Number(abono.monto),metodo:abono.metodo,referencia:abono.referencia,
-  },'Abono registrado. Aún requiere confirmación por otro usuario.');
+  },'Abono registrado. Aún requiere confirmación documentada.');
   if(ok)setFormulario(null);
  }
  const destinatarios=solicitud.destinatarioTipo==='PROVEEDOR'?
