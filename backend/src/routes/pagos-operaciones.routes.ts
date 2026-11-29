@@ -147,8 +147,8 @@ pagosOperacionesRouter.post('/solicitudes/:id/revisar',...gestionar,async(req,re
     await clienteTransaccion.query('ROLLBACK');res.status(409).json({message:'El proyecto no tiene presupuesto suficiente para aprobar esta solicitud.'});return;
    }
   }
-  await clienteTransaccion.query(`UPDATE solicitudes_pago SET estado=$2, revisado_por_usuario_id=$3,
-    revisado_en=NOW(),fecha_confirmacion=CASE WHEN $2='APROBADA' THEN CURRENT_DATE ELSE NULL END,
+  await clienteTransaccion.query(`UPDATE solicitudes_pago SET estado=$2::varchar, revisado_por_usuario_id=$3,
+    revisado_en=NOW(),fecha_confirmacion=CASE WHEN $2::varchar='APROBADA' THEN CURRENT_DATE ELSE NULL END,
     motivo_revision=NULLIF($4,''),actualizado_en=NOW() WHERE id=$1`,[id,estado,req.auth!.sub,motivo]);
   await auditar(clienteTransaccion,req.auth!.sub,'REVISAR_SOLICITUD','solicitudes_pago',id,{estado,motivo,autoRevision:solicitudPago.autor===req.auth!.sub,rolAdministrador:req.auth!.roles.includes('ADMINISTRADOR')});
   await clienteTransaccion.query('COMMIT');res.json({id,estado});
