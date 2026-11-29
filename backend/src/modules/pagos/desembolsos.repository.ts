@@ -16,8 +16,10 @@ export async function buscarSolicitudAbono(db:PoolClient,id:string,org:string){
  const {rows}=await db.query(`SELECT sp.id AS solicitud_id FROM pagos pa JOIN solicitudes_pago sp ON sp.id=pa.solicitud_pago_id JOIN proyectos p ON p.id=sp.proyecto_id JOIN comunidades c ON c.id=p.comunidad_id WHERE pa.id=$1 AND c.organizacion_id=$2`,[id,org]);return rows[0]?.solicitud_id as string|undefined;
 }
 export async function bloquearAbono(db:PoolClient,id:string,solicitudId:string){
- const {rows}=await db.query(`SELECT id,estado_pago,monto::float8 AS monto,registrado_por_usuario_id AS autor FROM pagos WHERE id=$1 AND solicitud_pago_id=$2 FOR UPDATE`,[id,solicitudId]);return rows[0] as {id:string;estado_pago:string;monto:number;autor:string|null}|undefined;
+ const {rows}=await db.query(`SELECT id,estado_pago,monto::float8 AS monto,registrado_por_usuario_id AS autor,metodo_pago AS metodo FROM pagos WHERE id=$1 AND solicitud_pago_id=$2 FOR UPDATE`,[id,solicitudId]);return rows[0] as {id:string;estado_pago:string;monto:number;autor:string|null;metodo:string|null}|undefined;
 }
-export function confirmarAbono(db:PoolClient,id:string,usuario:string){return db.query(`UPDATE pagos SET estado_pago='CONFIRMADO',confirmado_por_usuario_id=$2,confirmado_en=NOW(),actualizado_en=NOW() WHERE id=$1`,[id,usuario]);}
+export function confirmarAbono(db:PoolClient,id:string,usuario:string,d:import('./confirmacion-pago.domain.js').DatosEntrega,auto:boolean){return db.query(`UPDATE pagos SET estado_pago='CONFIRMADO',confirmado_por_usuario_id=$2,confirmado_en=NOW(),actualizado_en=NOW(),fecha_entrega=$3,receptor_entrega=$4,observaciones_entrega=$5,autoconfirmado=$6 WHERE id=$1`,[id,usuario,d.fechaEntrega,d.receptor.trim(),d.observaciones.trim(),auto]);}
 export function cerrarSolicitud(db:PoolClient,id:string){return db.query(`UPDATE solicitudes_pago SET estado='PAGADA',actualizado_en=NOW() WHERE id=$1`,[id]);}
 export function auditarAbono(db:PoolClient,usuario:string,accion:string,id:string,detalle:object){return db.query(`INSERT INTO bitacora_auditoria(usuario_id,accion,nombre_entidad,entidad_id,valores_nuevos) VALUES($1,$2,'pagos',$3,$4::jsonb)`,[usuario,accion,id,JSON.stringify(detalle)]);}
+
+export async function documentosConfirmacion(db:PoolClient,id:string){const {rows}=await db.query('SELECT id,tipo,clave_r2 AS clave,tipo_mime AS mime FROM evidencias_desembolso WHERE pago_id=$1 ORDER BY creado_en,id',[id]);return rows as {id:string;tipo:string;clave:string;mime:string}[];}
