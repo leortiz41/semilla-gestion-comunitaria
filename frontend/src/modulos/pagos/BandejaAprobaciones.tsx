@@ -117,7 +117,7 @@ export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:
       <button type="button" disabled={procesando!==null||!motivos[s.id]?.trim()||!s.solicitanteId}
        onClick={()=>void revisar(s,'RECHAZADA')}>Rechazar con motivo</button>
      </div>
-     <small>Una persona distinta del solicitante debe revisar. El sistema comprueba los permisos y el presupuesto antes de aprobar.</small>
+     <small>Un ADMINISTRADOR puede revisar su propia solicitud. COORDINADOR necesita un revisor distinto. La aprobación siempre verifica permisos y presupuesto.</small>
     </div>}
    </article>)}
   </div>
