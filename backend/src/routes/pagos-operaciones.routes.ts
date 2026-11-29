@@ -2,8 +2,8 @@ import { Router } from 'express';
 import { databasePool } from '../config/database.js';
 import { authenticateAccessToken,requirePermission,requireRole } from '../middleware/auth.middleware.js';
 import { esUuid } from '../domain/expediente.js';
-import { autorizarRevisionPago } from '../domain/autorizacion-pagos.js';
-import { importeValido, presupuestoDisponible, abonoDentroDelSaldo, solicitudTotalmentePagada } from '../domain/controles-financieros.js';
+import { crearSolicitud,revisarSolicitud } from '../modules/pagos/solicitudes.controller.js';
+import { importeValido, abonoDentroDelSaldo, solicitudTotalmentePagada } from '../domain/controles-financieros.js';
 
 export const pagosOperacionesRouter=Router();
 pagosOperacionesRouter.use(
@@ -73,89 +73,8 @@ pagosOperacionesRouter.post('/contratos',...gestionar,async(req,res)=>{
  }finally{clienteTransaccion.release();}
 });
 
-pagosOperacionesRouter.post('/solicitudes',...solicitar,async(req,res)=>{
- const datosSolicitud=req.body||{};
- if(!esUuid(datosSolicitud.proyectoId)||!texto(datosSolicitud.concepto,400)||!dinero(datosSolicitud.monto)||
-    !['PROVEEDOR','PERSONAL'].includes(datosSolicitud.destinatarioTipo)||!esUuid(datosSolicitud.destinatarioId)){
-  res.status(400).json({message:'Seleccioná proyecto, beneficiario, concepto e importe válido.'});return;
- }
- if(!databasePool){res.status(503).json({message:'Base no disponible.'});return;}
- const clienteTransaccion=await databasePool.connect();
- try{
-  await clienteTransaccion.query('BEGIN');
-  const proyecto=await clienteTransaccion.query(`SELECT p.id FROM proyectos p JOIN comunidades c ON c.id=p.comunidad_id
-    WHERE p.id=$1 AND c.organizacion_id=$2 AND p.estado NOT IN ('CANCELADO','FINALIZADO') FOR UPDATE OF p`,
-    [datosSolicitud.proyectoId,req.auth!.organizacionId]);
-  if(!proyecto.rowCount){await clienteTransaccion.query('ROLLBACK');res.status(404).json({message:'Proyecto no autorizado.'});return;}
-  const destinatario=datosSolicitud.destinatarioTipo==='PROVEEDOR'
-    ?await clienteTransaccion.query(`SELECT id FROM proveedores WHERE id=$1 AND organizacion_id=$2 AND activo`,
-       [datosSolicitud.destinatarioId,req.auth!.organizacionId])
-    :await clienteTransaccion.query(`SELECT id FROM personal_contratado
-       WHERE id=$1 AND proyecto_id=$2 AND estado='ACTIVO'`,[datosSolicitud.destinatarioId,datosSolicitud.proyectoId]);
-  if(!destinatario.rowCount){await clienteTransaccion.query('ROLLBACK');res.status(409).json({message:'Beneficiario no disponible para el proyecto.'});return;}
-  const solicitud=await clienteTransaccion.query(`INSERT INTO solicitudes_pago
-    (proyecto_id,proveedor_id,personal_contratado_id,concepto,valor_solicitado,solicitado_por_usuario_id)
-    VALUES($1,$2,$3,$4,$5,$6) RETURNING id`,[
-    datosSolicitud.proyectoId,datosSolicitud.destinatarioTipo==='PROVEEDOR'?datosSolicitud.destinatarioId:null,
-    datosSolicitud.destinatarioTipo==='PERSONAL'?datosSolicitud.destinatarioId:null,datosSolicitud.concepto.trim(),datosSolicitud.monto,req.auth!.sub]);
-  await auditar(clienteTransaccion,req.auth!.sub,'SOLICITAR_PAGO','solicitudes_pago',solicitud.rows[0].id,
-    {proyectoId:datosSolicitud.proyectoId,monto:datosSolicitud.monto,destinatarioTipo:datosSolicitud.destinatarioTipo});
-  await clienteTransaccion.query('COMMIT');res.status(201).json({id:solicitud.rows[0].id});
- }catch(error){await clienteTransaccion.query('ROLLBACK');console.error('Error solicitando pago:',error);
-  res.status(500).json({message:'No se pudo registrar la solicitud.'});
- }finally{clienteTransaccion.release();}
-});
-
-pagosOperacionesRouter.post('/solicitudes/:id/revisar',...gestionar,async(req,res)=>{
- const id=req.params.id,estado=req.body?.estado;
- const motivo=typeof req.body?.motivo==='string'?req.body.motivo.trim():'';
- if(!esUuid(id)||!['APROBADA','RECHAZADA'].includes(estado)||
-    (estado==='RECHAZADA'&&!motivo)||motivo.length>2000){
-  res.status(400).json({message:'Estado o motivo de revisión no válido.'});return;
- }
- if(!databasePool){res.status(503).json({message:'Base no disponible.'});return;}
- const clienteTransaccion=await databasePool.connect();
- try{
-  await clienteTransaccion.query('BEGIN');
-  const {rows}=await clienteTransaccion.query(`SELECT sp.id,sp.estado,sp.solicitado_por_usuario_id AS autor,
-    sp.valor_solicitado::float8 AS monto,p.id AS proyecto_id,p.presupuesto_asignado::float8 AS presupuesto
-    FROM solicitudes_pago sp JOIN proyectos p ON p.id=sp.proyecto_id
-    JOIN comunidades c ON c.id=p.comunidad_id AND c.organizacion_id=$2
-    WHERE sp.id=$1 FOR UPDATE OF sp,p`,[id,req.auth!.organizacionId]);
-  const solicitudPago=rows[0];
-  if(!solicitudPago){await clienteTransaccion.query('ROLLBACK');res.status(404).json({message:'Solicitud no disponible.'});return;}
-  const decisionRevision = autorizarRevisionPago({
-   estadoActual:solicitudPago.estado,
-   solicitanteId:solicitudPago.autor,
-   revisorId:req.auth!.sub,
-   rolesVigentes:req.auth!.roles,
-  });
-  if(decisionRevision!=='PERMITIDA'){
-   const mensajes:Record<Exclude<typeof decisionRevision,'PERMITIDA'>,string>={
-    ESTADO_INVALIDO:'La solicitud ya fue revisada y no puede volver a procesarse.',
-    SIN_AUTOR:'La solicitud no tiene un solicitante registrado.',
-    AUTOAPROBACION_RESTRINGIDA:'Para COORDINADOR, la solicitud debe revisarla otro usuario. El rol ADMINISTRADOR puede revisar su propia solicitud.',
-   };
-   await clienteTransaccion.query('ROLLBACK');
-   res.status(409).json({message:mensajes[decisionRevision]});return;
-  }
-  // Control presupuestario: no aprobar sin presupuesto asignado y disponible.
-  if(estado==='APROBADA'){
-   const {rows:compromisos}=await clienteTransaccion.query(`SELECT COALESCE(SUM(valor_solicitado),0)::float8 AS total
-    FROM solicitudes_pago WHERE proyecto_id=$1 AND estado IN ('APROBADA','PAGADA')`,[solicitudPago.proyecto_id]);
-   if(!presupuestoDisponible(solicitudPago.presupuesto, compromisos[0].total, solicitudPago.monto)){
-    await clienteTransaccion.query('ROLLBACK');res.status(409).json({message:'El proyecto no tiene presupuesto suficiente para aprobar esta solicitud.'});return;
-   }
-  }
-  await clienteTransaccion.query(`UPDATE solicitudes_pago SET estado=$2::varchar, revisado_por_usuario_id=$3,
-    revisado_en=NOW(),fecha_confirmacion=CASE WHEN $2::varchar='APROBADA' THEN CURRENT_DATE ELSE NULL END,
-    motivo_revision=NULLIF($4,''),actualizado_en=NOW() WHERE id=$1`,[id,estado,req.auth!.sub,motivo]);
-  await auditar(clienteTransaccion,req.auth!.sub,'REVISAR_SOLICITUD','solicitudes_pago',id,{estado,motivo,autoRevision:solicitudPago.autor===req.auth!.sub,rolAdministrador:req.auth!.roles.includes('ADMINISTRADOR')});
-  await clienteTransaccion.query('COMMIT');res.json({id,estado});
- }catch(error){await clienteTransaccion.query('ROLLBACK');console.error('Error revisando pago:',error);
-  res.status(500).json({message:'No se pudo revisar la solicitud.'});
- }finally{clienteTransaccion.release();}
-});
+pagosOperacionesRouter.post('/solicitudes',...solicitar,crearSolicitud);
+pagosOperacionesRouter.post('/solicitudes/:id/revisar',...gestionar,revisarSolicitud);
 
 // Registro administrativo de un abono: sin transferencia bancaria externa.
 pagosOperacionesRouter.post('/solicitudes/:id/abonos',...gestionar,async(req,res)=>{
