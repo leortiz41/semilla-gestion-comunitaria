@@ -1,3 +1,4 @@
+import HistorialPagos from './componentes/HistorialPagos';
 import { useEffect, useState, type FormEvent } from 'react';
 import FlujoPagos from './FlujoPagos';
 import BandejaAprobaciones from './BandejaAprobaciones';
@@ -85,7 +86,7 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token
 
   </>}
   {vista==='desembolsos'&&puedeGestionar&&<FlujoPagos key="desembolsos" vista="desembolsos" token={token} puedeSolicitar={false} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
-  {vista==='historial'&&puedeGestionar&&resumen&&<section><h2>Historial de pagos</h2><p>Movimientos recientes registrados y confirmados.</p><div style={{overflowX:'auto'}}><table style={{width:'100%',borderCollapse:'collapse'}}><thead><tr><th>Fecha</th><th>Proyecto</th><th>Monto</th><th>Estado</th></tr></thead><tbody>{resumen.pagos.map(p=><tr key={p.id}><td>{p.fecha}</td><td>{p.proyecto}</td><td>{dinero(p.monto)}</td><td>{p.estado}</td></tr>)}</tbody></table></div>{!resumen.pagos.length&&<p>No hay pagos registrados.</p>}</section>}
+  {vista==='historial'&&puedeGestionar&&resumen&&<HistorialPagos pagos={resumen.pagos}/>}
   {vista==='aprobaciones'&&puedeGestionar&&<BandejaAprobaciones token={token} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
   {vista==='contratos'&&<GestorContratos token={token} puedeGestionar={puedeGestionar}/>}
   {vista==='proveedores'&&<>
