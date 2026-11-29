@@ -2,14 +2,14 @@ import { Router } from 'express';
 import { databasePool } from '../config/database.js';
 import { authenticateAccessToken,requirePermission,requireRole } from '../middleware/auth.middleware.js';
 import { esUuid } from '../domain/expediente.js';
+import { importeValido, presupuestoDisponible, abonoDentroDelSaldo, solicitudTotalmentePagada } from '../domain/controles-financieros.js';
 
 export const pagosOperacionesRouter=Router();
 pagosOperacionesRouter.use(
  authenticateAccessToken,requireRole('ADMINISTRADOR','COORDINADOR','CAMPO'),requirePermission('pagos.ver'),
 );
 const gestionar=[requireRole('ADMINISTRADOR','COORDINADOR'),requirePermission('pagos.gestionar')];
-const dinero=(valor:unknown)=>typeof valor==='number'&&Number.isFinite(valor)&&valor>0&&valor<=100000000
-  &&Math.abs(Math.round(valor*100)-valor*100)<0.000001;
+const dinero = importeValido;
 const texto=(valor:unknown,longitudMaxima:number)=>typeof valor==='string'&&valor.trim().length>0&&valor.trim().length<=longitudMaxima;
 const auditar=async(clienteTransaccion:import('pg').PoolClient,usuarioId:string,accion:string,entidad:string,id:string,detalle:object)=>{
  await clienteTransaccion.query(
@@ -129,7 +129,7 @@ pagosOperacionesRouter.post('/solicitudes/:id/revisar',...gestionar,async(req,re
   if(estado==='APROBADA'){
    const {rows:compromisos}=await clienteTransaccion.query(`SELECT COALESCE(SUM(valor_solicitado),0)::float8 AS total
     FROM solicitudes_pago WHERE proyecto_id=$1 AND estado IN ('APROBADA','PAGADA')`,[solicitudPago.proyecto_id]);
-   if(solicitudPago.presupuesto<=0||compromisos[0].total+solicitudPago.monto>solicitudPago.presupuesto){
+   if(!presupuestoDisponible(solicitudPago.presupuesto, compromisos[0].total, solicitudPago.monto)){
     await clienteTransaccion.query('ROLLBACK');res.status(409).json({message:'El proyecto no tiene presupuesto suficiente para aprobar esta solicitud.'});return;
    }
   }
@@ -163,7 +163,7 @@ pagosOperacionesRouter.post('/solicitudes/:id/abonos',...gestionar,async(req,res
   }
   const {rows:totales}=await clienteTransaccion.query(`SELECT COALESCE(SUM(monto),0)::float8 AS reservado
     FROM pagos WHERE solicitud_pago_id=$1 AND estado_pago<>'ANULADO'`,[id]);
-  if(totales[0].reservado+datosSolicitud.monto>rows[0].monto){
+  if(!abonoDentroDelSaldo(rows[0].monto, totales[0].reservado, datosSolicitud.monto)){
    await clienteTransaccion.query('ROLLBACK');res.status(409).json({message:'El abono supera el saldo autorizado.'});return;
   }
   const {rows:pagos}=await clienteTransaccion.query(`INSERT INTO pagos
@@ -203,12 +203,12 @@ pagosOperacionesRouter.post('/abonos/:id/confirmar',...gestionar,async(req,res)=
   }
   const {rows:sumas}=await clienteTransaccion.query(`SELECT COALESCE(SUM(monto),0)::float8 AS total
     FROM pagos WHERE solicitud_pago_id=$1 AND estado_pago='CONFIRMADO'`,[solicitudId]);
-  if(sumas[0].total+abono.monto>solicitud.monto){
+  if(!abonoDentroDelSaldo(solicitud.monto, sumas[0].total, abono.monto)){
    await clienteTransaccion.query('ROLLBACK');res.status(409).json({message:'El abono supera el monto autorizado.'});return;
   }
   await clienteTransaccion.query(`UPDATE pagos SET estado_pago='CONFIRMADO',confirmado_por_usuario_id=$2,
     confirmado_en=NOW(),actualizado_en=NOW() WHERE id=$1`,[id,req.auth!.sub]);
-  if(Math.round((sumas[0].total+abono.monto)*100)===Math.round(solicitud.monto*100)){
+  if(solicitudTotalmentePagada(solicitud.monto, sumas[0].total, abono.monto)){
    await clienteTransaccion.query(`UPDATE solicitudes_pago SET estado='PAGADA',actualizado_en=NOW()
      WHERE id=$1`,[solicitudId]);
   }
