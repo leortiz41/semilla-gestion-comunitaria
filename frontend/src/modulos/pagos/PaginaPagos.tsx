@@ -16,7 +16,7 @@ async function api<T>(token:string,ruta:string,opciones:RequestInit={}):Promise<
  return r.status===204?undefined as T:r.json() as Promise<T>;
 }
 const dinero=(n:number)=>new Intl.NumberFormat('es-HN',{style:'currency',currency:'HNL'}).format(n);
-export default function PaginaPagos({token,puedeGestionar}:{token:string;puedeGestionar:boolean}){
+export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token:string;puedeSolicitar:boolean;puedeGestionar:boolean}){
  const [vista,setVista]=useState<'pagos'|'aprobaciones'|'proveedores'|'contratos'>('pagos');
  const [proveedores,setProveedores]=useState<Proveedor[]>([]);
  const [tipos,setTipos]=useState<TipoProveedor[]>([]);
@@ -87,7 +87,7 @@ export default function PaginaPagos({token,puedeGestionar}:{token:string;puedeGe
     <article><span>Pendientes de aprobación</span><strong>{resumen.solicitudes.filter(s=>s.estado==='SOLICITADA').length}</strong></article>
     <article><span>Total confirmado</span><strong>{dinero(resumen.pagos.filter(p=>p.estado==='CONFIRMADO').reduce((n,p)=>n+p.monto,0))}</strong></article>
    </div>
-   <FlujoPagos token={token} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>
+   <FlujoPagos token={token} puedeSolicitar={puedeSolicitar} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>
 
   </>}
   {vista==='aprobaciones'&&<BandejaAprobaciones token={token} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
