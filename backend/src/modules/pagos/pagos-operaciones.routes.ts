@@ -1,0 +1,15 @@
+import {Router} from 'express';
+import {authenticateAccessToken,requirePermission,requireRole} from '../../middleware/auth.middleware.js';
+import {crearSolicitud,revisarSolicitud} from './solicitudes.controller.js';
+import {registrarAbono,confirmarAbono} from './desembolsos.controller.js';
+import {listarOpciones,crearContrato} from './contrataciones.controller.js';
+export const pagosOperacionesRouter=Router();
+pagosOperacionesRouter.use(authenticateAccessToken,requireRole('ADMINISTRADOR','COORDINADOR','CAMPO'),requirePermission('pagos.ver'));
+const solicitar=[requireRole('ADMINISTRADOR','COORDINADOR','CAMPO'),requirePermission('pagos.ver')];
+const gestionar=[requireRole('ADMINISTRADOR','COORDINADOR'),requirePermission('pagos.gestionar')];
+pagosOperacionesRouter.get('/opciones',listarOpciones);
+pagosOperacionesRouter.post('/contratos',...gestionar,crearContrato);
+pagosOperacionesRouter.post('/solicitudes',...solicitar,crearSolicitud);
+pagosOperacionesRouter.post('/solicitudes/:id/revisar',...gestionar,revisarSolicitud);
+pagosOperacionesRouter.post('/solicitudes/:id/abonos',...gestionar,registrarAbono);
+pagosOperacionesRouter.post('/abonos/:id/confirmar',...gestionar,confirmarAbono);
