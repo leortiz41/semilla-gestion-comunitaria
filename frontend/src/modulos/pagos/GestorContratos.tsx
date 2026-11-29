@@ -5,7 +5,7 @@ import SelectorBuscable from './SelectorBuscable';
 import { completarPlantilla, plantillaMarco, variablesContrato } from './plantillaMarco';
 import '../../estilos/modulos/pagos/gestorContratos.css';
 
-const API=import.meta.env.VITE_API_URL||'http://localhost:3000/api';
+import {solicitarContratos as pedir} from './servicios/pagos.api';
 type Proyecto={id:string;nombre:string};
 type Proveedor={id:string;nombre:string;direccion:string|null};
 type Personal={id:string;proyectoId:string;nombre:string;cargo:string;valorContrato:number};
@@ -13,13 +13,6 @@ type Opciones={organizacion:{nombre:string;nombre_legal:string|null};proyectos:P
 type Plantilla={id:string;nombre:string;contenido:JSONContent;version:number};
 type Borrador={id:string;titulo:string;estado:string;version:number;proyectoId:string;proveedorId:string|null;personalId:string|null;plantillaId:string|null;contenido:JSONContent;proyecto:string};
 const vacio=()=>Object.fromEntries(variablesContrato.map(x=>[x.clave,''])) as Record<string,string>;
-async function pedir<T>(token:string,ruta:string,opciones:RequestInit={}):Promise<T>{
- const r=await fetch(API+'/pagos/gestor-contratos'+ruta,{...opciones,cache:'no-store',headers:{
-  Authorization:'Bearer '+token,'Content-Type':'application/json',...opciones.headers
- }});
- if(!r.ok){const e=await r.json().catch(()=>({})) as {message?:string};throw Error(e.message||'No se pudo completar la operación.');}
- return r.json() as Promise<T>;
-}
 export default function GestorContratos({token,puedeGestionar}:{token:string;puedeGestionar:boolean}){
  const [opciones,setOpciones]=useState<Opciones|null>(null);
  const [plantillas,setPlantillas]=useState<Plantilla[]>([]);
