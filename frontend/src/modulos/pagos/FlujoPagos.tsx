@@ -1,5 +1,6 @@
 import {useFlujoPagos} from './hooks/useFlujoPagos';
-import {fechaSolicitud,saldo,dinero} from './utilidades/formatoFinanciero';
+import TarjetaSolicitud from './componentes/TarjetaSolicitud';
+import TarjetaDesembolso from './componentes/TarjetaDesembolso';
 import FormularioContratacion from './formularios/FormularioContratacion';
 import FormularioSolicitud from './formularios/FormularioSolicitud';
 import FormularioDesembolso from './formularios/FormularioDesembolso';
@@ -27,16 +28,12 @@ export default function FlujoPagos({token,puedeSolicitar,puedeGestionar,onActual
    {formulario==='solicitud'&&<FormularioSolicitud flujo={flujo}/>}
    {formulario==='abono'&&<FormularioDesembolso flujo={flujo}/>}
   </div>}
-  {resumen&&vista==='solicitudes'&&<><h3>Solicitudes registradas</h3><div className="pagos-listado">{resumen.solicitudes.map(s=><article key={s.id}><strong>{s.concepto}</strong><span>{s.proyecto} · {s.proveedor||s.contratado||'Sin beneficiario'}</span><span>Fecha de solicitud: {fechaSolicitud(s.fecha)}</span><span>{dinero(s.monto)} · {s.estado}</span></article>)}</div></>}
+  {resumen&&vista==='solicitudes'&&<><h3>Solicitudes registradas</h3><div className="pagos-listado">{resumen.solicitudes.map(s=><TarjetaSolicitud key={s.id} solicitud={s}/>)}</div></>}
   {resumen&&vista==='desembolsos'&&<>
    <h3>Solicitudes autorizadas</h3>
-   <div className="pagos-listado">{resumen.solicitudes.filter(s=>s.estado==='APROBADA').map(s=><article key={s.id}><strong>{s.concepto}</strong><span>{s.proyecto} · {s.proveedor||s.contratado||'Sin beneficiario'}</span><span>Fecha de solicitud: {fechaSolicitud(s.fecha)}</span><span>Autorizado: {dinero(s.monto)}</span><span>Registrado sin confirmar: {dinero(Math.max(0,s.reservado-s.confirmado))}</span><span>Confirmado: {dinero(s.confirmado)}</span><span>Disponible para registrar: {dinero(saldo(s))}</span>{puedeGestionar&&<button disabled={saldo(s)<=0||guardando} type="button" onClick={()=>{setAbono({solicitudId:s.id,monto:'',metodo:'TRANSFERENCIA',referencia:''});setFormulario('abono');}}>Registrar desembolso</button>}</article>)}</div>
+   <div className="pagos-listado">{resumen.solicitudes.filter(s=>s.estado==='APROBADA').map(s=><TarjetaSolicitud key={s.id} solicitud={s} autorizada guardando={guardando} onRegistrar={puedeGestionar?()=>{setAbono({solicitudId:s.id,monto:'',metodo:'TRANSFERENCIA',referencia:''});setFormulario('abono');}:undefined}/>)}</div>
    <h3>Desembolsos pendientes de confirmación</h3>
-   <div className="pagos-listado">{resumen.pagos.filter(p=>p.estado==='REGISTRADO').map(p=><article key={p.id}>
-    <strong>{dinero(p.monto)}</strong><span>{p.proyecto} · {p.fecha}</span><span>{p.estado}</span>
-    {puedeGestionar&&p.estado==='REGISTRADO'&&<button type="button" disabled={guardando}
-     onClick={()=>{if(window.confirm('¿Verificaste que el dinero fue entregado al beneficiario?'))void ejecutar(`/abonos/${p.id}/confirmar`,{},'Abono confirmado y contabilizado.');}}>Confirmar entrega del dinero</button>}
-   </article>)}
+   <div className="pagos-listado">{resumen.pagos.filter(p=>p.estado==='REGISTRADO').map(p=><TarjetaDesembolso key={p.id} pago={p} guardando={guardando} onConfirmar={puedeGestionar?()=>{if(window.confirm('¿Verificaste que el dinero fue entregado al beneficiario?'))void ejecutar(`/abonos/${p.id}/confirmar`,{},'Abono confirmado y contabilizado.');}:undefined}/>)}
    {!resumen.pagos.length&&<p>Aún no se han registrado abonos.</p>}</div>
   </>}
  </section>;
