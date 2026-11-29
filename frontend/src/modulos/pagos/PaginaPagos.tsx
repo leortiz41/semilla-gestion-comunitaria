@@ -74,7 +74,7 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token
   </header>
   <div className="pagos-pestanas" role="group" aria-label="Vistas financieras">
    <button type="button" aria-pressed={vista==='pagos'} onClick={()=>setVista('pagos')}>Pagos y solicitudes</button>
-   <button type="button" aria-pressed={vista==='aprobaciones'} onClick={()=>setVista('aprobaciones')}>Bandeja de aprobaciones{resumen ? ` (${resumen.solicitudes.filter(s=>s.estado==='SOLICITADA').length})` : ''}</button>
+   {puedeGestionar&&<button type="button" aria-pressed={vista==='aprobaciones'} onClick={()=>setVista('aprobaciones')}>Bandeja de aprobaciones{resumen ? ` (${resumen.solicitudes.filter(s=>s.estado==='SOLICITADA').length})` : ''}</button>}
    <button type="button" aria-pressed={vista==='proveedores'} onClick={()=>setVista('proveedores')}>Proveedores y contratistas</button>
    <button type="button" aria-pressed={vista==='contratos'} onClick={()=>setVista('contratos')}>Gestor de contratos</button>
   </div>
@@ -90,7 +90,7 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token
    <FlujoPagos token={token} puedeSolicitar={puedeSolicitar} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>
 
   </>}
-  {vista==='aprobaciones'&&<BandejaAprobaciones token={token} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
+  {vista==='aprobaciones'&&puedeGestionar&&<BandejaAprobaciones token={token} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
   {vista==='contratos'&&<GestorContratos token={token} puedeGestionar={puedeGestionar}/>}
   {vista==='proveedores'&&<>
    <div className="pagos-herramientas">
