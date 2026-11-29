@@ -30,7 +30,8 @@ Los valores monetarios de prueba se determinan previamente: autorización L 2,71
 - Workflow histórico de backend: [GitHub Actions](https://github.com/leortiz41/semilla-gestion-comunitaria/actions/workflows/backend-ci.yml).
 - Workflow histórico del frontend: [GitHub Actions](https://github.com/leortiz41/semilla-gestion-comunitaria/actions/workflows/frontend-ci.yml).
 - Workflow de calidad de semana 7: [GitHub Actions](https://github.com/leortiz41/semilla-gestion-comunitaria/actions/workflows/calidad-semana-7.yml).
-- El primer intento del workflow nuevo identificó un desajuste entre `frontend/package.json` y `frontend/package-lock.json` para Tiptap, por lo que `npm ci` falló en frontend; backend aprobó. Se adoptó temporalmente `npm install --no-audit --no-fund`, como el workflow histórico, y se dejó la sincronización del lockfile como deuda técnica. **Verificar ejecución más reciente completamente verde antes del cierre académico.**
+- El primer intento del workflow nuevo identificó un desajuste entre `frontend/package.json` y `frontend/package-lock.json` para Tiptap: `npm ci` falló en frontend. Se adoptó temporalmente `npm install --no-audit --no-fund`, como el workflow histórico; la sincronización del lockfile queda pendiente.
+- **CI del commit `9a4d302` aprobado:** [Calidad verificable - Semana 7 #12](https://github.com/leortiz41/semilla-gestion-comunitaria/actions/runs/46217090671) (backend y frontend), [backend #1075](https://github.com/leortiz41/semilla-gestion-comunitaria/actions/runs/46217090705), [frontend #767](https://github.com/leortiz41/semilla-gestion-comunitaria/actions/runs/46217090727) y Vercel correcto. Estas comprobaciones son de `develop`; no acreditan publicación de Pagos en `main`.
 
 ## 4. Tercer flujo: Pagos administrativos
 
@@ -46,7 +47,7 @@ Se identifica como candidato el flujo de **solicitud de pago → revisión/autor
 |---|---|---|
 | `docs/pruebas.md` | Redactado y versionado en `develop` | Aprobar en revisión |
 | Unitarias/integración/E2E central | Disponibles: monetarias, RBAC y HU-12 vía API/PGlite | Registrar ejecución verde; E2E de Pagos independiente permanece pendiente |
-| Workflow por push y PR | Creado sin filtros; frontend con instalación temporal compatible | Verificar run verde del último commit |
+| Workflow por push y PR | Creado sin filtros y ejecución #12 aprobada; frontend con instalación temporal compatible | Sincronizar lockfile y configurar check obligatorio en `main` |
 | Rama `main` protegida | No hay evidencia de Rulesets/Branch protection comprobada | Exigir PR, revisiones y checks obligatorios; conservar captura/enlace de configuración |
 | Tercer flujo en producción | No acreditado; Pagos sigue en `develop` con requisitos pendientes | PR específico, CI, aprobación, merge y smoke test productivo |
 | `docs/bitacora/semana-7.md` | Redactado y versionado en `develop` | Revisar referencias de CI/PR |
