@@ -1,8 +1,9 @@
-import {Router} from 'express';
+import {Router,raw} from 'express';
 import {authenticateAccessToken,requirePermission,requireRole} from '../../middleware/auth.middleware.js';
 import {crearSolicitud,revisarSolicitud} from './solicitudes.controller.js';
 import {registrarAbono,confirmarAbono} from './desembolsos.controller.js';
 import {listarOpciones,crearContrato} from './contrataciones.controller.js';
+import {adjuntarEvidencia,listarEvidencias,descargarEvidencia} from './evidencias-pago.controller.js';
 export const pagosOperacionesRouter=Router();
 pagosOperacionesRouter.use(authenticateAccessToken,requireRole('ADMINISTRADOR','COORDINADOR','CAMPO'),requirePermission('pagos.ver'));
 const solicitar=[requireRole('ADMINISTRADOR','COORDINADOR','CAMPO'),requirePermission('pagos.ver')];
@@ -13,3 +14,6 @@ pagosOperacionesRouter.post('/solicitudes',...solicitar,crearSolicitud);
 pagosOperacionesRouter.post('/solicitudes/:id/revisar',...gestionar,revisarSolicitud);
 pagosOperacionesRouter.post('/solicitudes/:id/abonos',...gestionar,registrarAbono);
 pagosOperacionesRouter.post('/abonos/:id/confirmar',...gestionar,confirmarAbono);
+pagosOperacionesRouter.get('/abonos/:id/evidencias',...gestionar,listarEvidencias);
+pagosOperacionesRouter.post('/abonos/:id/evidencias',...gestionar,raw({type:['application/pdf','image/jpeg','image/png'],limit:'10mb'}),adjuntarEvidencia);
+pagosOperacionesRouter.get('/abonos/:id/evidencias/:evidenciaId/archivo',...gestionar,descargarEvidencia);
