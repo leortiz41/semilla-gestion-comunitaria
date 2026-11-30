@@ -24,3 +24,7 @@ export async function descargarEvidenciaPago(token:string,pagoId:string,evidenci
  const blob=await r.blob(),url=URL.createObjectURL(blob),enlace=document.createElement('a');
  enlace.href=url;enlace.download='evidencia-'+evidencia.id+(evidencia.mime==='application/pdf'?'.pdf':evidencia.mime==='image/png'?'.png':'.jpg');enlace.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+
+export function eliminarEvidenciaPago(token:string,pagoId:string,evidenciaId:string){
+ return solicitarPagos<{id:string;limpiezaPendiente:boolean}>(token,`/abonos/${encodeURIComponent(pagoId)}/evidencias/${encodeURIComponent(evidenciaId)}`,{method:'DELETE'});
+}
