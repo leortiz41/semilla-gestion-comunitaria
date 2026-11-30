@@ -121,3 +121,8 @@
 .pagos-evidencias__lista li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;background:#f4f8f2;padding:.75rem;border-radius:.6rem;overflow-wrap:anywhere}
 .pagos-evidencias__lista li>div{display:grid;gap:.25rem;min-width:0}
 .pagos-evidencias__lista small{color:#59725e}
+
+.pagos-evidencias__lista li>.pagos-evidencias__acciones{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.pagos-evidencias__acciones button{font:inherit;font-size:.85rem;padding:.5rem .8rem;border:1px solid #c9dfc9;border-radius:.55rem;background:white;color:#285d39;cursor:pointer}
+.pagos-evidencias__acciones button.pagos-evidencias__eliminar{color:#a13232;border-color:#dfb2b2;background:#fff8f7}
+.pagos-evidencias__acciones button:disabled{opacity:.55;cursor:not-allowed}
