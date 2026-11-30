@@ -1,5 +1,5 @@
 import {useEffect,useState,useRef} from 'react';
-import {listarEvidenciasPago,subirEvidenciaPago,descargarEvidenciaPago,type EvidenciaPago} from '../servicios/pagos.api';
+import {listarEvidenciasPago,subirEvidenciaPago,descargarEvidenciaPago,eliminarEvidenciaPago,type EvidenciaPago} from '../servicios/pagos.api';
 export function useEvidenciasPago(token:string,pagoId:string){
  const [evidencias,setEvidencias]=useState<EvidenciaPago[]>([]),[cargando,setCargando]=useState(true),[error,setError]=useState(''),[mensaje,setMensaje]=useState(''),[ocupado,setOcupado]=useState(false),[version,setVersion]=useState(0);
  const bloqueo=useRef(false);
@@ -14,5 +14,15 @@ export function useEvidenciasPago(token:string,pagoId:string){
  catch(e){setError(e instanceof Error?e.message:'No se pudo guardar el documento.');return false;}finally{bloqueo.current=false;setOcupado(false);}
  }
  async function descargar(e:EvidenciaPago){if(bloqueo.current)return;bloqueo.current=true;setOcupado(true);setError('');try{await descargarEvidenciaPago(token,pagoId,e);}catch(err){setError(err instanceof Error?err.message:'No se pudo descargar el documento.');}finally{bloqueo.current=false;setOcupado(false);}}
- return {evidencias,cargando,error,mensaje,ocupado,subir,descargar};
+ async function eliminar(doc:EvidenciaPago){
+ if(bloqueo.current)return;
+ bloqueo.current=true;setOcupado(true);setError('');setMensaje('');
+ try{
+ const r=await eliminarEvidenciaPago(token,pagoId,doc.id);
+ setEvidencias(actual=>actual.filter(x=>x.id!==doc.id));
+ setMensaje(r.limpiezaPendiente?'Evidencia retirada. La limpieza del archivo en R2 queda pendiente.':'Evidencia eliminada correctamente.');
+ setVersion(v=>v+1);
+ }catch(e){setError(e instanceof Error?e.message:'No se pudo eliminar el documento.');}finally{bloqueo.current=false;setOcupado(false);}
+ }
+ return {evidencias,cargando,error,mensaje,ocupado,subir,descargar,eliminar};
 }
