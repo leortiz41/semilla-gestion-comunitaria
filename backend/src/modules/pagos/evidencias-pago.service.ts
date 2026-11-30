@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import type {Pool} from 'pg';
-import {cargarDocumentoFinancieroR2,leerDocumentoFinancieroR2,verificarObjetoR2,r2Disponible} from '../../services/r2-evidencias.service.js';
+import {cargarDocumentoFinancieroR2,leerDocumentoFinancieroR2,eliminarDocumentoFinancieroR2,verificarObjetoR2,r2Disponible} from '../../services/r2-evidencias.service.js';
 import {archivoEvidenciaValido,type TipoEvidenciaPago,type MimeEvidenciaPago} from './evidencias-pago.domain.js';
 import * as repo from './evidencias-pago.repository.js';
 import {auditarAbono} from './desembolsos.repository.js';
@@ -35,4 +35,24 @@ export async function descargarEvidenciaPago(pool:Pool,actor:Actor,pagoId:string
  const archivo=await leerDocumentoFinancieroR2(e.clave);
  if(archivo.mime!==e.mime||archivo.datos.length!==e.tamano)throw new ErrorEvidenciaPago(502,'El documento no coincide con su registro.');
  return archivo;
+}
+
+export async function eliminarEvidenciaPago(pool:Pool,actor:Actor,pagoId:string,id:string){
+ const db=await pool.connect();
+ const clave=`organizaciones/${actor.organizacionId}/pagos/${pagoId}/${id}`;
+ try{
+ await db.query('BEGIN');
+ const pago=await repo.bloquearPagoEvidencia(db,pagoId,actor.organizacionId);
+ if(!pago)throw new ErrorEvidenciaPago(404,'Desembolso no disponible.');
+ if(pago.estado_pago!=='REGISTRADO')throw new ErrorEvidenciaPago(409,'No se pueden eliminar documentos de un desembolso confirmado o anulado.');
+ const e=await repo.buscarEvidenciaPago(db,pagoId,id,actor.organizacionId);
+ if(!e||e.clave!==clave)throw new ErrorEvidenciaPago(404,'Evidencia no disponible.');
+ if(!await repo.retirarEvidenciaPago(db,pagoId,id))throw new ErrorEvidenciaPago(404,'Evidencia no disponible.');
+ await auditarAbono(db,actor.sub,'ELIMINAR_EVIDENCIA_PAGO',pagoId,{evidenciaId:id,tipo:e.tipo,mime:e.mime,tamano:e.tamano});
+ await db.query('COMMIT');
+ }catch(error){await db.query('ROLLBACK');throw error;}finally{db.release();}
+ // El registro se retira primero: nunca dejar una evidencia vigente apuntando
+ // a un objeto borrado si falla la transacción SQL.
+ try{await eliminarDocumentoFinancieroR2(clave);return {id,limpiezaPendiente:false};}
+ catch(error){console.warn('Limpieza R2 de evidencia pendiente:',id,error instanceof Error?error.name:'Error');return {id,limpiezaPendiente:true};}
 }
