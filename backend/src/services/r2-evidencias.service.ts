@@ -1,5 +1,5 @@
 import {
-  GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client,
+  GetObjectCommand, HeadObjectCommand, PutObjectCommand, DeleteObjectCommand, S3Client,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
@@ -190,4 +190,11 @@ export async function leerDocumentoFinancieroR2(clave:string){
  if(!datos.length||datos.length>10*1024*1024)throw new Error('Documento financiero inválido.');
  return {datos,mime};
  }finally{cliente.destroy();}
+}
+
+export async function eliminarDocumentoFinancieroR2(clave:string){
+ validarClave(clave);
+ if(!/^organizaciones\/[^/]+\/pagos\/[^/]+\/[^/]+$/.test(clave))throw new Error('Documento financiero inválido.');
+ const {cliente,bucket}=clienteR2();
+ try{await cliente.send(new DeleteObjectCommand({Bucket:bucket,Key:clave}));}finally{cliente.destroy();}
 }
