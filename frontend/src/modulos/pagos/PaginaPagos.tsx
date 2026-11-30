@@ -86,7 +86,7 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token
 
   </>}
   {vista==='desembolsos'&&puedeGestionar&&<FlujoPagos key="desembolsos" vista="desembolsos" token={token} puedeSolicitar={false} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
-  {vista==='historial'&&puedeGestionar&&resumen&&<HistorialPagos pagos={resumen.pagos}/>}
+  {vista==='historial'&&puedeGestionar&&resumen&&<HistorialPagos token={token}/>}
   {vista==='aprobaciones'&&puedeGestionar&&<BandejaAprobaciones token={token} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
   {vista==='contratos'&&<GestorContratos token={token} puedeGestionar={puedeGestionar}/>}
   {vista==='proveedores'&&<>
