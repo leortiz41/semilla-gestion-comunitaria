@@ -65,14 +65,19 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token
    <h1 className="pagina-modulo__titulo" id="titulo-pagos">Pagos y contrataciones</h1>
    <p className="pagina-modulo__descripcion">Gestioná los proveedores y consultá solicitudes, personal contratado y pagos vinculados a proyectos.</p>
   </header>
-  <div className="pagos-pestanas" role="group" aria-label="Vistas financieras">
-   <button type="button" aria-pressed={vista==='pagos'} onClick={()=>setVista('pagos')}>Solicitudes</button>
-   {puedeGestionar&&<button type="button" aria-pressed={vista==='aprobaciones'} onClick={()=>setVista('aprobaciones')}>Bandeja de aprobaciones{resumen ? ` (${resumen.solicitudes.filter(s=>s.estado==='SOLICITADA').length})` : ''}</button>}
-   {puedeGestionar&&<button type="button" aria-pressed={vista==='desembolsos'} onClick={()=>setVista('desembolsos')}>Desembolsos</button>}
-   {puedeGestionar&&<button type="button" aria-pressed={vista==='historial'} onClick={()=>setVista('historial')}>Historial de pagos</button>}
-   <button type="button" aria-pressed={vista==='proveedores'} onClick={()=>setVista('proveedores')}>Proveedores y contratistas</button>
-   <button type="button" aria-pressed={vista==='contratos'} onClick={()=>setVista('contratos')}>Gestor de contratos</button>
-  </div>
+  <nav className="pagos-pestanas pagos-navegacion" aria-label="Vistas financieras">
+   {([
+    {id:'pagos',nombre:'Solicitudes',icono:'M5 3h14v18H5z M8 8h8M8 12h8M8 16h5',visible:true},
+    {id:'aprobaciones',nombre:'Aprobaciones',icono:'M5 4h14v17H5z M8 12l3 3 5-6',visible:puedeGestionar},
+    {id:'desembolsos',nombre:'Desembolsos',icono:'M3 6h18v12H3z M3 10h18M16 14h2',visible:puedeGestionar},
+    {id:'historial',nombre:'Historial',icono:'M3 12a9 9 0 1 1 3 7M3 4v8h8 M12 7v5l3 2',visible:puedeGestionar},
+    {id:'proveedores',nombre:'Proveedores',icono:'M3 21V8l9-5 9 5v13z M9 21v-6h6v6M7 10h2m6 0h2',visible:true},
+    {id:'contratos',nombre:'Contratos',icono:'M5 3h10l4 4v14H5z M15 3v5h4M8 12h8M8 16h5',visible:true}
+   ] as {id:typeof vista;nombre:string;icono:string;visible:boolean}[]).filter(p=>p.visible).map(p=><button key={p.id} type="button" aria-pressed={vista===p.id} onClick={()=>setVista(p.id)}>
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={p.icono}/></svg>
+    <span>{p.nombre}</span>{p.id==='aprobaciones'&&resumen&&resumen.solicitudes.some(s=>s.estado==='SOLICITADA')&&<small className="pagos-nav-contador">{resumen.solicitudes.filter(s=>s.estado==='SOLICITADA').length}</small>}
+   </button>)}
+  </nav>
   {error&&<p className="pagos-error" role="alert">{error}</p>}
   {mensaje&&<p className="pagos-aviso" role="status">{mensaje}</p>}
   {cargando&&<p role="status">Cargando información…</p>}
