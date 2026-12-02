@@ -11,7 +11,7 @@ import { asignacionesFamiliasRouter } from './modules/familias/asignaciones-fami
 import { asignacionViviendasRouter } from './routes/asignacion-viviendas.routes.js';
 import { documentosFamiliaRouter } from './modules/familias/documentos-familia.routes.js';
 import { perfilesFamiliaRouter } from './modules/familias/perfiles-familia.routes.js';
-import { integrantesFamiliaRouter } from './routes/integrantes-familia.routes.js';
+import { integrantesFamiliaRouter } from './modules/familias/integrantes-familia.routes.js';
 import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
 import { donantesRouter } from './modules/donantes/donantes.routes.js';
 import { zonasRouter } from './modules/zonas/zonas.routes.js';
