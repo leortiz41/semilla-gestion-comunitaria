@@ -185,3 +185,21 @@ button.pagos-accion--eliminar:hover:not(:disabled){background:#fbe4e1;border-col
 button.pagos-accion:disabled{opacity:.5;cursor:not-allowed}
 button.pagos-accion:focus-visible,.pagos-dialogo button:focus-visible{outline:2px solid #28734c;outline-offset:2px}
 @media(max-width:600px){.pagos-dialogo{width:calc(100% - 1rem);max-height:94dvh}.pagos-dialogo__contenido{padding:.85rem}.pagos-dialogo__cabecera{padding:.8rem}.pagos-dialogo__contenido form{grid-template-columns:minmax(0,1fr)}}
+
+/* Navegación compacta y acciones principales del módulo financiero. */
+.pagos-pestanas.pagos-navegacion{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:.35rem;padding:.4rem;background:#eaf1e8;border:1px solid #dbe7d8;border-radius:.85rem}
+.pagos-navegacion button{display:flex;align-items:center;justify-content:center;gap:.42rem;min-width:0;min-height:44px;padding:.65rem .45rem;border:1px solid transparent;border-radius:.55rem;background:transparent;color:#45634b;font-size:.85rem;font-weight:600;transition:background .15s,color .15s,border-color .15s}
+.pagos-navegacion button svg{flex-shrink:0}
+.pagos-navegacion button:hover{background:#fff;border-color:#d2e3d0}
+.pagos-navegacion button[aria-pressed=true]{background:#28734c;color:#fff;border-color:#28734c;box-shadow:0 2px 5px #235d3924}
+.pagos-nav-contador{display:inline-flex;align-items:center;justify-content:center;min-width:1.25rem;height:1.25rem;padding:0 .2rem;border-radius:1rem;background:#dcebdc;color:#285d39;font-size:.7rem}
+.pagos-flujo__cabecera{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;background:#fff;padding:1rem 1.15rem}
+.pagos-flujo__intro{flex:1 1 300px;min-width:0}
+.pagos-flujo__intro h2{font-size:1.12rem;line-height:1.4;margin:0 0 .3rem}
+.pagos-flujo__intro p{font-size:.83rem;line-height:1.5;margin:0}
+.pagos-flujo__acciones.pagos-flujo__acciones-principales{margin:0;justify-content:flex-end;align-items:center;flex:0 1 auto}
+.pagos-flujo__acciones-principales button.pagos-accion{min-height:42px;padding:.65rem .85rem;font-size:.85rem}
+.pagos-flujo__acciones-principales button.pagos-accion--detalle{background:#f4f8f3;color:#285d39}
+.pagos-flujo__acciones-principales button.pagos-accion--registrar{background:#28734c;color:#fff}
+.pagos-navegacion button:focus-visible{outline:2px solid #28734c;outline-offset:2px}
+@media(max-width:600px){.pagos-flujo__acciones.pagos-flujo__acciones-principales{width:100%;justify-content:flex-start}.pagos-flujo__acciones-principales button{flex:1 1 135px}.pagos-pestanas.pagos-navegacion{grid-template-columns:repeat(2,minmax(0,1fr))}}
