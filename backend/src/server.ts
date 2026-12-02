@@ -24,7 +24,7 @@ import { proveedoresRouter } from './routes/proveedores.routes.js';
 import { pagosRouter } from './modules/pagos/pagos.routes.js';
 import { gestorContratosRouter } from './routes/gestor-contratos.routes.js';
 import { pagosOperacionesRouter } from './modules/pagos/pagos-operaciones.routes.js';
-import { mapaImpactoRouter } from './routes/mapa-impacto.routes.js';
+import { mapaImpactoRouter } from './modules/mapa-impacto/mapa-impacto.routes.js';
 import { plataformaRouter } from './routes/plataforma.routes.js';
 import { inicializacionSuperadministradorRouter } from './routes/inicializacion-superadministrador.routes.js';
 
