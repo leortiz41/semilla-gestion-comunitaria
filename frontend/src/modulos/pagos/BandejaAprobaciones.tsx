@@ -1,3 +1,5 @@
+import ModalFinanciero from './componentes/ModalFinanciero';
+import BotonAccion from './componentes/BotonAccion';
 import {useState} from 'react';
 import type {Solicitud} from './tipos/pagos.types';
 import {useAprobaciones,type Vista} from './hooks/useAprobaciones';
@@ -20,10 +22,9 @@ export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:
  {titulo:'Importe',moneda:true,celda:x=>dinero(x.monto)},
  {titulo:'Estado',celda:x=><span className="pagos-tabla-estado" data-estado={x.estado}>{x.estado}</span>},
  {titulo:'Solicitante',celda:x=>x.solicitante||'—'},
- {titulo:'Acciones',celda:x=><button type="button" disabled={procesando!==null} className={vista==='pendientes'&&puedeGestionar?'pagos-tabla-primario':undefined} onClick={()=>setSeleccion(x.id)}>{vista==='pendientes'&&puedeGestionar?'Revisar':'Ver detalle'}</button>}
+ {titulo:'Acciones',celda:x=><BotonAccion accion={vista==='pendientes'&&puedeGestionar?'revisar':'detalle'} etiqueta={vista==='pendientes'&&puedeGestionar?'Revisar':'Ver detalle'} disabled={procesando!==null} onClick={()=>setSeleccion(x.id)}/>}
  ]}/>
- {s&&<section className="pagos-tabla-detalle" aria-label="Detalle de solicitud">
- <header><h3>Detalle de solicitud</h3><button type="button" disabled={procesando!==null} onClick={()=>setSeleccion(null)}>Cerrar detalle</button></header>
+ {s&&<ModalFinanciero titulo={vista==='pendientes'?'Revisar solicitud':'Detalle de solicitud'} ocupado={procesando!==null} onCerrar={()=>setSeleccion(null)}><section className="pagos-tabla-detalle">{error&&<p role="alert" className="pagos-error">{error}</p>}
      <div className="pagos-bandeja__cabecera">
      <strong>{s.concepto}</strong><span>{s.estado}</span>
     </div>
@@ -57,6 +58,6 @@ export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:
      <small>Un ADMINISTRADOR puede revisar su propia solicitud. COORDINADOR necesita un revisor distinto. La aprobación siempre verifica permisos y presupuesto.</small>
     </div>}
 
- </section>}
+ </section></ModalFinanciero>}
  </section>;
 }
