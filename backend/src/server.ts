@@ -8,7 +8,7 @@ import { perfilRouter } from './routes/perfil.routes.js';
 import { comunidadesRouter } from './modules/comunidades/comunidades.routes.js';
 import { familiasRouter } from './modules/familias/familias.routes.js';
 import { asignacionesFamiliasRouter } from './modules/familias/asignaciones-familias.routes.js';
-import { asignacionViviendasRouter } from './routes/asignacion-viviendas.routes.js';
+import { asignacionViviendasRouter } from './modules/familias/asignacion-viviendas.routes.js';
 import { documentosFamiliaRouter } from './modules/familias/documentos-familia.routes.js';
 import { perfilesFamiliaRouter } from './modules/familias/perfiles-familia.routes.js';
 import { integrantesFamiliaRouter } from './modules/familias/integrantes-familia.routes.js';
