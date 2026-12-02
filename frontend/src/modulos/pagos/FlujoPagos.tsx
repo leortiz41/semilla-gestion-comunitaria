@@ -3,7 +3,7 @@ import {useState} from 'react';
 import EvidenciasDesembolso from './componentes/EvidenciasDesembolso';
 import {useFlujoPagos} from './hooks/useFlujoPagos';
 import TarjetaSolicitud from './componentes/TarjetaSolicitud';
-import TarjetaDesembolso from './componentes/TarjetaDesembolso';
+import TablasDesembolsos from './componentes/TablasDesembolsos';
 import FormularioContratacion from './formularios/FormularioContratacion';
 import FormularioSolicitud from './formularios/FormularioSolicitud';
 import FormularioDesembolso from './formularios/FormularioDesembolso';
@@ -36,13 +36,12 @@ export default function FlujoPagos({token,puedeSolicitar,puedeGestionar,onActual
   </div>}
   {resumen&&vista==='solicitudes'&&<><h3>Solicitudes registradas</h3><div className="pagos-listado">{resumen.solicitudes.map(s=><TarjetaSolicitud key={s.id} solicitud={s}/>)}</div></>}
   {resumen&&vista==='desembolsos'&&<>
-   <h3>Solicitudes autorizadas</h3>
-   <div className="pagos-listado">{resumen.solicitudes.filter(s=>s.estado==='APROBADA').map(s=><TarjetaSolicitud key={s.id} solicitud={s} autorizada guardando={guardando} onRegistrar={puedeGestionar?()=>{setAbono({solicitudId:s.id,monto:'',metodo:'TRANSFERENCIA',referencia:''});setFormulario('abono');}:undefined}/>)}</div>
-   <h3>Desembolsos pendientes de confirmación</h3>
    {seleccionado&&puedeGestionar&&<FormularioConfirmacion key={seleccionado.id} token={token} pago={seleccionado} guardando={guardando} onCancelar={()=>setPagoConfirmar(null)} onConfirmar={async d=>{const ok=await ejecutar(`/abonos/${seleccionado.id}/confirmar`,d,'Abono confirmado y contabilizado.');if(ok)setPagoConfirmar(null);return ok;}}/>}
-   <div className="pagos-listado">{resumen.pagos.filter(p=>p.estado==='REGISTRADO').map(p=><TarjetaDesembolso key={p.id} pago={p} guardando={guardando} onEvidencias={puedeGestionar?()=>setPagoDocumental(p.id):undefined} onConfirmar={puedeGestionar?()=>{setPagoDocumental(null);setPagoConfirmar(p.id);}:undefined}/>)}
    {pagoDocumental&&puedeGestionar&&<EvidenciasDesembolso key={pagoDocumental} token={token} pagoId={pagoDocumental} editable={resumen.pagos.some(p=>p.id===pagoDocumental&&p.estado==='REGISTRADO')} onCerrar={()=>setPagoDocumental(null)}/>}
-   {!resumen.pagos.length&&<p>Aún no se han registrado abonos.</p>}</div>
+   <TablasDesembolsos resumen={resumen} guardando={guardando} puedeGestionar={puedeGestionar}
+    onRegistrar={s=>{setPagoConfirmar(null);setPagoDocumental(null);setAbono({solicitudId:s.id,monto:'',metodo:'TRANSFERENCIA',referencia:''});setFormulario('abono');}}
+    onDocumentos={p=>{setFormulario(null);setPagoConfirmar(null);setPagoDocumental(p.id);}}
+    onConfirmar={p=>{setFormulario(null);setPagoDocumental(null);setPagoConfirmar(p.id);}}/>
   </>}
  </section>;
 }
