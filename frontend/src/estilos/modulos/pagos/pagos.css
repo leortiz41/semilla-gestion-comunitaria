@@ -126,3 +126,42 @@
 .pagos-evidencias__acciones button{font:inherit;font-size:.85rem;padding:.5rem .8rem;border:1px solid #c9dfc9;border-radius:.55rem;background:white;color:#285d39;cursor:pointer}
 .pagos-evidencias__acciones button.pagos-evidencias__eliminar{color:#a13232;border-color:#dfb2b2;background:#fff8f7}
 .pagos-evidencias__acciones button:disabled{opacity:.55;cursor:not-allowed}
+
+/* Tablas operativas de pagos: filtros, acciones y detalle sin tarjetas repetidas. */
+.pagos-tabla-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem;min-width:0;background:#fff;border:1px solid #d5e6d4;border-radius:.85rem;padding:1rem}
+.pagos-tabla-panel>header,.pagos-tabla-panel>footer,.pagos-tabla-detalle>header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.pagos-tabla-panel h3,.pagos-tabla-detalle h3{margin:0;color:#285d39;font-size:1.1rem}
+.pagos-tabla-panel header>span,.pagos-tabla-panel footer>span{font-size:.82rem;color:#59725e}
+.pagos-tabla-filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:.65rem;align-items:end}
+.pagos-tabla-filtros label{display:grid;gap:.3rem;font-size:.8rem;font-weight:600;color:#315d3b;min-width:0}
+.pagos-tabla-panel input,.pagos-tabla-panel select,.pagos-tabla-panel button,.pagos-tabla-detalle button{box-sizing:border-box;border:1px solid #c9dec7;border-radius:.5rem;padding:.55rem .7rem;background:#fff;color:#285d39;font:inherit;font-size:.85rem;min-width:0}
+.pagos-tabla-panel input,.pagos-tabla-filtros select{width:100%}
+.pagos-tabla-panel button,.pagos-tabla-detalle button{cursor:pointer}
+.pagos-tabla-panel button.pagos-tabla-primario{background:#28734c;color:white;border-color:#28734c}
+.pagos-tabla-panel button:disabled,.pagos-tabla-detalle button:disabled{opacity:.5;cursor:not-allowed}
+.pagos-tabla-scroll{overflow:auto;min-width:0;border:1px solid #dce9d9;border-radius:.6rem;max-height:520px}
+.pagos-tabla-scroll table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;font-size:.82rem}
+.pagos-tabla-scroll th,.pagos-tabla-scroll td{padding:.7rem .65rem;vertical-align:middle;border-bottom:1px solid #e2ebe0}
+.pagos-tabla-scroll th{position:sticky;top:0;z-index:1;background:#edf4eb;color:#285d39;white-space:nowrap}
+.pagos-tabla-scroll td{overflow-wrap:anywhere}
+.pagos-tabla-scroll td:first-child{min-width:170px;max-width:260px}
+.pagos-tabla-scroll td small{display:block;margin-top:.25rem;color:#59725e}
+.pagos-tabla-scroll tr:hover td{background:#f7faf6}
+.pagos-tabla-scroll tr:last-child td{border-bottom:0}
+.pagos-tabla-moneda{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pagos-tabla-acciones{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.pagos-tabla-scroll .pagos-tabla-acciones{min-width:115px}
+.pagos-tabla-estado{display:inline-block;border-radius:1rem;padding:.2rem .55rem;background:#edf1ed;color:#49604e;font-size:.72rem;white-space:nowrap}
+.pagos-tabla-estado[data-estado=SOLICITADA]{background:#fff3d9;color:#80550c}
+.pagos-tabla-estado[data-estado=APROBADA],.pagos-tabla-estado[data-estado=PAGADA]{background:#e4f2e5;color:#285d39}
+.pagos-tabla-estado[data-estado=RECHAZADA]{background:#fce9e7;color:#96382f}
+.pagos-tabla-vacia{padding:1rem;color:#59725e;margin:0}
+.pagos-tabla-detalle{display:grid;gap:.6rem;min-width:0;background:#fff;border:1px solid #d5e6d4;border-radius:.85rem;padding:1rem}
+.pagos-tabla-detalle p{margin:0;overflow-wrap:anywhere}
+.pagos-tabla-detalle .pagos-indicadores{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.pagos-tabla-detalle .pagos-indicadores strong{font-size:1.1rem;overflow-wrap:anywhere}
+.pagos-tabla-detalle .pagos-bandeja__acciones button:first-child{background:#28734c;color:#fff}
+.pagos-tabla-detalle .pagos-bandeja__acciones button+button{color:#96382f}
+.pagos-tabla-detalle textarea{min-height:70px}
+.pagos-tabla-panel>footer label{display:flex;align-items:center;gap:.4rem;font-size:.8rem}
+.pagos-flujo,.pagos-pagina{min-width:0;grid-template-columns:minmax(0,1fr)}
