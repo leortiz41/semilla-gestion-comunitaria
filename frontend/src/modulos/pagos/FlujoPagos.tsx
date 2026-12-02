@@ -1,3 +1,4 @@
+import BotonAccion from './componentes/BotonAccion';
 import ModalFinanciero from './componentes/ModalFinanciero';
 import FormularioConfirmacion from './formularios/FormularioConfirmacion';
 import {useState} from 'react';
@@ -18,12 +19,12 @@ export default function FlujoPagos({token,puedeSolicitar,puedeGestionar,onActual
  const seleccionado=resumen?.pagos.find(p=>p.id===pagoConfirmar&&p.estado==='REGISTRADO');
  return <section className="pagos-flujo" aria-label="Ciclo de pagos por proyecto">
   <div className="pagos-flujo__cabecera">
-   <h2>{vista==='desembolsos'?'Gestión de desembolsos':'Gestión de contrataciones y solicitudes'}</h2>
-   <p>Proyecto → Contratación o proveedor → Solicitud → Autorización → Abonos confirmados.</p>
-   {(puedeSolicitar||puedeGestionar)&&<div className="pagos-flujo__acciones">
-    {vista==='solicitudes'&&puedeGestionar&&<button type="button" onClick={()=>setFormulario('contrato')}>+ Contratar personal</button>}
-    {vista==='solicitudes'&&puedeSolicitar&&<button type="button" onClick={()=>setFormulario('solicitud')}>+ Solicitar pago</button>}
-    {vista==='desembolsos'&&puedeGestionar&&<button type="button" onClick={()=>setFormulario('abono')}>+ Registrar desembolso</button>}
+   <div className="pagos-flujo__intro"><h2>{vista==='desembolsos'?'Gestión de desembolsos':'Gestión de contrataciones y solicitudes'}</h2>
+   <p>Proyecto → Contratación o proveedor → Solicitud → Autorización → Abonos confirmados.</p></div>
+   {(puedeSolicitar||puedeGestionar)&&<div className="pagos-flujo__acciones pagos-flujo__acciones-principales">
+    {vista==='solicitudes'&&puedeGestionar&&<BotonAccion accion="detalle" etiqueta="Contratar personal" onClick={()=>setFormulario('contrato')}/>}
+    {vista==='solicitudes'&&puedeSolicitar&&<BotonAccion accion="registrar" etiqueta="Solicitar pago" onClick={()=>setFormulario('solicitud')}/>}
+    {vista==='desembolsos'&&puedeGestionar&&<BotonAccion accion="registrar" etiqueta="Registrar desembolso" onClick={()=>{setPagoConfirmar(null);setPagoDocumental(null);setAbono({solicitudId:'',monto:'',metodo:'TRANSFERENCIA',referencia:''});setFormulario('abono');}}/>}
    </div>}
   </div>
   {error&&<p role="alert" className="pagos-error">{error}</p>}
