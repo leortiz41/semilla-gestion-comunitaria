@@ -1,3 +1,4 @@
+import ModalFinanciero from './componentes/ModalFinanciero';
 import FormularioConfirmacion from './formularios/FormularioConfirmacion';
 import {useState} from 'react';
 import EvidenciasDesembolso from './componentes/EvidenciasDesembolso';
@@ -28,16 +29,15 @@ export default function FlujoPagos({token,puedeSolicitar,puedeGestionar,onActual
   {error&&<p role="alert" className="pagos-error">{error}</p>}
   {mensaje&&<p role="status" className="pagos-aviso">{mensaje}</p>}
   {cargando&&<p role="status">Consultando movimientos…</p>}
-  {formulario&&opciones&&<div className="pagos-flujo__formulario">
-   <h3>{formulario==='contrato'?'Registrar personal contratado':formulario==='solicitud'?'Nueva solicitud de pago':'Registrar abono administrativo'}</h3>
+  {formulario&&opciones&&<ModalFinanciero titulo={formulario==='contrato'?'Registrar personal contratado':formulario==='solicitud'?'Nueva solicitud de pago':'Registrar desembolso'} ocupado={guardando} onCerrar={()=>setFormulario(null)}><div className="pagos-flujo__formulario">{error&&<p role="alert" className="pagos-error">{error}</p>}
    {formulario==='contrato'&&<FormularioContratacion flujo={flujo}/>}
    {formulario==='solicitud'&&<FormularioSolicitud flujo={flujo}/>}
    {formulario==='abono'&&<FormularioDesembolso flujo={flujo}/>}
-  </div>}
+  </div></ModalFinanciero>}
   {resumen&&vista==='solicitudes'&&<><h3>Solicitudes registradas</h3><div className="pagos-listado">{resumen.solicitudes.map(s=><TarjetaSolicitud key={s.id} solicitud={s}/>)}</div></>}
   {resumen&&vista==='desembolsos'&&<>
-   {seleccionado&&puedeGestionar&&<FormularioConfirmacion key={seleccionado.id} token={token} pago={seleccionado} guardando={guardando} onCancelar={()=>setPagoConfirmar(null)} onConfirmar={async d=>{const ok=await ejecutar(`/abonos/${seleccionado.id}/confirmar`,d,'Abono confirmado y contabilizado.');if(ok)setPagoConfirmar(null);return ok;}}/>}
-   {pagoDocumental&&puedeGestionar&&<EvidenciasDesembolso key={pagoDocumental} token={token} pagoId={pagoDocumental} editable={resumen.pagos.some(p=>p.id===pagoDocumental&&p.estado==='REGISTRADO')} onCerrar={()=>setPagoDocumental(null)}/>}
+   {seleccionado&&puedeGestionar&&<ModalFinanciero titulo="Confirmación de desembolso" ocupado={guardando} onCerrar={()=>setPagoConfirmar(null)}>{error&&<p role="alert" className="pagos-error">{error}</p>}<FormularioConfirmacion key={seleccionado.id} token={token} pago={seleccionado} guardando={guardando} onCancelar={()=>setPagoConfirmar(null)} onConfirmar={async d=>{const ok=await ejecutar(`/abonos/${seleccionado.id}/confirmar`,d,'Abono confirmado y contabilizado.');if(ok)setPagoConfirmar(null);return ok;}}/></ModalFinanciero>}
+   {pagoDocumental&&puedeGestionar&&<ModalFinanciero titulo="Documentos de respaldo" ocupado={guardando} onCerrar={()=>setPagoDocumental(null)}><EvidenciasDesembolso key={pagoDocumental} token={token} pagoId={pagoDocumental} editable={resumen.pagos.some(p=>p.id===pagoDocumental&&p.estado==='REGISTRADO')} onCerrar={()=>setPagoDocumental(null)}/></ModalFinanciero>}
    <TablasDesembolsos resumen={resumen} guardando={guardando} puedeGestionar={puedeGestionar}
     onRegistrar={s=>{setPagoConfirmar(null);setPagoDocumental(null);setAbono({solicitudId:s.id,monto:'',metodo:'TRANSFERENCIA',referencia:''});setFormulario('abono');}}
     onDocumentos={p=>{setFormulario(null);setPagoConfirmar(null);setPagoDocumental(p.id);}}
