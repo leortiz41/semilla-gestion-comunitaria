@@ -12,7 +12,7 @@ import { asignacionViviendasRouter } from './routes/asignacion-viviendas.routes.
 import { documentosFamiliaRouter } from './routes/documentos-familia.routes.js';
 import { perfilesFamiliaRouter } from './routes/perfiles-familia.routes.js';
 import { integrantesFamiliaRouter } from './routes/integrantes-familia.routes.js';
-import { dashboardRouter } from './routes/dashboard.routes.js';
+import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
 import { donantesRouter } from './modules/donantes/donantes.routes.js';
 import { zonasRouter } from './modules/zonas/zonas.routes.js';
 import { usuariosRouter } from './routes/usuarios.routes.js';
