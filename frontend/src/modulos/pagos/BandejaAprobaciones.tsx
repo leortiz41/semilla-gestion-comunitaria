@@ -1,35 +1,30 @@
+import {useState} from 'react';
+import type {Solicitud} from './tipos/pagos.types';
 import {useAprobaciones,type Vista} from './hooks/useAprobaciones';
 import {dinero,fechaSolicitud} from './utilidades/formatoFinanciero';
-export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:{
- token:string;puedeGestionar:boolean;onActualizar:()=>void;
-}){
- const {vista,setVista,motivos,setMotivos,error,mensaje,busqueda,setBusqueda,cargando,procesando,conteos,visibles,revisar}=useAprobaciones(token,onActualizar);
+import TablaFinanciera from './componentes/TablaFinanciera';
+export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:{token:string;puedeGestionar:boolean;onActualizar:()=>void}){
+ const {vista,setVista,motivos,setMotivos,error,mensaje,cargando,procesando,conteos,visibles,revisar}=useAprobaciones(token,onActualizar);
+ const [seleccion,setSeleccion]=useState<string|null>(null);
+ const s=visibles.find(x=>x.id===seleccion);
  return <section className="pagos-bandeja" aria-label="Bandeja de aprobaciones de pagos">
-  <header>
-   <h2>Bandeja de aprobaciones</h2>
-   <p>Revisá solicitudes por proyecto, consultá quién las presentó y autorizá o rechazá según el presupuesto disponible.</p>
-  </header>
-  <div className="pagos-bandeja__tabs" role="group" aria-label="Filtrar solicitudes por estado">
-   {([
-    ['pendientes','Pendientes'],['aprobadas','Aprobadas'],['rechazadas','Rechazadas'],['historial','Historial']
-   ] as [Vista,string][]).map(([clave,nombre])=>
-    <button type="button" key={clave} aria-pressed={vista===clave} onClick={()=>setVista(clave)}>
-     {nombre} ({conteos[clave]})
-    </button>
-   )}
-  </div>
-  <label htmlFor="pagos-bandeja-buscar">Buscar por proyecto, concepto o solicitante
-   <input id="pagos-bandeja-buscar" type="search" value={busqueda}
-    placeholder="Ej. Construcción de vivienda"
-    onChange={e=>setBusqueda(e.target.value)}/>
-  </label>
-  {error&&<p role="alert" className="pagos-error">{error}</p>}
-  {mensaje&&<p role="status" className="pagos-aviso">{mensaje}</p>}
-  {cargando&&<p role="status">Consultando solicitudes…</p>}
-  {!cargando&&!visibles.length&&<p>No hay solicitudes para esta vista.</p>}
-  <div className="pagos-listado">
-   {visibles.map(s=><article key={s.id} className="pagos-bandeja__solicitud">
-    <div className="pagos-bandeja__cabecera">
+ <header><h2>Bandeja de aprobaciones</h2><p>Consulta y revisa las solicitudes de pago de la organización.</p></header>
+ <div className="pagos-bandeja__tabs" role="group" aria-label="Filtrar solicitudes por estado">
+ {([['pendientes','Pendientes'],['aprobadas','Aprobadas'],['rechazadas','Rechazadas'],['historial','Historial']] as [Vista,string][]).map(([clave,nombre])=><button type="button" key={clave} disabled={procesando!==null} aria-pressed={vista===clave} onClick={()=>{setSeleccion(null);setVista(clave)}}>{nombre} ({conteos[clave]})</button>)}
+ </div>
+ {error&&<p role="alert" className="pagos-error">{error}</p>}{mensaje&&<p role="status" className="pagos-aviso">{mensaje}</p>}{cargando&&<p role="status">Consultando solicitudes…</p>}
+ <TablaFinanciera<Solicitud> key={vista} titulo={vista==='pendientes'?'Solicitudes pendientes':vista==='aprobadas'?'Solicitudes aprobadas':vista==='rechazadas'?'Solicitudes rechazadas':'Historial de solicitudes'} filas={visibles} textoBusqueda={x=>[x.concepto,x.proyecto,x.proveedor,x.contratado,x.solicitante,x.revisor,x.motivoRevision].join(' ')} fecha={x=>x.fecha} proyecto={x=>x.proyecto} estado={vista==='historial'?x=>x.estado:undefined} columnas={[
+ {titulo:'Solicitud / Proyecto',celda:x=><><strong>{x.concepto}</strong><small>{x.proyecto}</small></>},
+ {titulo:'Beneficiario',celda:x=>x.proveedor||x.contratado||'—'},
+ {titulo:'Fecha',celda:x=>fechaSolicitud(x.fecha)},
+ {titulo:'Importe',moneda:true,celda:x=>dinero(x.monto)},
+ {titulo:'Estado',celda:x=><span className="pagos-tabla-estado" data-estado={x.estado}>{x.estado}</span>},
+ {titulo:'Solicitante',celda:x=>x.solicitante||'—'},
+ {titulo:'Acciones',celda:x=><button type="button" disabled={procesando!==null} className={vista==='pendientes'&&puedeGestionar?'pagos-tabla-primario':undefined} onClick={()=>setSeleccion(x.id)}>{vista==='pendientes'&&puedeGestionar?'Revisar':'Ver detalle'}</button>}
+ ]}/>
+ {s&&<section className="pagos-tabla-detalle" aria-label="Detalle de solicitud">
+ <header><h3>Detalle de solicitud</h3><button type="button" disabled={procesando!==null} onClick={()=>setSeleccion(null)}>Cerrar detalle</button></header>
+     <div className="pagos-bandeja__cabecera">
      <strong>{s.concepto}</strong><span>{s.estado}</span>
     </div>
     <p><strong>Proyecto:</strong> {s.proyecto}</p>
@@ -46,7 +41,7 @@ export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:
      <article><span>Disponible</span><strong>{dinero(s.presupuesto-s.comprometido)}</strong></article>
      <article><span>Saldo después de aprobar</span><strong>{dinero(s.presupuesto-s.comprometido-s.monto)}</strong></article>
     </div>}
-    {puedeGestionar&&vista==='pendientes'&&<div className="pagos-bandeja__revision">
+    {puedeGestionar&&s.estado==='SOLICITADA'&&vista==='pendientes'&&<div className="pagos-bandeja__revision">
      <label htmlFor={`pagos-motivo-${s.id}`}>Observaciones o motivo del rechazo
       <textarea id={`pagos-motivo-${s.id}`} maxLength={2000} rows={2}
        value={motivos[s.id]||''}
@@ -61,7 +56,7 @@ export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:
      </div>
      <small>Un ADMINISTRADOR puede revisar su propia solicitud. COORDINADOR necesita un revisor distinto. La aprobación siempre verifica permisos y presupuesto.</small>
     </div>}
-   </article>)}
-  </div>
+
+ </section>}
  </section>;
 }
