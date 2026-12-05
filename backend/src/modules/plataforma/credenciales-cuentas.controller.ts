@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import { ErrorCredencialTemporal } from '../../services/credenciales-temporales.service.js';
+import { ErrorCredencialTemporal } from '../../shared/credenciales/credenciales.service.js';
 import { reemitirCredencialDesdePlataforma } from './credenciales-cuentas.service.js';
 
 const esUuid = (valor: unknown): valor is string => typeof valor === 'string' &&
