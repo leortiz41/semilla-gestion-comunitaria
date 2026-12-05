@@ -13,3 +13,10 @@ test('Arquitectura: servidor monta routers desde módulos y no adaptadores antig
  }
  assert.doesNotMatch(codigo,/from\s*['"]\.\/routes\//);
 });
+
+test('Arquitectura: no existen archivos de código en carpetas globales routes y services',()=>{
+ for(const carpeta of ['routes','services']){
+  const url=new URL('../src/'+carpeta+'/',import.meta.url);
+  assert.ok(!existsSync(url), 'Retirar carpeta heredada: '+carpeta);
+ }
+});
