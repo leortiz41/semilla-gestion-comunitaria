@@ -3,7 +3,7 @@ import { authenticateAccessToken, requirePermission, requireRole } from '../../m
 import {
   listarProyectosElegibles, listarEvaluacionesFamiliares,
   guardarEvaluacionFamiliar, revisarEvaluacionFamiliar,
-} from './perfiles-familia.controller.js';
+} from './familias.composition.js';
 
 export const perfilesFamiliaRouter = Router();
 perfilesFamiliaRouter.use(
