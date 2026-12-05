@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { validarFichaDonante, listarAccesosDonantes, actualizarEstadoDonante } from '../src/modules/donantes/administracion-donantes.service.js';
 import type { Pool } from 'pg';
-import { donantesRouter as routerAnterior } from '../src/routes/donantes.routes.js';
 import { donantesRouter as routerModular } from '../src/modules/donantes/donantes.routes.js';
 
-test('Módulo Donantes: el adaptador mantiene la misma instancia del router', () => {
-  assert.equal(routerAnterior, routerModular);
+test('Módulo Donantes: el servidor monta el router modular', () => {
+  assert.equal(typeof routerModular, 'function');
+  const servidor = readFileSync(new URL('../src/server.ts', import.meta.url), 'utf8');
+  assert.ok(servidor.includes('./modules/donantes/donantes.routes.js'));
 });
 
 test('ADR-006: normalización y validación de una ficha de donante', () => {
