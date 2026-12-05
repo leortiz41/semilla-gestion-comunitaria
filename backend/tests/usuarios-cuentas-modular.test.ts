@@ -85,7 +85,7 @@ test('ADR-006 Roles: cambio válido conserva auditoría y bloqueo por organizaci
   assert.equal(db.liberaciones(),1);
 });
 test('ADR-006 Usuarios: las rutas de escritura delegan a controladores sin SQL', () => {
-  const route=readFileSync(new URL('../src/routes/usuarios.routes.ts',import.meta.url),'utf8');
+  const route=readFileSync(new URL('../src/modules/usuarios/usuarios.routes.ts',import.meta.url),'utf8');
   assert.match(route,/requirePermission\('usuarios\.gestionar'\), registrarCuentaOrganizacion/);
   assert.match(route,/requirePermission\('usuarios\.gestionar'\), actualizarRolesUsuario/);
   for(const p of ['cuentas.controller.ts','cuentas.service.ts','roles.controller.ts','roles.service.ts']){
