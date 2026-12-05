@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validarAvanceActividad } from '../src/domain/avances-actividad.js';
 import { listarActividadesProyecto } from '../src/modules/proyectos/avances-actividad.service.js';
-import { crearRouterActividades } from '../src/routes/proyectos.routes.js';
+import { crearRouterActividades } from '../src/modules/proyectos/proyectos.routes.js';
 import { crearAutenticacion, requirePermission } from '../src/middleware/auth.middleware.js';
 import { createAccessToken } from '../src/security/token.js';
 
