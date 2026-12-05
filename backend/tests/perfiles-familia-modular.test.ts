@@ -2,15 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { Pool } from 'pg';
-import { perfilesFamiliaRouter as adaptador } from '../src/routes/perfiles-familia.routes.js';
 import { perfilesFamiliaRouter as modular } from '../src/modules/familias/perfiles-familia.routes.js';
 import { consultarProyectosDePerfilesEnRepositorio, consultarPerfilesFamiliaresEnRepositorio,
   persistirEvaluacionFamiliarEnRepositorio, persistirRevisionFamiliarEnRepositorio,
 } from '../src/modules/familias/perfiles-familia.repository.js';
 import { numero, texto, opcion } from '../src/modules/familias/perfiles-familia.domain.js';
 
-test('ADR-006 Perfiles familiares: el adaptador conserva el router y los permisos internos', () => {
-  assert.equal(adaptador, modular);
+test('ADR-006 Perfiles familiares: el router modular conserva los permisos internos', () => {
+  assert.equal(typeof modular, 'function');
   const routes = readFileSync(new URL('../src/modules/familias/perfiles-familia.routes.ts', import.meta.url), 'utf8');
   assert.match(routes, /requireRole\('ADMINISTRADOR', 'COORDINADOR', 'CAMPO'\)/);
   assert.match(routes, /requireRole\('ADMINISTRADOR', 'COORDINADOR'\)/);
