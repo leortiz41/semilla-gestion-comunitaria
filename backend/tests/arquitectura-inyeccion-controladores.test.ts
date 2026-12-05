@@ -1,3 +1,6 @@
+import {crearControladoresFamilias} from '../src/modules/familias/familias.controller.js';
+import {crearControladoresAsignacionesFamilia} from '../src/modules/familias/asignaciones-familias.controller.js';
+import {crearControladoresPerfilesFamilia} from '../src/modules/familias/perfiles-familia.controller.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -14,6 +17,7 @@ async function ejecutar(handler:RequestHandler, entrada:object){
   send(body:unknown){salida.body=body;return this;},
   sendStatus(n:number){salida.status=n;return this;},
   set(k:string,v:string){salida.headers[k]=v;return this;},
+  setHeader(k:string,v:string){salida.headers[k]=v;return this;},
  };
  await handler(entrada as Request,res as unknown as Response,()=>{});
  return salida;
@@ -74,8 +78,49 @@ test('Inyección Auditoría: controlador delega tenant y filtros sin conexión r
 });
 
 test('Arquitectura: controladores intervenidos no importan configuración PostgreSQL',()=>{
- for(const nombre of ['auditoria/auditoria','donantes/accesos-donantes','donantes/administracion-donantes','donantes/brigadas','donantes/portal-donantes']){
+ for(const nombre of ['auditoria/auditoria','donantes/accesos-donantes','donantes/administracion-donantes','donantes/brigadas','donantes/portal-donantes','familias/asignaciones-familias','familias/familias','familias/perfiles-familia']){
   const codigo=readFileSync(new URL('../src/modules/'+nombre+'.controller.ts',import.meta.url),'utf8');
   assert.doesNotMatch(codigo,/config\/database|databasePool/,nombre);
  }
+});
+
+test('Inyección Familias: consulta respeta tenant de sesión y protege caché',async()=>{
+ const llamadas:unknown[]=[];
+ const ctrl=crearControladoresFamilias({
+  listarComunidadesFamilia:async()=>[],
+  listarFamilias:async(...args)=>{llamadas.push(args);return [];},
+  obtenerFamilia:async()=>null,
+  crearFamilia:async()=>null,
+  actualizarFamilia:async()=>false,
+ });
+ const r=await ejecutar(ctrl.listarExpedientesFamiliares,{auth:{organizacionId:org},body:{organizacionId:'otro'}});
+ assert.equal(r.status,200);
+ assert.deepEqual(r.body,{familias:[]});
+ assert.deepEqual(llamadas,[[org]]);
+ assert.equal(r.headers['Cache-Control'],'no-store');
+ assert.equal((await ejecutar(crearControladoresFamilias(null).listarExpedientesFamiliares,{})).status,503);
+});
+
+test('Inyección Familias: asignación de brigada conserva actor, tenant y conflicto',async()=>{
+ const llamadas:unknown[]=[];
+ const ctrl=crearControladoresAsignacionesFamilia({
+  listarBrigadasElegibles:async()=>[],
+  asignarBrigadaFamiliar:async(...args)=>{llamadas.push(args);return {estado:'BRIGADA_NO_ELEGIBLE'};},
+ });
+ const r=await ejecutar(ctrl.actualizarBrigadaFamiliar,{params:{familiaId:actor,perfilId:proyecto},body:{brigadaId:null},auth:{sub:actor,organizacionId:org}});
+ assert.equal(r.status,409);
+ assert.deepEqual(llamadas,[[actor,proyecto,null,actor,org]]);
+});
+
+test('Inyección Familias: revisión no permite selección sin validación documental',async()=>{
+ let escrituras=0;
+ const ctrl=crearControladoresPerfilesFamilia({
+  consultarProyectosDePerfiles:async()=>({rows:[]}),
+  consultarPerfilesFamiliares:async()=>({rows:[]}),
+  persistirEvaluacionFamiliar:async()=>({rows:[]}),
+  persistirRevisionFamiliar:async()=>{escrituras++;return {rows:[]};},
+ });
+ const r=await ejecutar(ctrl.revisarEvaluacionFamiliar,{params:{familiaId:actor,perfilId:proyecto},body:{estado:'SELECCIONADO'},auth:{sub:actor,organizacionId:org}});
+ assert.equal(r.status,409);
+ assert.equal(escrituras,0);
 });
