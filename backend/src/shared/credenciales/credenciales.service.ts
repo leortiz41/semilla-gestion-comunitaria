@@ -37,7 +37,7 @@ export async function reemitirCredencialTemporalAdministrador(
 
     await repo.actualizarCredencial(cliente,hashContrasena,entrada.usuarioId);
     await repo.revocarSesiones(cliente,entrada.usuarioId);
-    await repo.auditarCredencial(cliente,entrada.superadministradorId,entrada.usuarioId,JSON.stringify({organizacionId:entrada.organizacionId,email:usuario.rows[0].email}),entrada.permitirOtrosRoles?'REEMITIR_CREDENCIAL_TEMPORAL':'PLATAFORMA_REEMITIR_CREDENCIAL_TEMPORAL);
+    await repo.auditarCredencial(cliente,entrada.superadministradorId,entrada.usuarioId,JSON.stringify({organizacionId:entrada.organizacionId,email:usuario.rows[0].email}),entrada.permitirOtrosRoles?'REEMITIR_CREDENCIAL_TEMPORAL':'PLATAFORMA_REEMITIR_CREDENCIAL_TEMPORAL');
 
     await cliente.query('COMMIT');
     transaccionAbierta = false;
