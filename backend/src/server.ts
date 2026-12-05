@@ -22,7 +22,7 @@ import { administracionAccesosRouter } from './routes/administracion-accesos.rou
 import { proyectosRouter } from './modules/proyectos/proyectos.routes.js';
 import { proveedoresRouter } from './modules/proveedores/proveedores.routes.js';
 import { pagosRouter } from './modules/pagos/pagos.routes.js';
-import { gestorContratosRouter } from './routes/gestor-contratos.routes.js';
+import { gestorContratosRouter } from './modules/contratos/contratos.routes.js';
 import { pagosOperacionesRouter } from './modules/pagos/pagos-operaciones.routes.js';
 import { mapaImpactoRouter } from './modules/mapa-impacto/mapa-impacto.routes.js';
 import { plataformaRouter } from './routes/plataforma.routes.js';
