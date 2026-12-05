@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { datosIntegrante, validarIntegrante } from '../src/routes/integrantes-familia.routes.js';
+import { datosIntegrante, validarIntegrante } from '../src/modules/familias/integrantes-familia.routes.js';
 
 const gradoId = 'e13121ec-129d-4f3d-b369-c8f745b35ca1';
 
