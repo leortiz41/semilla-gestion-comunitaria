@@ -167,14 +167,6 @@
 .pagos-flujo,.pagos-pagina{min-width:0;grid-template-columns:minmax(0,1fr)}
 
 /* Modales financieros nativos: foco contenido, fondo inerte y desplazamiento interno. */
-.pagos-dialogo{box-sizing:border-box;width:min(880px,calc(100% - 2rem));max-width:none;max-height:90dvh;padding:0;border:1px solid #cbdcca;border-radius:1rem;background:#fff;color:#253e2c;box-shadow:0 24px 80px #102b2440;overflow:hidden;font-family:inherit}
-.pagos-dialogo[open]{display:flex;flex-direction:column}
-.pagos-dialogo::backdrop{background:rgba(20,38,27,.52)}
-.pagos-dialogo__cabecera{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.35rem;background:#f0f6ef;border-bottom:1px solid #d8e6d5;flex-shrink:0}
-.pagos-dialogo__cabecera h2{font-size:1.25rem;margin:0;color:#285d39}
-.pagos-dialogo__cabecera button{border:1px solid #c9d9c7;border-radius:.55rem;background:white;color:#315d3b;width:2.1rem;height:2.1rem;font-size:1.5rem;cursor:pointer;line-height:1}
-.pagos-dialogo__contenido{padding:1.25rem;overflow:auto;min-height:0;overscroll-behavior:contain}
-.pagos-dialogo__contenido>.pagos-flujo__formulario,.pagos-dialogo__contenido>.pagos-tabla-detalle{border:0;padding:0;margin:0;box-shadow:none}
 button.pagos-accion{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem .7rem;border:1px solid #cbdcca;border-radius:.5rem;background:#f4f8f3;color:#285d39;font:inherit;font-size:.82rem;font-weight:600;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s}
 button.pagos-accion svg{flex-shrink:0}
 button.pagos-accion:hover:not(:disabled){background:#e2efe2;border-color:#8bb98e}
@@ -184,7 +176,6 @@ button.pagos-accion--eliminar{background:#fff3f2;border-color:#e4b9b5;color:#9a3
 button.pagos-accion--eliminar:hover:not(:disabled){background:#fbe4e1;border-color:#cb8e87}
 button.pagos-accion:disabled{opacity:.5;cursor:not-allowed}
 button.pagos-accion:focus-visible,.pagos-dialogo button:focus-visible{outline:2px solid #28734c;outline-offset:2px}
-@media(max-width:600px){.pagos-dialogo{width:calc(100% - 1rem);max-height:94dvh}.pagos-dialogo__contenido{padding:.85rem}.pagos-dialogo__cabecera{padding:.8rem}.pagos-dialogo__contenido form{grid-template-columns:minmax(0,1fr)}}
 
 /* Navegación compacta y acciones principales del módulo financiero. */
 .pagos-pestanas.pagos-navegacion{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr));gap:.35rem;padding:.4rem;background:#eaf1e8;border:1px solid #dbe7d8;border-radius:.85rem}
@@ -207,3 +198,5 @@ button.pagos-accion:focus-visible,.pagos-dialogo button:focus-visible{outline:2p
 .pagos-selector-buscable__control>button.pagos-selector-buscable__chevron{pointer-events:auto;position:absolute;right:.25rem;top:50%;transform:translateY(-50%);width:2.1rem;height:2.1rem;padding:0;border:0;border-radius:.4rem;background:transparent;color:#52765a;cursor:pointer;font-size:1.2rem}
 .pagos-selector-buscable__control>button.pagos-selector-buscable__chevron:hover{background:#edf4eb}
 .pagos-selector-buscable__control>button.pagos-selector-buscable__chevron:disabled{cursor:not-allowed;opacity:.5}
+
+.pagos-dialogo__contenido>.pagos-flujo__formulario,.pagos-dialogo__contenido>.pagos-tabla-detalle{border:0;padding:0;margin:0;box-shadow:none}
