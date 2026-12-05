@@ -1,3 +1,4 @@
+import './modalOperativo.css';
 import {useEffect,useId,useRef,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
 export default function ModalOperativo({titulo,children,onCerrar,ocupado=false}:{titulo:string;children:ReactNode;onCerrar:()=>void;ocupado?:boolean}){
