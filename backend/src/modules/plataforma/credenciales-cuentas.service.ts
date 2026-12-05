@@ -1,6 +1,6 @@
 import type { Pool } from 'pg';
 import { databasePool } from '../../config/database.js';
-import { reemitirCredencialTemporalAdministrador } from '../../services/credenciales-temporales.service.js';
+import { reemitirCredencialTemporalAdministrador } from '../../shared/credenciales/credenciales.service.js';
 
 /** Reutiliza la política transaccional existente: no expone contraseñas anteriores. */
 export function reemitirCredencialDesdePlataforma(
