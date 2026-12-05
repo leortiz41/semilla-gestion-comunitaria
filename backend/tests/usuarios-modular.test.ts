@@ -43,7 +43,7 @@ test('ADR-006 Usuarios: listado limitado al tenant y sin superadministradores', 
 test('ADR-006 Usuarios: endpoints de lectura y middleware sin SQL directo', () => {
   const mod = (nombre: string) =>
     readFileSync(new URL('../src/modules/usuarios/' + nombre, import.meta.url), 'utf8');
-  const rutas = readFileSync(new URL('../src/routes/usuarios.routes.ts', import.meta.url), 'utf8');
+  const rutas = readFileSync(new URL('../src/modules/usuarios/usuarios.routes.ts', import.meta.url), 'utf8');
   const middleware = readFileSync(new URL('../src/middleware/auth.middleware.ts', import.meta.url), 'utf8');
   assert.match(rutas, /requirePermission\('usuarios\.ver'\), obtenerRolesUsuarios/);
   assert.match(rutas, /requirePermission\('usuarios\.gestionar'\), obtenerCuentasUsuarios/);
