@@ -9,7 +9,7 @@ import {
   estadoInicializacionSuperadministrador,
   secretoDeInstalacionValido,
   type ConjuntoConexionesInicializacion,
-} from '../src/services/inicializacion-superadministrador.service.js';
+} from '../src/modules/plataforma/inicializacion.service.js';
 
 const secreto = 'secreto-de-instalacion-de-prueba-con-32-caracteres';
 
