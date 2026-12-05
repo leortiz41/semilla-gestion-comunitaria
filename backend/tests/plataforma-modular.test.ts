@@ -61,7 +61,7 @@ test('ADR-006 Plataforma: listado preserva la respuesta de organizaciones', asyn
 });
 
 test('ADR-006 Plataforma: rutas protegidas y SQL solo en repositorios nuevos', () => {
-  const r=readFileSync(new URL('../src/routes/plataforma.routes.ts',import.meta.url),'utf8');
+  const r=readFileSync(new URL('../src/modules/plataforma/plataforma.routes.ts',import.meta.url),'utf8');
   const leer=(file:string)=>readFileSync(new URL('../src/modules/plataforma/'+file,import.meta.url),'utf8');
   assert.match(r,/plataformaRouter\.use\(authenticateAccessToken, superadminActual\)/);
   assert.match(r,/plataformaRouter\.get\('\/dashboard', obtenerDashboardPlataforma\)/);
