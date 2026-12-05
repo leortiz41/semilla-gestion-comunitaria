@@ -115,7 +115,7 @@ test('ADR-006 Plataforma: SQL fallido revierte y libera conexión',async()=>{
 });
 
 test('ADR-006 Plataforma: rutas protegidas con controladores sin SQL directo',()=>{
-  const rutas=readFileSync(new URL('../src/routes/plataforma.routes.ts',import.meta.url),'utf8');
+  const rutas=readFileSync(new URL('../src/modules/plataforma/plataforma.routes.ts',import.meta.url),'utf8');
   assert.match(rutas,/plataformaRouter\.use\(authenticateAccessToken, superadminActual\)/);
   for(const action of ['editarNombreCuentaPlataforma','editarEmailCuentaPlataforma','retirarCuentaPlataformaController'])
     assert.ok(rutas.includes(action));
