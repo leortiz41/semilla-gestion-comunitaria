@@ -1,5 +1,5 @@
 import type { Pool } from 'pg';
-import { firmarObjetoR2, r2Disponible } from '../../services/r2-evidencias.service.js';
+import { firmarObjetoR2, r2Disponible } from '../../infrastructure/storage/r2-evidencias.service.js';
 import {
   consultarProyectosDonante, consultarProyectoMapaAutorizado,
   consultarContenidoMapa, consultarImpactoFamiliarDonante,
