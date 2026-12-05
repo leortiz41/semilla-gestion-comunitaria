@@ -78,7 +78,7 @@ test('Permisos rol: fallo SQL revierte y libera conexión',async()=>{
   assert.equal(d.llamadas.at(-1)?.sql,'ROLLBACK');assert.equal(d.liberado(),1);
 });
 test('ADR-006 Plataforma: rutas limpias y guardia global conservada',()=>{
-  const routes=readFileSync(new URL('../src/routes/plataforma.routes.ts',import.meta.url),'utf8');
+  const routes=readFileSync(new URL('../src/modules/plataforma/plataforma.routes.ts',import.meta.url),'utf8');
   assert.match(routes,/plataformaRouter\.use\(authenticateAccessToken, superadminActual\)/);
   assert.equal(routes.includes('.query('),false);
   for(const name of ['consultarAccesosTenant','actualizarPermisosCuentaTenant','actualizarPermisosRolTenant'])
