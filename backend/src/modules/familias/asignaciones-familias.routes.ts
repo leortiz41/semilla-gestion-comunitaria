@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { authenticateAccessToken, requirePermission, requireRole } from '../../middleware/auth.middleware.js';
-import { consultarBrigadasFamiliares, actualizarBrigadaFamiliar } from './asignaciones-familias.controller.js';
+import { consultarBrigadasFamiliares, actualizarBrigadaFamiliar } from './familias.composition.js';
 
 export const asignacionesFamiliasRouter = Router();
 asignacionesFamiliasRouter.use(
