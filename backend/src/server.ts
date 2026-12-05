@@ -4,7 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { checkDatabaseConnection } from './config/database.js';
 import { authRouter } from './modules/auth/auth.routes.js';
-import { perfilRouter } from './routes/perfil.routes.js';
+import { perfilRouter } from './modules/perfil/perfil.routes.js';
 import { comunidadesRouter } from './modules/comunidades/comunidades.routes.js';
 import { familiasRouter } from './modules/familias/familias.routes.js';
 import { asignacionesFamiliasRouter } from './modules/familias/asignaciones-familias.routes.js';
