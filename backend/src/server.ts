@@ -20,7 +20,7 @@ import { auditoriaRouter } from './modules/auditoria/auditoria.routes.js';
 import { configuracionInstitucionalRouter } from './routes/configuracion-institucional.routes.js';
 import { administracionAccesosRouter } from './routes/administracion-accesos.routes.js';
 import { proyectosRouter } from './modules/proyectos/proyectos.routes.js';
-import { proveedoresRouter } from './routes/proveedores.routes.js';
+import { proveedoresRouter } from './modules/proveedores/proveedores.routes.js';
 import { pagosRouter } from './modules/pagos/pagos.routes.js';
 import { gestorContratosRouter } from './routes/gestor-contratos.routes.js';
 import { pagosOperacionesRouter } from './modules/pagos/pagos-operaciones.routes.js';
