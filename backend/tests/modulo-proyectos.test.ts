@@ -1,16 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { proyectosRouter as routerAnterior, crearRouterActividades as crearRouterAnterior } from '../src/routes/proyectos.routes.js';
 import { proyectosRouter as routerModular, crearRouterActividades as crearRouterModular } from '../src/modules/proyectos/proyectos.routes.js';
 import { validarAvanceActividad as validarAnterior } from '../src/domain/avances-actividad.js';
 import { validarAvanceActividad as validarModular } from '../src/modules/proyectos/avances-actividad.domain.js';
-import {
-  registrarAvanceActividad as registrarAnterior,
-  listarActividadesProyecto as listarAnterior,
-  transicionarAvanceActividad as transicionarAnterior,
-  editarAvanceActividad as editarAnterior,
-} from '../src/services/avances-actividad.service.js';
 import {
   registrarAvanceActividad as registrarModular,
   listarActividadesProyecto as listarModular,
@@ -18,14 +11,16 @@ import {
   editarAvanceActividad as editarModular,
 } from '../src/modules/proyectos/avances-actividad.service.js';
 
-test('Módulo Proyectos: rutas, dominio y servicios mantienen la misma implementación', () => {
-  assert.equal(routerAnterior, routerModular);
-  assert.equal(crearRouterAnterior, crearRouterModular);
+test('Módulo Proyectos: rutas y servicios modulares exponen sus contratos', () => {
+  assert.equal(typeof routerModular, 'function');
+  const servidor = readFileSync(new URL('../src/server.ts', import.meta.url), 'utf8');
+  assert.ok(servidor.includes('./modules/proyectos/proyectos.routes.js'));
+  assert.equal(typeof crearRouterModular, 'function');
   assert.equal(validarAnterior, validarModular);
-  assert.equal(registrarAnterior, registrarModular);
-  assert.equal(listarAnterior, listarModular);
-  assert.equal(transicionarAnterior, transicionarModular);
-  assert.equal(editarAnterior, editarModular);
+  assert.equal(typeof registrarModular, 'function');
+  assert.equal(typeof listarModular, 'function');
+  assert.equal(typeof transicionarModular, 'function');
+  assert.equal(typeof editarModular, 'function');
 });
 
 
