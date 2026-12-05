@@ -15,10 +15,10 @@ import { integrantesFamiliaRouter } from './modules/familias/integrantes-familia
 import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
 import { donantesRouter } from './modules/donantes/donantes.routes.js';
 import { zonasRouter } from './modules/zonas/zonas.routes.js';
-import { usuariosRouter } from './routes/usuarios.routes.js';
+import { usuariosRouter } from './modules/usuarios/usuarios.routes.js';
 import { auditoriaRouter } from './modules/auditoria/auditoria.routes.js';
 import { configuracionInstitucionalRouter } from './routes/configuracion-institucional.routes.js';
-import { administracionAccesosRouter } from './routes/administracion-accesos.routes.js';
+import { administracionAccesosRouter } from './modules/usuarios/accesos.routes.js';
 import { proyectosRouter } from './modules/proyectos/proyectos.routes.js';
 import { proveedoresRouter } from './modules/proveedores/proveedores.routes.js';
 import { pagosRouter } from './modules/pagos/pagos.routes.js';
