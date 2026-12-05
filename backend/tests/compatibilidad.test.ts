@@ -2,19 +2,19 @@ import { validarNecesidad } from '../src/domain/necesidades.js';
 import {
   listarNecesidades,
   registrarNecesidad,
-} from '../src/services/necesidades.service.js';
+} from '../src/modules/comunidades/necesidades.service.js';
 import { randomUUID } from 'node:crypto';
 import { validarMetasVision } from '../src/domain/metas-vision.js';
 import {
   obtenerVisionesDesarrolloComunitaria,
   guardarVisionDesarrolloComunitaria,
-} from '../src/services/comunidades.service.js';
+} from '../src/modules/comunidades/comunidades.service.js';
 import type { Pool } from 'pg';
 import {
   obtenerCapacidades,
   guardarCapacidades,
   validarCapacidades,
-} from '../src/services/capacidades.service.js';
+} from '../src/modules/comunidades/capacidades.service.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
