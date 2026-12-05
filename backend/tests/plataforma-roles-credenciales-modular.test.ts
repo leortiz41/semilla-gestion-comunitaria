@@ -74,7 +74,7 @@ test('ADR-006 Plataforma roles: sin organización activa no escribe',async()=>{
 
 test('ADR-006 Plataforma roles y credenciales: rutas conservan middleware global',()=>{
   const root=new URL('../src/modules/plataforma/',import.meta.url);
-  const routes=readFileSync(new URL('../src/routes/plataforma.routes.ts',import.meta.url),'utf8');
+  const routes=readFileSync(new URL('../src/modules/plataforma/plataforma.routes.ts',import.meta.url),'utf8');
   assert.match(routes,/plataformaRouter\.use\(authenticateAccessToken, superadminActual\)/);
   assert.match(routes,/plataformaRouter\.put\('\/organizaciones\/:organizacionId\/cuentas\/:usuarioId\/roles',\s*modificarRolesCuentaPlataforma\)/);
   assert.match(routes,/plataformaRouter\.post\('\/organizaciones\/:organizacionId\/cuentas\/:usuarioId\/credencial-temporal',\s*reemitirCredencialCuentaPlataforma\)/);
