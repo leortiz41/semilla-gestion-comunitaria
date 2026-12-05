@@ -119,7 +119,7 @@ test('ADR-006 Retiro: error revierte y libera conexión', async () => {
 });
 
 test('ADR-006 Usuarios: rutas sin SQL directo y permisos intactos', () => {
-  const routes=readFileSync(new URL('../src/routes/usuarios.routes.ts',import.meta.url),'utf8');
+  const routes=readFileSync(new URL('../src/modules/usuarios/usuarios.routes.ts',import.meta.url),'utf8');
   assert.equal(routes.includes('.query('),false);
   assert.match(routes,/requirePermission\('usuarios\.gestionar'\), retirarCuentaUsuario/);
   assert.match(routes,/requirePermission\('usuarios\.gestionar'\), editarNombreCuenta/);
