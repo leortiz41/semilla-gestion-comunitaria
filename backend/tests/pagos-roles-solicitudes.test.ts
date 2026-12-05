@@ -101,8 +101,8 @@ test('Permisos de pagos por rol: migración idempotente y middleware HTTP con ro
 });
 
 test('Rutas de Pagos: solicitud tiene guardia separada y aprobación exige gestionar',()=>{
- const puente=readFileSync(new URL('../src/routes/pagos-operaciones.routes.ts',import.meta.url),'utf8');
- assert.ok(puente.includes("export { pagosOperacionesRouter } from '../modules/pagos/pagos-operaciones.routes.js'"));
+ const servidor=readFileSync(new URL('../src/server.ts',import.meta.url),'utf8');
+ assert.ok(servidor.includes('./modules/pagos/pagos-operaciones.routes.js'));
  const source=readFileSync(new URL('../src/modules/pagos/pagos-operaciones.routes.ts',import.meta.url),'utf8');
  assert.match(source,/post\('\/solicitudes\/:id\/abonos',\.\.\.gestionar,/);
  assert.match(source,/post\('\/abonos\/:id\/confirmar',\.\.\.gestionar,/);
