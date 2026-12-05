@@ -17,7 +17,7 @@ import { donantesRouter } from './modules/donantes/donantes.routes.js';
 import { zonasRouter } from './modules/zonas/zonas.routes.js';
 import { usuariosRouter } from './modules/usuarios/usuarios.routes.js';
 import { auditoriaRouter } from './modules/auditoria/auditoria.routes.js';
-import { configuracionInstitucionalRouter } from './routes/configuracion-institucional.routes.js';
+import { configuracionInstitucionalRouter } from './modules/configuracion/configuracion.routes.js';
 import { administracionAccesosRouter } from './modules/usuarios/accesos.routes.js';
 import { proyectosRouter } from './modules/proyectos/proyectos.routes.js';
 import { proveedoresRouter } from './modules/proveedores/proveedores.routes.js';
