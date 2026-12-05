@@ -7,7 +7,7 @@ import {
   ErrorCredencialTemporal,
   reemitirCredencialTemporalAdministrador,
   type ConjuntoConexionesCredencialesTemporales,
-} from '../src/services/credenciales-temporales.service.js';
+} from '../src/shared/credenciales/credenciales.service.js';
 
 function conexionesDePrueba(db: PGlite): ConjuntoConexionesCredencialesTemporales {
   const query = async <Fila extends object = Record<string, unknown>>(consulta: string, valores?: unknown[]) => {

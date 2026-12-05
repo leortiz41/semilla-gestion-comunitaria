@@ -59,3 +59,28 @@ El frontend anterior de Pagos era una pantalla informativa. En Neon Development 
 - El rechazo requiere motivo, la respuesta se muestra al usuario, la bandeja se refresca tras la operación y la auditoría se conserva en el backend.
 - La bandeja no ejecuta transferencias ni confirma abonos. Los formularios de contratos y solicitudes siguen en la pestaña Pagos y solicitudes.
 - Pendiente antes de main: probar solicitudes reales de dos cuentas administrativas en Development, caso de presupuesto insuficiente, acceso entre organizaciones, auditoría y fallo histórico de HU12; revisar paginación si hay más de 250 solicitudes por organización.
+
+## Política de roles — solicitudes y aprobaciones (desarrollo)
+
+La autorización se separa por **acción** y rol, y el middleware consulta los permisos vigentes en la base de datos para cada petición. La nueva migración `database/sql/039_solicitudes_pago_por_roles.sql` habilita `pagos.ver` para CAMPO y `pagos.gestionar` para COORDINADOR (ADMINISTRADOR conserva ambos). Las restricciones individuales o por organización permanecen aplicables.
+
+| Rol | Consultar Pagos | Crear solicitud | Aprobar / rechazar | Contratos y abonos |
+|---|---|---|---|---|
+| CAMPO | Sí | Sí | **No** | No |
+| COORDINADOR | Sí | Sí | Sí, excepto sus solicitudes propias | Sí, sujeto a permisos |
+| ADMINISTRADOR | Sí | Sí | Sí, incluso sus propias solicitudes | Sí, sujeto a permisos |
+| DONANTE | No | No | No | No |
+
+La creación exige rol CAMPO/COORDINADOR/ADMINISTRADOR y `pagos.ver`; la revisión exige rol COORDINADOR/ADMINISTRADOR y `pagos.gestionar`. La aprobación mantiene el control presupuestario, estados de solicitud, transacción, autor/revisor y auditoría. La autorrrevisión de ADMINISTRADOR se registra como `autoRevision` y requiere la sesión vigente con rol ADMINISTRADOR. **El registro y confirmación de abonos no cambia:** mantienen los controles establecidos de saldo y autor/confirmador diferentes.
+
+**Despliegue:** la migración 039 debe aplicarse a Development antes de probar CAMPO y COORDINADOR. No es necesario ejecutarla directamente sobre Production; primero deben aprobarse PR, CI, pruebas funcionales y la ventana de despliegue. No confundir la migración versionada con una migración ya aplicada en Neon.
+
+### Pruebas de aceptación
+
+1. CAMPO accede a Pagos y crea una solicitud; no puede acceder a aprobar ni registrar abonos.
+2. COORDINADOR crea una solicitud y aprueba la solicitud de otro usuario, pero no la propia.
+3. ADMINISTRADOR puede crear y aprobar su solicitud, si el presupuesto es suficiente.
+4. Un usuario sin `pagos.ver` no registra solicitudes; si se retira `pagos.gestionar`, tampoco puede aprobar.
+5. No se puede superar el presupuesto; la operación registra usuario, estado y auditoría.
+6. Repetir con dos organizaciones para verificar aislamiento.
+

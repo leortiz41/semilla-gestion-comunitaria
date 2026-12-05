@@ -1,23 +1,16 @@
+import HistorialPagos from './componentes/HistorialPagos';
 import { useEffect, useState, type FormEvent } from 'react';
 import FlujoPagos from './FlujoPagos';
 import BandejaAprobaciones from './BandejaAprobaciones';
 import GestorContratos from './GestorContratos';
 import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/pagos/pagos.css';
-const API=import.meta.env.VITE_API_URL||'http://localhost:3000/api';
-type TipoProveedor={codigo:string;nombre:string;descripcion:string|null};
-type Proveedor={id:string;nombre:string;tipo:string;categoria:string|null;telefono:string|null;email:string|null;rtn:string|null;propietario:string|null;direccion:string|null;observaciones:string|null;activo:boolean};
-type Formulario={nombre:string;tipo:string;categoria:string;telefono:string;email:string;rtn:string;propietario:string;direccion:string;observaciones:string;activo:boolean};
-type Resumen={solicitudes:{id:string;proyecto:string;concepto:string;monto:number;estado:string}[];pagos:{id:string;proyecto:string;monto:number;fecha:string;estado:string}[];contratos:{id:string;persona:string;proyecto:string;cargo:string;valor:number;estado:string}[]};
+import {solicitarApi as api} from './servicios/pagos.api';
+import type {TipoProveedor,Proveedor,Formulario,Resumen} from './tipos/pagos.types';
+import {dinero} from './utilidades/formatoFinanciero';
 const vacio:Formulario={nombre:'',tipo:'PROVEEDOR',categoria:'',telefono:'',email:'',rtn:'',propietario:'',direccion:'',observaciones:'',activo:true};
-async function api<T>(token:string,ruta:string,opciones:RequestInit={}):Promise<T>{
- const r=await fetch(`${API}${ruta}`,{...opciones,headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json',...opciones.headers},cache:'no-store'});
- if(!r.ok){const e=await r.json().catch(()=>({})) as {message?:string};throw Error(e.message||'No se pudo completar la operación.');}
- return r.status===204?undefined as T:r.json() as Promise<T>;
-}
-const dinero=(n:number)=>new Intl.NumberFormat('es-HN',{style:'currency',currency:'HNL'}).format(n);
-export default function PaginaPagos({token,puedeGestionar}:{token:string;puedeGestionar:boolean}){
- const [vista,setVista]=useState<'pagos'|'aprobaciones'|'proveedores'|'contratos'>('pagos');
+export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token:string;puedeSolicitar:boolean;puedeGestionar:boolean}){
+ const [vista,setVista]=useState<'pagos'|'aprobaciones'|'desembolsos'|'historial'|'proveedores'|'contratos'>('pagos');
  const [proveedores,setProveedores]=useState<Proveedor[]>([]);
  const [tipos,setTipos]=useState<TipoProveedor[]>([]);
  const [nuevoTipo,setNuevoTipo]=useState(false);
@@ -72,12 +65,19 @@ export default function PaginaPagos({token,puedeGestionar}:{token:string;puedeGe
    <h1 className="pagina-modulo__titulo" id="titulo-pagos">Pagos y contrataciones</h1>
    <p className="pagina-modulo__descripcion">Gestioná los proveedores y consultá solicitudes, personal contratado y pagos vinculados a proyectos.</p>
   </header>
-  <div className="pagos-pestanas" role="group" aria-label="Vistas financieras">
-   <button type="button" aria-pressed={vista==='pagos'} onClick={()=>setVista('pagos')}>Pagos y solicitudes</button>
-   <button type="button" aria-pressed={vista==='aprobaciones'} onClick={()=>setVista('aprobaciones')}>Bandeja de aprobaciones{resumen ? ` (${resumen.solicitudes.filter(s=>s.estado==='SOLICITADA').length})` : ''}</button>
-   <button type="button" aria-pressed={vista==='proveedores'} onClick={()=>setVista('proveedores')}>Proveedores y contratistas</button>
-   <button type="button" aria-pressed={vista==='contratos'} onClick={()=>setVista('contratos')}>Gestor de contratos</button>
-  </div>
+  <nav className="pagos-pestanas pagos-navegacion" aria-label="Vistas financieras">
+   {([
+    {id:'pagos',nombre:'Solicitudes',icono:'M5 3h14v18H5z M8 8h8M8 12h8M8 16h5',visible:true},
+    {id:'aprobaciones',nombre:'Aprobaciones',icono:'M5 4h14v17H5z M8 12l3 3 5-6',visible:puedeGestionar},
+    {id:'desembolsos',nombre:'Desembolsos',icono:'M3 6h18v12H3z M3 10h18M16 14h2',visible:puedeGestionar},
+    {id:'historial',nombre:'Historial',icono:'M3 12a9 9 0 1 1 3 7M3 4v8h8 M12 7v5l3 2',visible:puedeGestionar},
+    {id:'proveedores',nombre:'Proveedores',icono:'M3 21V8l9-5 9 5v13z M9 21v-6h6v6M7 10h2m6 0h2',visible:true},
+    {id:'contratos',nombre:'Contratos',icono:'M5 3h10l4 4v14H5z M15 3v5h4M8 12h8M8 16h5',visible:true}
+   ] as {id:typeof vista;nombre:string;icono:string;visible:boolean}[]).filter(p=>p.visible).map(p=><button key={p.id} type="button" aria-pressed={vista===p.id} onClick={()=>setVista(p.id)}>
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d={p.icono}/></svg>
+    <span>{p.nombre}</span>{p.id==='aprobaciones'&&resumen&&resumen.solicitudes.some(s=>s.estado==='SOLICITADA')&&<small className="pagos-nav-contador">{resumen.solicitudes.filter(s=>s.estado==='SOLICITADA').length}</small>}
+   </button>)}
+  </nav>
   {error&&<p className="pagos-error" role="alert">{error}</p>}
   {mensaje&&<p className="pagos-aviso" role="status">{mensaje}</p>}
   {cargando&&<p role="status">Cargando información…</p>}
@@ -87,10 +87,12 @@ export default function PaginaPagos({token,puedeGestionar}:{token:string;puedeGe
     <article><span>Pendientes de aprobación</span><strong>{resumen.solicitudes.filter(s=>s.estado==='SOLICITADA').length}</strong></article>
     <article><span>Total confirmado</span><strong>{dinero(resumen.pagos.filter(p=>p.estado==='CONFIRMADO').reduce((n,p)=>n+p.monto,0))}</strong></article>
    </div>
-   <FlujoPagos token={token} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>
+   <FlujoPagos token={token} puedeSolicitar={puedeSolicitar} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>
 
   </>}
-  {vista==='aprobaciones'&&<BandejaAprobaciones token={token} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
+  {vista==='desembolsos'&&puedeGestionar&&<FlujoPagos key="desembolsos" vista="desembolsos" token={token} puedeSolicitar={false} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
+  {vista==='historial'&&puedeGestionar&&resumen&&<HistorialPagos token={token}/>}
+  {vista==='aprobaciones'&&puedeGestionar&&<BandejaAprobaciones token={token} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
   {vista==='contratos'&&<GestorContratos token={token} puedeGestionar={puedeGestionar}/>}
   {vista==='proveedores'&&<>
    <div className="pagos-herramientas">

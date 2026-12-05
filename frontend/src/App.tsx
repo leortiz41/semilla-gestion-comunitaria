@@ -305,7 +305,9 @@ function App() {
             ) : null;
       case 'pagos':
         return !esDonante && usuario && accessToken && usuario.permisos.includes('pagos.ver')
-          ? <PaginaPagos token={accessToken} puedeGestionar={usuario.permisos.includes('pagos.gestionar') && usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR')} /> : null;
+          ? <PaginaPagos token={accessToken}
+              puedeSolicitar={usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR'||r==='CAMPO')}
+              puedeGestionar={usuario.permisos.includes('pagos.gestionar') && usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR')} /> : null;
       case 'donantes':
         return puedeGestionarDonantes && accessToken ? <PaginaDonantes token={accessToken} /> : null;
       case 'plataforma':

@@ -7,7 +7,7 @@ import { validarExpediente } from '../src/domain/expediente.js';
 import {
   guardarExpediente,
   obtenerExpediente,
-} from '../src/services/expedientes.service.js';
+} from '../src/modules/comunidades/expedientes.service.js';
 
 const base = {
   nombre: 'Comunidad de prueba',

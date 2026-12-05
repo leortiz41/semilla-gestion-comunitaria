@@ -58,3 +58,43 @@
 .proyectos-espacio__cerrar{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;font-weight:750}
 .proyectos-espacio__cerrar:hover{background:#e7f1e7;border-color:#97bba4}
 .proyectos-espacio__cerrar:focus-visible{outline:3px solid #d7a15e;outline-offset:2px}
+
+/* Cartera de proyectos: tabla administrativa y navegación compacta. */
+.proyectos-explorador .proyectos-nav,.proyectos-espacio .proyectos-nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:.35rem;padding:.4rem;background:#eaf1e8;border:1px solid #dbe7d8;border-radius:.85rem;overflow:visible}
+.proyectos-nav button{display:flex;align-items:center;justify-content:center;gap:.45rem;min-width:0;min-height:44px;padding:.65rem .5rem;border:1px solid transparent;border-radius:.55rem;background:transparent;color:#45634b;font:inherit;font-size:.85rem;font-weight:650;cursor:pointer}
+.proyectos-nav button svg,.proyectos-accion svg{flex-shrink:0}
+.proyectos-explorador .proyectos-nav button[aria-pressed=true],.proyectos-espacio .proyectos-nav button[aria-selected=true]{background:#28734c;color:#fff;border-color:#28734c;box-shadow:0 2px 5px #235d3924}
+.proyectos-nav button:hover:not([aria-pressed=true]):not([aria-selected=true]){background:#fff;border-color:#d2e3d0}
+.proyectos-tabla{display:grid;gap:.85rem;min-width:0;background:#fff;padding:1rem;border:1px solid #d5e6d4;border-radius:.85rem}
+.proyectos-tabla__filtros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:.65rem;align-items:end}
+.proyectos-tabla__filtros label{display:grid;gap:.35rem;color:#315d3b;font-size:.8rem;font-weight:600;min-width:0}
+.proyectos-tabla input,.proyectos-tabla select{box-sizing:border-box;min-width:0;width:100%;padding:.6rem .7rem;border:1px solid #c9dec7;border-radius:.5rem;background:#fff;color:#315d3b;font:inherit;font-size:.85rem;min-height:40px}
+.proyectos-tabla__buscar{position:relative;min-width:0}
+.proyectos-tabla__buscar svg{position:absolute;left:.6rem;top:50%;transform:translateY(-50%);color:#59725e;pointer-events:none}
+.proyectos-tabla__buscar input{padding-left:2rem}
+.proyectos-tabla__scroll{overflow:auto;max-height:560px;min-width:0;border:1px solid #dce9d9;border-radius:.6rem}
+.proyectos-tabla table{width:100%;border-collapse:separate;border-spacing:0;text-align:left;font-size:.84rem}
+.proyectos-tabla th,.proyectos-tabla td{padding:.75rem .65rem;border-bottom:1px solid #e2ebe0;vertical-align:middle}
+.proyectos-tabla th{position:sticky;top:0;z-index:1;background:#edf4eb;color:#285d39;white-space:nowrap}
+.proyectos-tabla td{overflow-wrap:anywhere}
+.proyectos-tabla td:first-child{min-width:170px;max-width:260px;color:#315d3b}
+.proyectos-tabla td small{display:block;margin-top:.3rem;color:#687b6b}
+.proyectos-tabla tr:hover td{background:#f7faf6}
+.proyectos-tabla td.proyectos-tabla__monto{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.proyectos-tabla__estado{display:inline-block;padding:.25rem .55rem;border-radius:1rem;background:#edf1ed;color:#49604e;white-space:nowrap;font-size:.73rem}
+.proyectos-tabla__estado[data-estado=EN_EJECUCION],.proyectos-tabla__estado[data-estado=FINALIZADO]{background:#e4f2e5;color:#285d39}
+.proyectos-tabla__estado[data-estado=PAUSADO]{background:#fff3d9;color:#80550c}
+.proyectos-tabla__estado[data-estado=CANCELADO]{background:#fce9e7;color:#96382f}
+.proyectos-tabla__acciones{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.proyectos-tabla td .proyectos-tabla__acciones{min-width:95px}
+button.proyectos-accion{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.6rem .75rem;min-height:40px;border:1px solid #cbdcca;border-radius:.5rem;background:#f4f8f3;color:#285d39;font:inherit;font-size:.82rem;font-weight:650;white-space:nowrap;cursor:pointer}
+button.proyectos-accion--principal{background:#28734c;border-color:#28734c;color:#fff}
+button.proyectos-accion:hover:not(:disabled){filter:brightness(.96)}
+button.proyectos-accion:disabled{opacity:.5;cursor:not-allowed}
+.proyectos-accion:focus-visible,.proyectos-nav button:focus-visible{outline:2px solid #28734c;outline-offset:2px}
+.proyectos-tabla footer{display:flex;align-items:center;justify-content:space-between;gap:.7rem;flex-wrap:wrap;color:#59725e;font-size:.82rem}
+.proyectos-tabla footer label{display:flex;align-items:center;gap:.4rem}
+.proyectos-tabla footer select{width:auto}
+.proyectos-tabla__vacio{margin:0;padding:1rem;color:#59725e}
+.pagos-dialogo__contenido>.roles-panel__tarjeta{margin:0;border:0;box-shadow:none;padding:0}
+@media(max-width:600px){.proyectos-explorador .proyectos-nav,.proyectos-espacio .proyectos-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.proyectos-tabla{padding:.65rem}}
