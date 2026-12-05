@@ -25,8 +25,8 @@ import { pagosRouter } from './modules/pagos/pagos.routes.js';
 import { gestorContratosRouter } from './modules/contratos/contratos.routes.js';
 import { pagosOperacionesRouter } from './modules/pagos/pagos-operaciones.routes.js';
 import { mapaImpactoRouter } from './modules/mapa-impacto/mapa-impacto.routes.js';
-import { plataformaRouter } from './routes/plataforma.routes.js';
-import { inicializacionSuperadministradorRouter } from './routes/inicializacion-superadministrador.routes.js';
+import { plataformaRouter } from './modules/plataforma/plataforma.routes.js';
+import { inicializacionSuperadministradorRouter } from './modules/plataforma/inicializacion.routes.js';
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
