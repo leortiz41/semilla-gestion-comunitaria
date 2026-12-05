@@ -1,3 +1,4 @@
+import { LayoutDashboard, CalendarDays, Users, ClipboardList, ChartNoAxesCombined } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import FotografiasAvance from './FotografiasAvance';
 import BrigadasRecursosProyecto from './BrigadasRecursosProyecto';
@@ -640,17 +641,18 @@ export default function DetalleProyecto({
       )}
       {actividades && (
         <>
-          <div className="proyecto-detalle__pestanas" role="tablist" aria-label="Secciones del proyecto">
+          <div className="proyecto-detalle__pestanas proyectos-nav" role="tablist" aria-label="Secciones del proyecto">
             {([
-              ['resumen', 'Resumen'],
-              ['planificacion', 'Planificación'],
-              ...(puedeGestionar ? [['brigadas', 'Brigadas y recursos'] as const] : []),
-              ['ejecucion', 'Ejecución'],
-              ['resultados', 'Resultados'],
-            ] as const).map(([id, etiqueta]) => (
+              ['resumen', 'Resumen', LayoutDashboard],
+              ['planificacion', 'Planificación', CalendarDays],
+              ...(puedeGestionar ? [['brigadas', 'Brigadas y recursos', Users] as const] : []),
+              ['ejecucion', 'Ejecución', ClipboardList],
+              ['resultados', 'Resultados', ChartNoAxesCombined],
+            ] as const).map(([id, etiqueta, Icono]) => (
               <button key={id} type="button" role="tab" id={`proyecto-tab-${id}`}
                 aria-selected={vista === id} aria-controls={`proyecto-panel-${id}`}
-                tabIndex={vista === id ? 0 : -1} onClick={() => setVista(id)}>
+                tabIndex={0} onClick={() => setVista(id)}>
+                <Icono size={18} aria-hidden="true"/>
                 {etiqueta}
               </button>
             ))}
