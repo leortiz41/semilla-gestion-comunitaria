@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
 import { ErrorExpediente, esUuid, validarExpediente } from '../../domain/expediente.js';
-import { guardarExpediente, obtenerExpediente } from '../../services/expedientes.service.js';
+import { guardarExpediente, obtenerExpediente } from './expedientes.service.js';
 import { validarMetasVision } from './metas-vision.domain.js';
 import { listarComunidadesPorOrganizacion, crearComunidadBasica, obtenerDiagnosticoPoblacionVivienda, guardarDiagnosticoPoblacionVivienda, obtenerVisionesDesarrolloComunitaria, guardarVisionDesarrolloComunitaria, type AreaVisionDesarrollo, editarComunidadBasica, cambiarEstadoComunidad } from './comunidades.service.js';
 
