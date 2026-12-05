@@ -1,7 +1,22 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import ts from 'typescript';
+import {createRequire} from 'node:module';
+
+// Resolver el analizador desde un entorno aislado: no sustituye el tsc del backend.
+const cargarParser=createRequire(new URL('../../tools/arquitectura/package.json',import.meta.url));
+let ts;
+try{
+ const ruta=cargarParser.resolve('typescript');
+ const directorioParser=fileURLToPath(new URL('../../tools/arquitectura/node_modules/',import.meta.url));
+ if(!ruta.startsWith(directorioParser))throw Error('Parser aislado no instalado');
+ ts=cargarParser('typescript');
+ if(!ts.ScriptTarget||typeof ts.createSourceFile!=='function')throw Error('API AST incompatible');
+}catch(error){
+ console.error('No se encontró el analizador AST compatible. Desde backend ejecuta: npm ci --prefix tools/arquitectura');
+ console.error(error.message);
+ process.exit(1);
+}
 
 const raiz=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../..');
 const relativo=f=>path.relative(raiz,f).split(path.sep).join('/');
