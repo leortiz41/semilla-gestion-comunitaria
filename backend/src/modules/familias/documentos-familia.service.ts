@@ -1,5 +1,5 @@
 import {databasePool} from '../../config/database.js';
-import {firmarObjetoR2,r2Disponible} from '../../services/r2-evidencias.service.js';
+import {firmarObjetoR2,r2Disponible} from '../../infrastructure/storage/r2-evidencias.service.js';
 import * as repo from './documentos-familia.repository.js';
 export function baseDisponible(){return !!databasePool;}
 export function almacenamientoDisponible(){return !!databasePool&&r2Disponible();}
