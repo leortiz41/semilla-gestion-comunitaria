@@ -161,7 +161,7 @@ test('ADR-006 H-01: fallo durante verificación revierte transacción y libera c
 });
 
 test('ADR-006 Plataforma cuentas: rutas y autorización global conservadas',()=>{
-  const rutas=readFileSync(new URL('../src/routes/plataforma.routes.ts',import.meta.url),'utf8');
+  const rutas=readFileSync(new URL('../src/modules/plataforma/plataforma.routes.ts',import.meta.url),'utf8');
   assert.match(rutas,/plataformaRouter\.use\(authenticateAccessToken, superadminActual\)/);
   for(const k of ['obtenerCuentasPlataforma','registrarCuentaPlataforma','modificarEstadoCuentaPlataforma'])
     assert.ok(rutas.includes(k));
