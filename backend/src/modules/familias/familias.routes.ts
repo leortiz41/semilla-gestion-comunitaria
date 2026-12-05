@@ -3,7 +3,7 @@ import { authenticateAccessToken, requirePermission, requireRole } from '../../m
 import {
   listarComunidadesPermitidas, listarExpedientesFamiliares,
   consultarExpedienteFamiliar, registrarFamilia, modificarFamilia,
-} from './familias.controller.js';
+} from './familias.composition.js';
 
 export const familiasRouter = Router();
 
