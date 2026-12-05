@@ -120,7 +120,7 @@ test('ADR-006 Comunidades: listado y creación usan controladores sin SQL', () =
 test('ADR-006 Comunidades: expedientes, necesidades y capacidades separan ruta, controlador, servicio y SQL', () => {
   const leer = (nombre: string) =>
     readFileSync(new URL('../src/modules/comunidades/' + nombre, import.meta.url), 'utf8');
-  const expedienteServicio = readFileSync(new URL('../src/services/expedientes.service.ts', import.meta.url), 'utf8');
+  const expedienteServicio = readFileSync(new URL('../src/modules/comunidades/expedientes.service.ts', import.meta.url), 'utf8');
   const expedienteRepo = leer('expedientes.repository.ts');
   assert.equal(expedienteServicio.includes('.query('), false);
   assert.match(expedienteRepo, /BEGIN/);
