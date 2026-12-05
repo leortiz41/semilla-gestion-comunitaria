@@ -102,7 +102,7 @@ test('ADR-006 Organizaciones: rollback por error de SQL en suspensión', async (
 });
 
 test('ADR-006 Organizaciones: rutas originales conservadas, SQL separado', () => {
-  const rutas=readFileSync(new URL('../src/routes/plataforma.routes.ts',import.meta.url),'utf8');
+  const rutas=readFileSync(new URL('../src/modules/plataforma/plataforma.routes.ts',import.meta.url),'utf8');
   assert.match(rutas,/plataformaRouter\.post\('\/organizaciones', registrarOrganizacion\)/);
   assert.match(rutas,/plataformaRouter\.patch\('\/organizaciones\/:organizacionId\/estado', modificarEstadoOrganizacion\)/);
   assert.match(rutas,/plataformaRouter\.use\(authenticateAccessToken, superadminActual\)/);
