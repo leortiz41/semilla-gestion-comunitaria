@@ -1,5 +1,5 @@
 import {databasePool} from '../../config/database.js';
-import {firmarObjetoR2,r2Disponible} from '../../services/r2-evidencias.service.js';
+import {firmarObjetoR2,r2Disponible} from '../../infrastructure/storage/r2-evidencias.service.js';
 import * as repo from './mapa-impacto.repository.js';
 function pool(){if(!databasePool)throw new Error('Base de datos no disponible');return databasePool;}
 export async function listarProyectos(org:string){return (await repo.listarProyectos(pool(),org)).rows;}
