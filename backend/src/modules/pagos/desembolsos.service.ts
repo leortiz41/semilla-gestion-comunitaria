@@ -1,5 +1,5 @@
 import {validarEntrega,evidenciasRequeridas,puedeConfirmarEntrega,type DatosEntrega} from './confirmacion-pago.domain.js';
-import {verificarObjetoR2,r2Disponible} from '../../services/r2-evidencias.service.js';
+import {verificarObjetoR2,r2Disponible} from '../../infrastructure/storage/r2-evidencias.service.js';
 import type {Pool,PoolClient} from 'pg';
 import {abonoDentroDelSaldo,solicitudTotalmentePagada} from '../../domain/controles-financieros.js';
 import * as repo from './desembolsos.repository.js';
