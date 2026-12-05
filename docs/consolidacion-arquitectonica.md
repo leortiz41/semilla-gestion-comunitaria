@@ -58,3 +58,7 @@ Tras instalar la dependencia aislada, no requiere conexión a Neon ni R2, no lee
 ## Registro inicial
 
 Estado: herramienta de diagnóstico incorporada, línea base pendiente de ejecución en checkout completo. No se han efectuado cambios funcionales, migraciones ni despliegues en esta etapa.
+
+## Retirada de adaptadores
+
+Se retiraron 37 reexportaciones heredadas (26 routers y 11 servicios) después de actualizar los consumidores identificados en la auditoría. Expedientes reside en modules/comunidades, almacenamiento R2 en infrastructure/storage y credenciales temporales en shared/credenciales. Los contratos HTTP y las reglas de negocio se mantienen. Se añadió una prueba que impide reintroducir las carpetas globales routes y services. Validación de compilación, suite y auditoría posterior pendiente en un checkout completo.
