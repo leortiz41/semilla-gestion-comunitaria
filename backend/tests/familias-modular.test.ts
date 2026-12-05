@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { Pool } from 'pg';
-import { familiasRouter as rutaAnterior } from '../src/routes/familias.routes.js';
 import { familiasRouter as rutaModular } from '../src/modules/familias/familias.routes.js';
 import { camposFamilia } from '../src/modules/familias/familias.domain.js';
 import {
@@ -14,8 +13,10 @@ const organizacionId = '25c2ee23-638e-43db-b65e-b74c6aa7fcc0';
 const comunidadId = '958e59b6-2ba8-4555-9320-d6b7830e616a';
 const familiaId = '9d8963a0-5e59-4d63-a7f0-bc836d9c3f22';
 
-test('ADR-006 Familias: el adaptador conserva el mismo router', () => {
-  assert.equal(rutaAnterior, rutaModular);
+test('ADR-006 Familias: el servidor monta el router modular', () => {
+  assert.equal(typeof rutaModular, 'function');
+  const servidor = readFileSync(new URL('../src/server.ts', import.meta.url), 'utf8');
+  assert.ok(servidor.includes('./modules/familias/familias.routes.js'));
 });
 
 test('ADR-006 Familias: normalización original de campos', () => {
