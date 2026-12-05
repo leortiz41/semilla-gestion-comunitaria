@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express';
 import { databasePool } from '../../config/database.js';
-import { ErrorCredencialTemporal } from '../../services/credenciales-temporales.service.js';
+import { ErrorCredencialTemporal } from '../../shared/credenciales/credenciales.service.js';
 import { reemitirCredencialDeCuenta } from './credenciales-cuentas.service.js';
 
 /** Conserva contratos y restricciones HTTP del endpoint original. */
