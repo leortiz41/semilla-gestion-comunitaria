@@ -8,7 +8,13 @@ La arquitectura vigente continúa siendo un monolito modular cliente-servidor po
 
 ## Auditoría reproducible
 
-Desde backend:
+Desde backend, instalar una vez el analizador aislado (TypeScript 5.9.3), sin cambiar la versión del compilador principal:
+
+```bash
+npm ci --prefix tools/arquitectura
+```
+
+Después ejecutar:
 
 ```bash
 npm run arquitectura:auditar
@@ -17,7 +23,7 @@ npm run arquitectura:auditar -- --out ../auditoria-arquitectura.json
 
 El analizador recorre los archivos TypeScript del backend, frontend y pruebas; identifica importaciones y exportaciones mediante el AST de TypeScript. Los ciclos se calculan sobre dependencias de ejecución relativas resueltas, excluyendo importaciones exclusivamente de tipos. El informe JSON contiene conteos y ubicaciones.
 
-No requiere conexión a Neon ni R2, no lee archivos .env, no instala paquetes y no modifica código. El parámetro --out escribe únicamente el informe indicado. No publicar el informe sin revisar su contenido.
+Tras instalar la dependencia aislada, no requiere conexión a Neon ni R2, no lee archivos .env, no instala paquetes durante su ejecución y no modifica código. El parámetro --out escribe únicamente el informe indicado. No publicar el informe sin revisar su contenido.
 
 ### Límites de la auditoría
 
