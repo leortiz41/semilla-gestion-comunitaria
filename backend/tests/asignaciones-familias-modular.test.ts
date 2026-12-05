@@ -2,7 +2,6 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { Pool } from 'pg';
-import { asignacionesFamiliasRouter as rutaAnterior } from '../src/routes/asignaciones-familias.routes.js';
 import { asignacionesFamiliasRouter as rutaModular } from '../src/modules/familias/asignaciones-familias.routes.js';
 import {
   consultarBrigadasFamilia, persistirAsignacionBrigada,
@@ -34,8 +33,8 @@ function crearPool(opciones: { perfilExiste?: boolean; brigadaElegible?: boolean
   return { pool, llamadas, liberaciones: () => liberaciones };
 }
 
-test('ADR-006 Asignaciones: router histórico es el mismo y mantiene roles', () => {
-  assert.equal(rutaAnterior, rutaModular);
+test('ADR-006 Asignaciones: router modular mantiene roles', () => {
+  assert.equal(typeof rutaModular, 'function');
   const rutas = readFileSync(new URL('../src/modules/familias/asignaciones-familias.routes.ts', import.meta.url), 'utf8');
   assert.match(rutas, /requireRole\('ADMINISTRADOR', 'COORDINADOR', 'CAMPO'\)/);
   assert.match(rutas, /requireRole\('ADMINISTRADOR', 'COORDINADOR'\)/);
