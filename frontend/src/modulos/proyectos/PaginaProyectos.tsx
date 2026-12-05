@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, RefreshCw } from 'lucide-react';
+import { Check, RefreshCw, Plus, LayoutGrid, CheckCircle, List, ClipboardCheck } from 'lucide-react';
 import {
   guardarProyectoAdministrativo, obtenerProyectosAdministrativos, obtenerAvancesPendientesRevision, revisarAvanceActividadProyecto,
   type AvancePendienteRevision, type ProyectoAdministrativo, type AreaVisionDesarrollo,
@@ -7,6 +7,8 @@ import {
 import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/roles.css';
 import '../donantes/donantes.css';
+import TablaProyectos from './componentes/TablaProyectos';
+import ModalFinanciero from '../pagos/componentes/ModalFinanciero';
 import ActividadesProyecto from './ActividadesProyecto';
 import FotografiasAvance from './FotografiasAvance';
 import '../../estilos/modulos/proyectos/centroRevision.css';
@@ -46,7 +48,6 @@ function PaginaProyectos({
   const [recarga, setRecarga] = useState(0);
   const [proyectoAbierto, setProyectoAbierto] = useState<string | null>(null);
   const [filtroProyectos, setFiltroProyectos] = useState<'activos' | 'finalizados' | 'todos'>('activos');
-  const [buscarProyecto, setBuscarProyecto] = useState('');
   const [verPendientes, setVerPendientes] = useState(false);
   const [pendientes, setPendientes] = useState<AvancePendienteRevision[]>([]);
   const [cargandoPendientes, setCargandoPendientes] = useState(false);
@@ -75,8 +76,7 @@ function PaginaProyectos({
     const finalizado = item.estado === 'FINALIZADO';
     const coincideEstado = filtroProyectos === 'todos' ||
       (filtroProyectos === 'finalizados' ? finalizado : !finalizado);
-    const texto = `${item.nombre} ${item.comunidad} ${item.tipo} ${item.donantes.join(' ')}`.toLocaleLowerCase('es');
-    return coincideEstado && texto.includes(buscarProyecto.trim().toLocaleLowerCase('es'));
+    return coincideEstado;
   });
   const proyectoSeleccionado = datos?.proyectos.find((item) => item.id === proyectoAbierto);
   const cantidadActivos = datos?.proyectos.filter((item) => item.estado !== 'FINALIZADO').length ?? 0;
@@ -341,17 +341,8 @@ function PaginaProyectos({
       {puedeVer && datos && (
         <>
           {!proyectoSeleccionado && <>
-          {puedeGestionar && !formulario && (
-            <>
-              <button className="brigadas-accion" type="button" disabled={!datos.comunidades.length}
-                onClick={() => { setError(''); setMensaje(''); setFormulario('nuevo'); }}>
-                + Nuevo proyecto
-              </button>
-              {!datos.comunidades.length && <p>Registrá una comunidad activa para crear un proyecto.</p>}
-            </>
-          )}
           {puedeGestionar && formulario && (
-            <form key={proyecto?.id ?? 'nuevo'} className="roles-panel__tarjeta" onSubmit={guardar}>
+            <ModalFinanciero titulo={proyecto?'Editar proyecto':'Nuevo proyecto'} ocupado={guardando} onCerrar={()=>{setFormulario(null);setError('');}}><form key={proyecto?.id ?? 'nuevo'} className="roles-panel__tarjeta" onSubmit={guardar}>{error&&<p role="alert">{error}</p>}
               <fieldset disabled={guardando}>
                 <legend>{proyecto ? 'Editar proyecto' : 'Nuevo proyecto'}</legend>
                 <div className="donantes-campos">
@@ -409,7 +400,7 @@ function PaginaProyectos({
                 <button type="submit">{guardando ? 'Guardando…' : 'Guardar proyecto'}</button>{' '}
                 <button className="brigadas-accion" type="button" onClick={() => { setFormulario(null); setError(''); }}>Cancelar</button>
               </fieldset>
-            </form>
+            </form></ModalFinanciero>
           )}
           {!datos.proyectos.length && <p>Todavía no hay proyectos registrados.</p>}
           <section className="proyectos-explorador" aria-label="Explorador de proyectos">
@@ -419,57 +410,15 @@ function PaginaProyectos({
                 <h2>Seleccioná un proyecto</h2>
                 <p>Consultá rápidamente el estado de tus proyectos y abrí uno para trabajar en él.</p>
               </div>
-              <div className="proyectos-explorador__filtros">
-                <label htmlFor="buscar-proyecto">Buscar proyecto
-                  <input id="buscar-proyecto" type="search" value={buscarProyecto}
-                    placeholder="Nombre, comunidad o donante"
-                    onChange={(evento) => setBuscarProyecto(evento.target.value)} />
-                </label>
-              </div>
+              {puedeGestionar&&<button className="proyectos-accion proyectos-accion--principal" type="button" disabled={!datos.comunidades.length||guardando} onClick={()=>{setError('');setMensaje('');setFormulario('nuevo');}}><Plus size={18} aria-hidden="true"/>Nuevo proyecto</button>}
             </div>
-            <div className="proyectos-explorador__pestanas" role="group" aria-label="Filtrar proyectos por estado">
-              <button type="button" aria-pressed={filtroProyectos === 'activos'}
-                onClick={() => setFiltroProyectos('activos')}>En curso ({cantidadActivos})</button>
-              <button type="button" aria-pressed={filtroProyectos === 'finalizados'}
-                onClick={() => setFiltroProyectos('finalizados')}>Finalizados ({cantidadFinalizados})</button>
-              <button type="button" aria-pressed={filtroProyectos === 'todos'}
-                onClick={() => setFiltroProyectos('todos')}>Todos ({datos.proyectos.length})</button>
+            {puedeGestionar&&!datos.comunidades.length&&<p>Registrá una comunidad activa para crear un proyecto.</p>}
+            <div className="proyectos-explorador__pestanas proyectos-nav" role="group" aria-label="Filtrar proyectos por estado">
+              <button type="button" aria-pressed={filtroProyectos==='activos'} onClick={()=>setFiltroProyectos('activos')}><LayoutGrid size={17} aria-hidden="true"/>En curso ({cantidadActivos})</button>
+              <button type="button" aria-pressed={filtroProyectos==='finalizados'} onClick={()=>setFiltroProyectos('finalizados')}><CheckCircle size={17} aria-hidden="true"/>Finalizados ({cantidadFinalizados})</button>
+              <button type="button" aria-pressed={filtroProyectos==='todos'} onClick={()=>setFiltroProyectos('todos')}><List size={17} aria-hidden="true"/>Todos ({datos.proyectos.length})</button>
             </div>
-            {!proyectosVisibles.length && <p className="proyectos-explorador__vacio">
-              No hay proyectos que coincidan con el filtro seleccionado.
-            </p>}
-            <div className="proyectos-lista" aria-label="Listado de proyectos">
-              {proyectosVisibles.map((item) => (
-                <article className="proyectos-tarjeta" key={item.id}>
-                  <div className="proyectos-tarjeta__cabecera">
-                    <h3>{item.nombre}</h3>
-                    <span className="pagina-modulo__estado">{estados[item.estado] ?? item.estado}</span>
-                  </div>
-                  <p className="proyectos-tarjeta__comunidad">{item.comunidad} · {categorias[item.tipo as AreaVisionDesarrollo] ?? item.tipo}</p>
-                  <dl className="proyectos-tarjeta__datos">
-                    <div><dt>Presupuesto</dt><dd>{new Intl.NumberFormat('es-HN', {
-                      minimumFractionDigits: 2, maximumFractionDigits: 2,
-                    }).format(Number(item.presupuesto))} {datos.moneda}</dd></div>
-                    <div><dt>Donantes</dt><dd>{item.donantes.length ? item.donantes.join(', ') : 'Por asignar'}</dd></div>
-                  </dl>
-                  <div className="proyectos-tarjeta__acciones">
-                    <button type="button" className="proyectos-tarjeta__abrir"
-                      aria-pressed={proyectoAbierto === item.id}
-                      onClick={() => {
-                        setProyectoAbierto(item.id);
-                        window.scrollTo({ top: 0, behavior: 'auto' });
-                      }}>
-                      {proyectoAbierto === item.id ? 'Proyecto abierto' : 'Abrir proyecto'}
-                    </button>
-                    {puedeGestionar && item.estado !== 'FINALIZADO' &&
-                      <button type="button" className="brigadas-accion" disabled={guardando}
-                      onClick={() => { setError(''); setMensaje(''); setFormulario(item); }}>
-                      Editar
-                    </button>}
-                  </div>
-                </article>
-              ))}
-            </div>
+            <TablaProyectos proyectos={proyectosVisibles} moneda={datos.moneda} categorias={categorias} estados={estados} puedeGestionar={puedeGestionar} guardando={guardando} onActualizar={()=>setRecarga(n=>n+1)} onAbrir={item=>{setProyectoAbierto(item.id);window.scrollTo({top:0,behavior:'auto'});}} onEditar={item=>{setError('');setMensaje('');setFormulario(item);}}/>
           </section>
           </>}
           {proyectoSeleccionado && (
