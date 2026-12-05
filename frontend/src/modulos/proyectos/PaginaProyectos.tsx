@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, RefreshCw, Plus, LayoutGrid, CheckCircle, List, ClipboardCheck } from 'lucide-react';
+import { Check, RefreshCw, Plus, LayoutGrid, CheckCircle, List } from 'lucide-react';
 import {
   guardarProyectoAdministrativo, obtenerProyectosAdministrativos, obtenerAvancesPendientesRevision, revisarAvanceActividadProyecto,
   type AvancePendienteRevision, type ProyectoAdministrativo, type AreaVisionDesarrollo,
@@ -8,7 +8,7 @@ import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/roles.css';
 import '../donantes/donantes.css';
 import TablaProyectos from './componentes/TablaProyectos';
-import ModalFinanciero from '../pagos/componentes/ModalFinanciero';
+import ModalOperativo from '../../shared/componentes/ModalOperativo';
 import ActividadesProyecto from './ActividadesProyecto';
 import FotografiasAvance from './FotografiasAvance';
 import '../../estilos/modulos/proyectos/centroRevision.css';
@@ -342,7 +342,7 @@ function PaginaProyectos({
         <>
           {!proyectoSeleccionado && <>
           {puedeGestionar && formulario && (
-            <ModalFinanciero titulo={proyecto?'Editar proyecto':'Nuevo proyecto'} ocupado={guardando} onCerrar={()=>{setFormulario(null);setError('');}}><form key={proyecto?.id ?? 'nuevo'} className="roles-panel__tarjeta" onSubmit={guardar}>{error&&<p role="alert">{error}</p>}
+            <ModalOperativo titulo={proyecto?'Editar proyecto':'Nuevo proyecto'} ocupado={guardando} onCerrar={()=>{setFormulario(null);setError('');}}><form key={proyecto?.id ?? 'nuevo'} className="roles-panel__tarjeta" onSubmit={guardar}>{error&&<p role="alert">{error}</p>}
               <fieldset disabled={guardando}>
                 <legend>{proyecto ? 'Editar proyecto' : 'Nuevo proyecto'}</legend>
                 <div className="donantes-campos">
@@ -400,7 +400,7 @@ function PaginaProyectos({
                 <button type="submit">{guardando ? 'Guardando…' : 'Guardar proyecto'}</button>{' '}
                 <button className="brigadas-accion" type="button" onClick={() => { setFormulario(null); setError(''); }}>Cancelar</button>
               </fieldset>
-            </form></ModalFinanciero>
+            </form></ModalOperativo>
           )}
           {!datos.proyectos.length && <p>Todavía no hay proyectos registrados.</p>}
           <section className="proyectos-explorador" aria-label="Explorador de proyectos">
