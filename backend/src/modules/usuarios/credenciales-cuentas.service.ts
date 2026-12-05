@@ -2,7 +2,7 @@ import type { Pool } from 'pg';
 import { databasePool } from '../../config/database.js';
 import {
   reemitirCredencialTemporalAdministrador,
-} from '../../services/credenciales-temporales.service.js';
+} from '../../shared/credenciales/credenciales.service.js';
 import { verificarAdministradorActual } from './cuentas.repository.js';
 
 /** Mantiene el servicio transaccional original para no alterar la política de credenciales. */
