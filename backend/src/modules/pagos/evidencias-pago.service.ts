@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import type {Pool} from 'pg';
-import {cargarDocumentoFinancieroR2,leerDocumentoFinancieroR2,eliminarDocumentoFinancieroR2,verificarObjetoR2,r2Disponible} from '../../services/r2-evidencias.service.js';
+import {cargarDocumentoFinancieroR2,leerDocumentoFinancieroR2,eliminarDocumentoFinancieroR2,verificarObjetoR2,r2Disponible} from '../../infrastructure/storage/r2-evidencias.service.js';
 import {archivoEvidenciaValido,type TipoEvidenciaPago,type MimeEvidenciaPago} from './evidencias-pago.domain.js';
 import * as repo from './evidencias-pago.repository.js';
 import {auditarAbono} from './desembolsos.repository.js';
