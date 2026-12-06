@@ -1,9 +1,23 @@
-import {databasePool} from '../../config/database.js';
-import type {ZonaResumen,DatosZona} from './zonas.domain.js';
-import * as repo from './zonas.repository.js';
-export type {ZonaResumen} from './zonas.domain.js';
-function obtenerPool(){if(!databasePool)throw new Error('La base de datos no está configurada.');return databasePool;}
-export function listarZonas(organizacionId:string):Promise<ZonaResumen[]>{return repo.consultarZonas(obtenerPool(),organizacionId);}
-export function crearZona(organizacionId:string,datos:DatosZona):Promise<ZonaResumen>{return repo.insertarZona(obtenerPool(),organizacionId,datos.nombre.trim(),datos.descripcion?.trim()||null);}
-export function editarZona(organizacionId:string,zonaId:string,datos:DatosZona):Promise<ZonaResumen|null>{return repo.actualizarZona(obtenerPool(),organizacionId,zonaId,datos.nombre.trim(),datos.descripcion?.trim()||null);}
-export function cambiarEstadoZona(organizacionId:string,zonaId:string,activo:boolean):Promise<ZonaResumen|null>{return repo.actualizarEstadoZona(obtenerPool(),organizacionId,zonaId,activo);}
+import type { ZonaResumen, DatosZona } from './zonas.domain.js';
+
+export type { ZonaResumen } from './zonas.domain.js';
+
+export interface RepositorioZonas {
+  consultar(organizacionId: string): Promise<ZonaResumen[]>;
+  insertar(organizacionId: string, nombre: string, descripcion: string | null): Promise<ZonaResumen>;
+  actualizar(organizacionId: string, zonaId: string, nombre: string, descripcion: string | null): Promise<ZonaResumen | null>;
+  actualizarEstado(organizacionId: string, zonaId: string, activo: boolean): Promise<ZonaResumen | null>;
+}
+
+export function crearServicioZonas(repo: RepositorioZonas) {
+  return {
+    listarZonas: (organizacionId: string) => repo.consultar(organizacionId),
+    crearZona: (organizacionId: string, datos: DatosZona) =>
+      repo.insertar(organizacionId, datos.nombre.trim(), datos.descripcion?.trim() || null),
+    editarZona: (organizacionId: string, zonaId: string, datos: DatosZona) =>
+      repo.actualizar(organizacionId, zonaId, datos.nombre.trim(), datos.descripcion?.trim() || null),
+    cambiarEstadoZona: (organizacionId: string, zonaId: string, activo: boolean) =>
+      repo.actualizarEstado(organizacionId, zonaId, activo),
+  };
+}
+export type ServicioZonas = ReturnType<typeof crearServicioZonas>;
