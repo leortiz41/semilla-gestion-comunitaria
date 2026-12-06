@@ -1,3 +1,7 @@
+import {crearControladoresCredencialesCuentas} from '../src/modules/usuarios/credenciales-cuentas.controller.js';
+import {crearControladoresRoles} from '../src/modules/usuarios/roles.controller.js';
+import {crearControladoresRetiroCuentas} from '../src/modules/usuarios/retiro-cuentas.controller.js';
+import {crearControladoresEdicionCuentas} from '../src/modules/usuarios/edicion-cuentas.controller.js';
 import {crearControladoresAvances} from '../src/modules/proyectos/avances-actividad.controller.js';
 import {crearControladoresCierreProyecto} from '../src/modules/proyectos/cierre-proyecto.controller.js';
 import {crearControladoresPlanificacionActividad} from '../src/modules/proyectos/planificacion-actividad.controller.js';
@@ -86,7 +90,7 @@ test('Inyección Auditoría: controlador delega tenant y filtros sin conexión r
 });
 
 test('Arquitectura: controladores intervenidos no importan configuración PostgreSQL',()=>{
- for(const nombre of ['auditoria/auditoria','donantes/accesos-donantes','donantes/administracion-donantes','donantes/brigadas','donantes/portal-donantes','familias/asignaciones-familias','familias/familias','familias/perfiles-familia','pagos/contrataciones','pagos/desembolsos','pagos/evidencias-pago','pagos/historial-pagos','pagos/pagos','pagos/solicitudes','proyectos/avances-actividad','proyectos/cierre-proyecto','proyectos/consultas-proyectos','proyectos/planificacion-actividad']){
+ for(const nombre of ['auditoria/auditoria','donantes/accesos-donantes','donantes/administracion-donantes','donantes/brigadas','donantes/portal-donantes','familias/asignaciones-familias','familias/familias','familias/perfiles-familia','pagos/contrataciones','pagos/desembolsos','pagos/evidencias-pago','pagos/historial-pagos','pagos/pagos','pagos/solicitudes','proyectos/avances-actividad','proyectos/cierre-proyecto','proyectos/consultas-proyectos','proyectos/planificacion-actividad','usuarios/credenciales-cuentas','usuarios/cuentas','usuarios/edicion-cuentas','usuarios/retiro-cuentas','usuarios/roles','usuarios/usuarios']){
   const codigo=readFileSync(new URL('../src/modules/'+nombre+'.controller.ts',import.meta.url),'utf8');
   assert.doesNotMatch(codigo,/config\/database|databasePool/,nombre);
  }
@@ -251,4 +255,61 @@ test('Inyección Proyectos: planificación conserva validación presupuestaria',
  assert.equal(r.status,400);
  assert.match((r.body as {message:string}).message,/supera el saldo disponible/);
  assert.deepEqual((llamadas[0] as unknown[]).slice(0,3),[proyecto,null,org]);
+});
+
+test('Inyección Usuarios: credencial temporal exige contraseña actualizada y otra cuenta',async()=>{
+ let llamadas=0;
+ const ctrl=crearControladoresCredencialesCuentas({
+  reemitirCredencialDeCuenta:async()=>{llamadas++;return null;},
+ });
+ const auth={sub:actor,organizacionId:org,debeCambiarContrasena:true};
+ assert.equal((await ejecutar(ctrl.reemitirCredencialCuenta,{params:{usuarioId:proyecto},auth})).status,403);
+ assert.equal((await ejecutar(ctrl.reemitirCredencialCuenta,{params:{usuarioId:actor},auth:{...auth,debeCambiarContrasena:false}})).status,409);
+ assert.equal(llamadas,0);
+ assert.equal((await ejecutar(ctrl.reemitirCredencialCuenta,{params:{usuarioId:proyecto},auth:{...auth,debeCambiarContrasena:false}})).status,403);
+ assert.equal(llamadas,1);
+});
+
+test('Inyección Usuarios: roles no permiten autoeliminación del administrador ni rol global',async()=>{
+ const llamadas:unknown[]=[];
+ const ctrl=crearControladoresRoles({
+  cambiarRolesUsuario:async(...args)=>{llamadas.push(args);return {estado:'ULTIMO_ADMINISTRADOR'};},
+ });
+ const auth={sub:actor,organizacionId:org};
+ assert.equal((await ejecutar(ctrl.actualizarRolesUsuario,{auth,params:{usuarioId:actor},body:{roles:['CAMPO']}})).status,409);
+ assert.equal((await ejecutar(ctrl.actualizarRolesUsuario,{auth,params:{usuarioId:proyecto},body:{roles:['SUPERADMINISTRADOR']}})).status,400);
+ assert.equal(llamadas.length,0);
+ const r=await ejecutar(ctrl.actualizarRolesUsuario,{auth,params:{usuarioId:proyecto},body:{roles:['CAMPO']}});
+ assert.equal(r.status,409);
+ assert.deepEqual(llamadas,[[proyecto,['CAMPO'],actor,org]]);
+});
+
+test('Inyección Usuarios: retiro protege cuenta propia y conserva último administrador',async()=>{
+ const llamadas:unknown[]=[];
+ const ctrl=crearControladoresRetiroCuentas({
+  retirarCuenta:async(...args)=>{llamadas.push(args);return {estado:'ULTIMO_ADMINISTRADOR'};},
+ });
+ const auth={sub:actor,organizacionId:org};
+ assert.equal((await ejecutar(ctrl.retirarCuentaUsuario,{auth,params:{usuarioId:actor}})).status,409);
+ assert.equal(llamadas.length,0);
+ const r=await ejecutar(ctrl.retirarCuentaUsuario,{auth,params:{usuarioId:proyecto}});
+ assert.equal(r.status,409);
+ assert.deepEqual(llamadas,[[proyecto,actor,org]]);
+});
+
+test('Inyección Usuarios: edición normaliza correo y conserva el aislamiento organizacional',async()=>{
+ const llamadas:unknown[]=[];
+ const ctrl=crearControladoresEdicionCuentas({
+  cambiarNombreCuenta:async()=>({estado:'NO_ENCONTRADO'}),
+  cambiarEmailCuenta:async(...args)=>{llamadas.push(args);return {estado:'NO_ENCONTRADO'};},
+ });
+ const r=await ejecutar(ctrl.editarEmailCuenta,{auth:{sub:actor,organizacionId:org},params:{usuarioId:proyecto},body:{email:' PERSONA@EXAMPLE.COM ',organizacionId:'otra'}});
+ assert.equal(r.status,404);
+ assert.deepEqual(llamadas,[[proyecto,'persona@example.com',actor,org]]);
+});
+
+test('Arquitectura Usuarios: router delega composición sin acceso directo al pool',()=>{
+ const codigo=readFileSync(new URL('../src/modules/usuarios/usuarios.routes.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(codigo,/databasePool|config\/database|\.query\(/);
+ assert.ok(codigo.includes('./usuarios.composition.js'));
 });
