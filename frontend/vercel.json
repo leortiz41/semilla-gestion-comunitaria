@@ -30,6 +30,30 @@
     {
       "source": "/superadministracion",
       "destination": "/index.html"
+    },
+    {
+      "source": "/comunidades",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/familias",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/proyectos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pagos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/donantes",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/usuarios",
+      "destination": "/index.html"
     }
   ]
 }
