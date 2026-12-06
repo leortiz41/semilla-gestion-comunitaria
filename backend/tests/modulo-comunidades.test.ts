@@ -13,8 +13,12 @@ import { validarMetasVision as validarMetasAnterior } from '../src/domain/metas-
 import { validarMetasVision as validarMetasModular } from '../src/modules/comunidades/metas-vision.domain.js';
 import { validarNecesidad as validarNecesidadAnterior } from '../src/domain/necesidades.js';
 import { validarNecesidad as validarNecesidadModular } from '../src/modules/comunidades/necesidades.domain.js';
-import { validarCapacidades as validarCapacidadesModular, guardarCapacidades as guardarCapacidadesModular } from '../src/modules/comunidades/capacidades.service.js';
-import { registrarNecesidad as registrarNecesidadModular, listarNecesidades as listarNecesidadesModular } from '../src/modules/comunidades/necesidades.service.js';
+import { validarCapacidades as validarCapacidadesModular, crearServicioCapacidades } from '../src/modules/comunidades/capacidades.service.js';
+import { crearServicioExpedientes } from '../src/modules/comunidades/expedientes.service.js';
+import { servicioCapacidades, servicioNecesidades } from '../src/modules/comunidades/comunidades.composition.js';
+const guardarCapacidadesModular=servicioCapacidades.guardarCapacidades;
+import { crearServicioNecesidades } from '../src/modules/comunidades/necesidades.service.js';
+const {registrarNecesidad:registrarNecesidadModular,listarNecesidades:listarNecesidadesModular}=servicioNecesidades;
 
 test('Módulo comunidades: rutas y servicios modulares exponen sus contratos', () => {
   assert.equal(typeof routerModular, 'function');
@@ -171,4 +175,37 @@ test('Comunidades: servicio inyectado preserva mapeo y diferencia entre diagnós
 test('Comunidades: servicio principal no importa pool ni ejecuta SQL',()=>{
  const servicio=readFileSync(new URL('../src/modules/comunidades/comunidades.service.ts',import.meta.url),'utf8');
  assert.doesNotMatch(servicio,/databasePool|config\/database|\.query\(|from ['"]pg['"]/);
+});
+
+test('Comunidades: expedientes, capacidades y necesidades no dependen del pool',()=>{
+ for(const nombre of ['expedientes','capacidades','necesidades']){
+  const fuente=readFileSync(new URL('../src/modules/comunidades/'+nombre+'.service.ts',import.meta.url),'utf8');
+  assert.doesNotMatch(fuente,/databasePool|config\/database|\.query\(|from ['"]pg['"]/);
+ }
+});
+test('Comunidades: expedientes y capacidades conservan contexto de organización, usuario y revisión',async()=>{
+ const llamadas:unknown[][]=[];
+ const expedientes=crearServicioExpedientes({
+  guardar:async(...args)=>{llamadas.push(args);return {id:'c1'};},
+  obtener:async(...args)=>{llamadas.push(args);return null;},
+ });
+ assert.equal(await expedientes.obtenerExpediente('org-b','c1'),null);
+ const capacidades=crearServicioCapacidades({
+  consultar:async(...args)=>{llamadas.push(args);return null;},
+  guardar:async(...args)=>{llamadas.push(args);return args[3];},
+ });
+ const datos={revision:2,organizaciones:['Patronato'],actividadesProductivas:[],productosServicios:[],observacionesOrganizaciones:'',potencialProductivo:''};
+ assert.deepEqual(await capacidades.guardarCapacidades('org-a','c1','u1',datos),datos);
+ assert.equal(await capacidades.obtenerCapacidades('org-b','c1'),null);
+ assert.deepEqual(llamadas,[['org-b','c1'],['org-a','c1','u1',datos],['org-b','c1']]);
+});
+test('Comunidades: necesidades rechaza entradas inválidas antes de persistir y conserva organización',async()=>{
+ let llamadas=0;
+ const servicio=crearServicioNecesidades({
+  consultar:async(org,id)=>{assert.equal(org,'org-b');assert.equal(id,'c1');return null;},
+  insertar:async()=>{llamadas++;throw Error('No debe persistir');},
+ });
+ assert.equal(await servicio.listarNecesidades('org-b','c1'),null);
+ await assert.rejects(servicio.registrarNecesidad('org-a','c1','u1',{} as Parameters<typeof servicio.registrarNecesidad>[3]));
+ assert.equal(llamadas,0);
 });
