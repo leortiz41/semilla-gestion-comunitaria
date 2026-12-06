@@ -57,6 +57,14 @@ function mostrarRutaSuperadministracion(): void {
   }
 }
 
+function mostrarRutaBienvenida(): void {
+  window.history.replaceState({}, '', '/inicio');
+}
+
+function mostrarRutaLogin(): void {
+  if (!esRutaSuperadministracion()) window.history.replaceState({}, '', '/login');
+}
+
 function mostrarRutaInicio(): void {
   if (window.location.pathname !== '/') {
     window.history.replaceState({}, '', '/');
@@ -64,7 +72,7 @@ function mostrarRutaInicio(): void {
 }
 
 function App() {
-  const [vista, setVista] = useState<Vista>(() => esRutaSuperadministracion() ? 'login' : 'inicio');
+  const [vista, setVista] = useState<Vista>(() => window.location.pathname.replace(/\/+$/, '') === '/inicio' ? 'inicio' : 'login');
   const [seccionAdministrativa, setSeccionAdministrativa] = useState<SeccionAdministrativa>('dashboard');
   const [subseccionComunidades, setSubseccionComunidades] = useState<SubseccionComunidades>('listado');
   const [email, setEmail] = useState('');
@@ -201,7 +209,7 @@ function App() {
       setInicializacionDisponible(null);
       setSeccionAdministrativa('dashboard');
       setSubseccionComunidades('listado');
-      setVista('inicio');
+      setVista('login');
       mostrarRutaInicio();
       setProcesando(false);
     }
@@ -390,7 +398,7 @@ function App() {
               en las comunidades.
             </p>
             <div className="actions">
-              <button className="primary-button" type="button" onClick={() => setVista('login')}>
+              <button className="primary-button" type="button" onClick={() => { setVista('login'); mostrarRutaLogin(); }}>
                 Iniciar sesión
               </button>
               <span className="version-badge">Entorno de validación · Autenticación</span>
@@ -416,12 +424,12 @@ function App() {
             <p>
               Inicia sesión para validar tu identidad, rol y permisos contra el backend y Neon PostgreSQL.
             </p>
-            <button className="text-button" type="button" onClick={() => { setVista('inicio'); mostrarRutaInicio(); }}>
+            <button className="text-button" type="button" onClick={() => { setVista('inicio'); mostrarRutaBienvenida(); }}>
               ← Volver al inicio
             </button>
           </div>
 
-          <form className="auth-card" onSubmit={handleLogin}>
+          <form className="auth-card" method="post" onSubmit={handleLogin}>
             <div>
               <p className="eyebrow">Cuenta</p>
               <h2>Iniciar sesión</h2>
@@ -434,6 +442,7 @@ function App() {
               Correo electrónico
               <input
                 type="email"
+                name="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="usuario@organizacion.org"
@@ -446,6 +455,7 @@ function App() {
               Contraseña
               <input
                 type="password"
+                name="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="Tu contraseña"
