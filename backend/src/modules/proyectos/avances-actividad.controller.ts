@@ -1,12 +1,10 @@
+import type { CasosUsoAvances } from './proyectos.ports.js';
 import type { RequestHandler } from 'express';
-import type { Pool } from 'pg';
-import { databasePool } from '../../config/database.js';
 import { esUuid } from '../../domain/expediente.js';
 import { validarAvanceActividad } from './avances-actividad.domain.js';
-import { registrarAvanceActividad, editarAvanceActividad, transicionarAvanceActividad, comprobarTipoDeMetaAvance, consultarExcesoDeMeta } from './avances-actividad.service.js';
 
-/** Adaptadores HTTP de avances: reciben el pool por inyección para conservar pruebas y compatibilidad. */
-export function crearControladoresAvances(pool: Pool | null = databasePool) {
+/** Adaptadores HTTP de avances con casos de uso inyectados. */
+export function crearControladoresAvances(casos: CasosUsoAvances | null) {
   const registrar: RequestHandler = async (req, res) => {
       const { proyectoId, actividadId } = req.params;
       const datos = validarAvanceActividad(req.body);
@@ -15,9 +13,8 @@ export function crearControladoresAvances(pool: Pool | null = databasePool) {
         return;
       }
       try {
-        if (!pool) throw new Error('Base de datos no disponible');
-        const tipoMeta = await comprobarTipoDeMetaAvance(
-          pool, proyectoId, actividadId, req.auth!.organizacionId, datos,
+        if (!casos) throw new Error('Base de datos no disponible');
+        const tipoMeta = await casos.comprobarTipoDeMetaAvance(proyectoId, actividadId, req.auth!.organizacionId, datos,
         );
         if (tipoMeta === 'NO_ENCONTRADO') {
           res.status(404).json({ message: 'No se encontró la actividad del proyecto en la organización activa.' });
@@ -27,9 +24,7 @@ export function crearControladoresAvances(pool: Pool | null = databasePool) {
           res.status(400).json({ message: 'El avance debe reportar una cantidad para esta meta o una estimación justificada.' });
           return;
         }
-        const avance = await registrarAvanceActividad(
-          pool,
-          proyectoId,
+        const avance = await casos.registrarAvanceActividad(proyectoId,
           actividadId,
           req.auth!.organizacionId,
           req.auth!.sub,
@@ -54,9 +49,8 @@ export function crearControladoresAvances(pool: Pool | null = databasePool) {
         return;
       }
       try {
-        if (!pool) throw new Error('Base de datos no disponible');
-        const actualizado = await editarAvanceActividad(
-          pool, proyectoId, actividadId, avanceId, req.auth!.organizacionId,
+        if (!casos) throw new Error('Base de datos no disponible');
+        const actualizado = await casos.editarAvanceActividad(proyectoId, actividadId, avanceId, req.auth!.organizacionId,
           req.auth!.sub, datos,
         );
         if (!actualizado) {
@@ -77,9 +71,8 @@ export function crearControladoresAvances(pool: Pool | null = databasePool) {
         return;
       }
       try {
-        if (!pool) throw new Error('Base de datos no disponible');
-        const enviado = await transicionarAvanceActividad(
-          pool, proyectoId, actividadId, avanceId, req.auth!.organizacionId,
+        if (!casos) throw new Error('Base de datos no disponible');
+        const enviado = await casos.transicionarAvanceActividad(proyectoId, actividadId, avanceId, req.auth!.organizacionId,
           req.auth!.sub, 'ENVIAR',
         );
         if (!enviado) {
@@ -103,9 +96,8 @@ export function crearControladoresAvances(pool: Pool | null = databasePool) {
         return;
       }
       try {
-        if (!pool) throw new Error('Base de datos no disponible');
-        const corregido = await editarAvanceActividad(
-          pool, proyectoId, actividadId, avanceId, req.auth!.organizacionId,
+        if (!casos) throw new Error('Base de datos no disponible');
+        const corregido = await casos.editarAvanceActividad(proyectoId, actividadId, avanceId, req.auth!.organizacionId,
           req.auth!.sub, datos, true, motivo.trim(),
         );
         if (!corregido) {
@@ -127,16 +119,15 @@ export function crearControladoresAvances(pool: Pool | null = databasePool) {
           return;
         }
         try {
-          if (!pool) throw new Error('Base de datos no disponible');
-          const actualizado = await transicionarAvanceActividad(
-            pool, proyectoId, actividadId, avanceId, req.auth!.organizacionId,
+          if (!casos) throw new Error('Base de datos no disponible');
+          const actualizado = await casos.transicionarAvanceActividad(proyectoId, actividadId, avanceId, req.auth!.organizacionId,
             req.auth!.sub, accion === 'validar' ? 'VALIDAR' : 'DEVOLVER',
             accion === 'devolver' ? motivo.trim() : undefined,
             req.auth!.roles.some((rol) => rol === 'ADMINISTRADOR' || rol === 'COORDINADOR'),
           );
           if (!actualizado) {
             if (accion === 'validar') {
-              const limite = await consultarExcesoDeMeta(pool, avanceId, actividadId,
+              const limite = await casos.consultarExcesoDeMeta(avanceId, actividadId,
                 proyectoId, req.auth!.organizacionId);
               if (limite) {
                 res.status(409).json({
