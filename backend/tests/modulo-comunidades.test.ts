@@ -5,7 +5,9 @@ import type { Pool } from 'pg';
 import { comunidadesRouter as routerModular } from '../src/modules/comunidades/comunidades.routes.js';
 import { capacidadesRouter as capacidadesModular } from '../src/modules/comunidades/capacidades.routes.js';
 import { necesidadesRouter as necesidadesModular } from '../src/modules/comunidades/necesidades.routes.js';
-import { listarComunidadesPorOrganizacion as listarModular } from '../src/modules/comunidades/comunidades.service.js';
+import { crearServicioComunidades } from '../src/modules/comunidades/comunidades.service.js';
+import { servicioComunidades } from '../src/modules/comunidades/comunidades.composition.js';
+const listarModular = servicioComunidades.listarComunidadesPorOrganizacion;
 import { consultarComunidadesPorOrganizacion } from '../src/modules/comunidades/comunidades.repository.js';
 import { validarMetasVision as validarMetasAnterior } from '../src/domain/metas-vision.js';
 import { validarMetasVision as validarMetasModular } from '../src/modules/comunidades/metas-vision.domain.js';
@@ -144,4 +146,29 @@ test('ADR-006 Comunidades: expedientes, necesidades y capacidades separan ruta, 
     assert.match(routes, /requirePermission\('comunidades\.ver'\)/);
     assert.match(routes, /requirePermission\('comunidades\.gestionar'\)/);
   }
+});
+
+test('Comunidades: servicio inyectado preserva mapeo y diferencia entre diagnóstico ausente y comunidad ajena',async()=>{
+ const llamadas:string[][]=[];
+ const fila={id:'c1',zona_id:'z1',nombre:'Comunidad',barrio_colonia:null,localidad:null,municipio:'Municipio',departamento:'Cortés',activo:true,nombre_zona:'Zona',zona_activa:true};
+ const vacio={poblacion_aproximada:null,viviendas_aproximadas:null,viviendas_intervencion:null,tipos_vivienda:null};
+ const servicio=crearServicioComunidades({
+  consultarComunidadesPorOrganizacion:async(org)=>{llamadas.push([org]);return [fila];},
+  insertarComunidadBasica:async(org)=>{llamadas.push([org]);return null;},
+  actualizarComunidadBasica:async()=>null,
+  actualizarEstadoComunidad:async()=>null,
+  consultarDiagnosticoPoblacion:async(org,id)=>{llamadas.push([org,id]);return org==='a'?vacio:undefined;},
+  actualizarDiagnosticoPoblacion:async()=>null,
+  consultarVisionesDesarrollo:async()=>undefined,
+  persistirVisionDesarrollo:async()=>null,
+ });
+ assert.equal((await servicio.listarComunidadesPorOrganizacion('a'))[0].zonaId,'z1');
+ assert.equal(await servicio.crearComunidadBasica('b',{zonaId:'z1',nombre:'X',municipio:'M',departamento:'D'}),null);
+ assert.equal(await servicio.obtenerDiagnosticoPoblacionVivienda('a','c1'),null);
+ assert.equal(await servicio.obtenerDiagnosticoPoblacionVivienda('b','c1'),undefined);
+ assert.deepEqual(llamadas,[['a'],['b'],['a','c1'],['b','c1']]);
+});
+test('Comunidades: servicio principal no importa pool ni ejecuta SQL',()=>{
+ const servicio=readFileSync(new URL('../src/modules/comunidades/comunidades.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(servicio,/databasePool|config\/database|\.query\(|from ['"]pg['"]/);
 });
