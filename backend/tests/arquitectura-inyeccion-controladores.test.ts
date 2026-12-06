@@ -1,3 +1,6 @@
+import {crearControladoresAvances} from '../src/modules/proyectos/avances-actividad.controller.js';
+import {crearControladoresCierreProyecto} from '../src/modules/proyectos/cierre-proyecto.controller.js';
+import {crearControladoresPlanificacionActividad} from '../src/modules/proyectos/planificacion-actividad.controller.js';
 import {crearControladoresSolicitudes} from '../src/modules/pagos/solicitudes.controller.js';
 import {crearControladoresDesembolsos} from '../src/modules/pagos/desembolsos.controller.js';
 import {crearControladoresEvidenciasPago} from '../src/modules/pagos/evidencias-pago.controller.js';
@@ -83,7 +86,7 @@ test('Inyección Auditoría: controlador delega tenant y filtros sin conexión r
 });
 
 test('Arquitectura: controladores intervenidos no importan configuración PostgreSQL',()=>{
- for(const nombre of ['auditoria/auditoria','donantes/accesos-donantes','donantes/administracion-donantes','donantes/brigadas','donantes/portal-donantes','familias/asignaciones-familias','familias/familias','familias/perfiles-familia','pagos/contrataciones','pagos/desembolsos','pagos/evidencias-pago','pagos/historial-pagos','pagos/pagos','pagos/solicitudes']){
+ for(const nombre of ['auditoria/auditoria','donantes/accesos-donantes','donantes/administracion-donantes','donantes/brigadas','donantes/portal-donantes','familias/asignaciones-familias','familias/familias','familias/perfiles-familia','pagos/contrataciones','pagos/desembolsos','pagos/evidencias-pago','pagos/historial-pagos','pagos/pagos','pagos/solicitudes','proyectos/avances-actividad','proyectos/cierre-proyecto','proyectos/consultas-proyectos','proyectos/planificacion-actividad']){
   const codigo=readFileSync(new URL('../src/modules/'+nombre+'.controller.ts',import.meta.url),'utf8');
   assert.doesNotMatch(codigo,/config\/database|databasePool/,nombre);
  }
@@ -199,4 +202,53 @@ test('Arquitectura Pagos: routers conservan separación de composición y persis
   assert.doesNotMatch(codigo,/databasePool|config\/database|\.query\(/,nombre);
   assert.ok(codigo.includes('./pagos.composition.js'));
  }
+});
+
+test('Inyección Proyectos: revisión de avance conserva contexto y comunica exceso de meta',async()=>{
+ const llamadas:unknown[]=[];
+ const ctrl=crearControladoresAvances({
+  registrarAvanceActividad:async()=>null,
+  editarAvanceActividad:async()=>false,
+  transicionarAvanceActividad:async(...args)=>{llamadas.push(args);return false;},
+  comprobarTipoDeMetaAvance:async()=>'OK',
+  consultarExcesoDeMeta:async(...args)=>{llamadas.push(args);return {total:12,meta:10,unidad:'viviendas'};},
+ });
+ const actividad='e1e9c020-a1a4-4f0d-9d03-616733af6751';
+ const params={proyectoId:proyecto,actividadId:actividad,avanceId:actor};
+ const auth={sub:actor,organizacionId:org,roles:['COORDINADOR']};
+ const r=await ejecutar(ctrl.revisar('validar'),{params,auth,body:{}});
+ assert.equal(r.status,409);
+ assert.match((r.body as {message:string}).message,/supera la meta planificada/);
+ assert.deepEqual(llamadas,[[proyecto,actividad,actor,org,actor,'VALIDAR',undefined,true],[actor,actividad,proyecto,org]]);
+});
+
+test('Inyección Proyectos: cierre exige autorización y conserva resultado incompleto',async()=>{
+ const llamadas:unknown[]=[];
+ const ctrl=crearControladoresCierreProyecto({
+  consultarEstadoCierre:async()=>null,
+  ejecutarFinalizacionProyecto:async(...args)=>{llamadas.push(args);return {tipo:'INCOMPLETO',revision:null};},
+  ejecutarReaperturaProyecto:async()=>'OK',
+ });
+ const params={proyectoId:proyecto},body={evidenciasRevisadas:true,recursosRevisados:true};
+ assert.equal((await ejecutar(ctrl.confirmarFinalizacionProyecto,{params,body,auth:{sub:actor,organizacionId:org,roles:['CAMPO']}})).status,403);
+ assert.equal(llamadas.length,0);
+ const r=await ejecutar(ctrl.confirmarFinalizacionProyecto,{params,body,auth:{sub:actor,organizacionId:org,roles:['COORDINADOR']}});
+ assert.equal(r.status,409);
+ assert.deepEqual(llamadas,[[{proyectoId:proyecto,organizacionId:org,usuarioId:actor,...body}]]);
+});
+
+test('Inyección Proyectos: planificación conserva validación presupuestaria',async()=>{
+ const llamadas:unknown[]=[];
+ const ctrl=crearControladoresPlanificacionActividad({
+  guardarPlanificacionActividad:async(...args)=>{llamadas.push(args);return {tipo:'PRESUPUESTO_INSUFICIENTE'};},
+ });
+ const auth={sub:actor,organizacionId:org};
+ const params={proyectoId:proyecto};
+ const body={nombre:'Construcción',estado:'PLANIFICADA',metaCantidad:10,unidadMedida:'viviendas',presupuestoEstimado:100};
+ assert.equal((await ejecutar(ctrl.guardarActividadPlanificada,{params,auth,body:{...body,presupuestoEstimado:-1}})).status,400);
+ assert.equal(llamadas.length,0);
+ const r=await ejecutar(ctrl.guardarActividadPlanificada,{params,auth,body});
+ assert.equal(r.status,400);
+ assert.match((r.body as {message:string}).message,/supera el saldo disponible/);
+ assert.deepEqual((llamadas[0] as unknown[]).slice(0,3),[proyecto,null,org]);
 });
