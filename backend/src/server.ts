@@ -2,31 +2,32 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import { origenesPermitidos, origenPermitido } from './security/origenes.js';
 import { checkDatabaseConnection } from './config/database.js';
-import { authRouter } from './routes/auth.routes.js';
-import { perfilRouter } from './routes/perfil.routes.js';
+import { authRouter } from './modules/auth/auth.routes.js';
+import { perfilRouter } from './modules/perfil/perfil.routes.js';
 import { comunidadesRouter } from './modules/comunidades/comunidades.routes.js';
-import { familiasRouter } from './routes/familias.routes.js';
-import { asignacionesFamiliasRouter } from './routes/asignaciones-familias.routes.js';
-import { asignacionViviendasRouter } from './routes/asignacion-viviendas.routes.js';
-import { documentosFamiliaRouter } from './routes/documentos-familia.routes.js';
-import { perfilesFamiliaRouter } from './routes/perfiles-familia.routes.js';
-import { integrantesFamiliaRouter } from './routes/integrantes-familia.routes.js';
-import { dashboardRouter } from './routes/dashboard.routes.js';
-import { donantesRouter } from './routes/donantes.routes.js';
-import { zonasRouter } from './routes/zonas.routes.js';
-import { usuariosRouter } from './routes/usuarios.routes.js';
-import { auditoriaRouter } from './routes/auditoria.routes.js';
-import { configuracionInstitucionalRouter } from './routes/configuracion-institucional.routes.js';
-import { administracionAccesosRouter } from './routes/administracion-accesos.routes.js';
-import { proyectosRouter } from './routes/proyectos.routes.js';
-import { proveedoresRouter } from './routes/proveedores.routes.js';
-import { pagosRouter } from './routes/pagos.routes.js';
-import { gestorContratosRouter } from './routes/gestor-contratos.routes.js';
-import { pagosOperacionesRouter } from './routes/pagos-operaciones.routes.js';
-import { mapaImpactoRouter } from './routes/mapa-impacto.routes.js';
-import { plataformaRouter } from './routes/plataforma.routes.js';
-import { inicializacionSuperadministradorRouter } from './routes/inicializacion-superadministrador.routes.js';
+import { familiasRouter } from './modules/familias/familias.routes.js';
+import { asignacionesFamiliasRouter } from './modules/familias/asignaciones-familias.routes.js';
+import { asignacionViviendasRouter } from './modules/familias/asignacion-viviendas.routes.js';
+import { documentosFamiliaRouter } from './modules/familias/documentos-familia.routes.js';
+import { perfilesFamiliaRouter } from './modules/familias/perfiles-familia.routes.js';
+import { integrantesFamiliaRouter } from './modules/familias/integrantes-familia.routes.js';
+import { dashboardRouter } from './modules/dashboard/dashboard.routes.js';
+import { donantesRouter } from './modules/donantes/donantes.routes.js';
+import { zonasRouter } from './modules/zonas/zonas.routes.js';
+import { usuariosRouter } from './modules/usuarios/usuarios.routes.js';
+import { auditoriaRouter } from './modules/auditoria/auditoria.routes.js';
+import { configuracionInstitucionalRouter } from './modules/configuracion/configuracion.routes.js';
+import { administracionAccesosRouter } from './modules/usuarios/accesos.routes.js';
+import { proyectosRouter } from './modules/proyectos/proyectos.routes.js';
+import { proveedoresRouter } from './modules/proveedores/proveedores.routes.js';
+import { pagosRouter } from './modules/pagos/pagos.routes.js';
+import { gestorContratosRouter } from './modules/contratos/contratos.routes.js';
+import { pagosOperacionesRouter } from './modules/pagos/pagos-operaciones.routes.js';
+import { mapaImpactoRouter } from './modules/mapa-impacto/mapa-impacto.routes.js';
+import { plataformaRouter } from './modules/plataforma/plataforma.routes.js';
+import { inicializacionSuperadministradorRouter } from './modules/plataforma/inicializacion.routes.js';
 
 const app = express();
 const port = Number(process.env.PORT ?? 3000);
@@ -34,10 +35,20 @@ const host = process.env.HOST ?? '0.0.0.0';
 
 app.set('trust proxy', 1);
 app.use(helmet());
+const produccion = process.env.NODE_ENV === 'production';
+const origenes = origenesPermitidos(process.env.FRONTEND_URL, produccion);
 app.use(cors({
-  origin: process.env.FRONTEND_URL ? process.env.FRONTEND_URL.split(',') : true,
+  origin: (origen, callback) => callback(null, origenPermitido(origen, origenes)),
   credentials: true,
 }));
+// CORS no impide por sí solo que una solicitud simple produzca efectos.
+app.use('/api/auth', (req, res, next) => {
+  if (req.method === 'POST' && !origenPermitido(req.get('Origin'), origenes)) {
+    res.status(403).json({ message: 'Origen no autorizado.' }); return;
+  }
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 app.use(express.json({ limit: '1mb' }));
 
 app.use('/api/auth', authRouter);
@@ -93,6 +104,15 @@ app.get('/', (_req, res) => {
     zonas: '/api/zonas',
   });
 });
+
+// No exponer stack traces ni contenido recibido al rechazar cuerpos inválidos.
+const manejarErrorHTTP: express.ErrorRequestHandler = (error, _req, res, next) => {
+  if (res.headersSent) { next(error); return; }
+  const status = error?.status === 413 ? 413 : error?.status === 400 ? 400 : 500;
+  res.status(status).json({ message: status === 413 ? 'Solicitud demasiado grande.' :
+    status === 400 ? 'Solicitud inválida.' : 'No fue posible completar la solicitud.' });
+};
+app.use(manejarErrorHTTP);
 
 app.listen(port, host, () => {
   console.log(`Semilla API ejecutándose en http://${host}:${port}`);

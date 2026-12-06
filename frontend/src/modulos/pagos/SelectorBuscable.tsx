@@ -37,10 +37,10 @@ export default function SelectorBuscable({
   entrada.current?.focus();
  }
  function teclado(e:KeyboardEvent<HTMLInputElement>){
-  if(e.key==='Escape'){setAbierto(false);setTexto(seleccionado?.nombre||'');return;}
+  if(e.key==='Escape'&&abierto){e.preventDefault();e.stopPropagation();setAbierto(false);setTexto(seleccionado?.nombre||'');return;}
   if(e.key==='ArrowDown'){
    e.preventDefault();if(!abierto){setAbierto(true);setIndice(0);}
-   else setIndice(i=>Math.min(i+1,filtrados.length-1));
+   else setIndice(i=>Math.max(0,Math.min(i+1,Math.min(filtrados.length,100)-1)));
   }else if(e.key==='ArrowUp'){
    e.preventDefault();setIndice(i=>Math.max(i-1,0));
   }else if(e.key==='Enter'&&abierto){
@@ -58,12 +58,13 @@ export default function SelectorBuscable({
     disabled={deshabilitado} value={texto}
     placeholder={opciones.length?placeholder:'Sin opciones disponibles'}
     onFocus={()=>{if(!deshabilitado){setAbierto(true);setIndice(0);setTexto('');}}}
+    onClick={()=>{if(!abierto&&!deshabilitado){setAbierto(true);setIndice(0);setTexto('');}}}
     onChange={e=>{setTexto(e.target.value);setAbierto(true);setIndice(0);if(valor)alCambiar('');}}
     onKeyDown={teclado}
     onBlur={e=>{if(!raiz.current?.contains(e.relatedTarget as Node)){
      setAbierto(false);setTexto(seleccionado?.nombre||'');
     }}}/>
-   <span className="pagos-selector-buscable__chevron" aria-hidden="true">⌄</span>
+   <button type="button" className="pagos-selector-buscable__chevron" aria-label={abierto?'Cerrar opciones':'Mostrar opciones de '+etiqueta} aria-expanded={abierto} disabled={deshabilitado} onMouseDown={e=>e.preventDefault()} onClick={()=>{if(abierto){setAbierto(false);}else{entrada.current?.focus();setTexto('');setIndice(0);setAbierto(true);}}}>⌄</button>
   </div>
   {abierto&&!deshabilitado&&<div id={id+'-opciones'} role="listbox"
     aria-label={'Resultados para '+etiqueta} className="pagos-selector-buscable__opciones">

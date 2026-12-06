@@ -1,0 +1,10 @@
+.pagos-dialogo{box-sizing:border-box;width:min(880px,calc(100% - 2rem));max-width:none;max-height:90dvh;padding:0;border:1px solid #cbdcca;border-radius:1rem;background:#fff;color:#253e2c;box-shadow:0 24px 80px #102b2440;overflow:hidden;font-family:inherit}
+.pagos-dialogo[open]{display:flex;flex-direction:column}
+.pagos-dialogo::backdrop{background:rgba(20,38,27,.52)}
+.pagos-dialogo__cabecera{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 1.35rem;background:#f0f6ef;border-bottom:1px solid #d8e6d5;flex-shrink:0}
+.pagos-dialogo__cabecera h2{font-size:1.25rem;margin:0;color:#285d39}
+.pagos-dialogo__cabecera button{border:1px solid #c9d9c7;border-radius:.55rem;background:white;color:#315d3b;width:2.1rem;height:2.1rem;font-size:1.5rem;cursor:pointer;line-height:1}
+.pagos-dialogo__contenido{padding:1.25rem;overflow:auto;min-height:0;overscroll-behavior:contain}
+.pagos-dialogo__contenido>.pagos-flujo__formulario,.pagos-dialogo__contenido>.pagos-tabla-detalle{border:0;padding:0;margin:0;box-shadow:none}
+@media(max-width:600px){.pagos-dialogo{width:calc(100% - 1rem);max-height:94dvh}.pagos-dialogo__contenido{padding:.85rem}.pagos-dialogo__cabecera{padding:.8rem}.pagos-dialogo__contenido form{grid-template-columns:minmax(0,1fr)}}
+.pagos-dialogo button:focus-visible{outline:2px solid #28734c;outline-offset:2px}

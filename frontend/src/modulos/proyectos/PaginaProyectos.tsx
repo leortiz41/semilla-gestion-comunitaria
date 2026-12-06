@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Check, RefreshCw } from 'lucide-react';
+import { Check, RefreshCw, Plus, LayoutGrid, CheckCircle, List } from 'lucide-react';
 import {
   guardarProyectoAdministrativo, obtenerProyectosAdministrativos, obtenerAvancesPendientesRevision, revisarAvanceActividadProyecto,
   type AvancePendienteRevision, type ProyectoAdministrativo, type AreaVisionDesarrollo,
@@ -7,6 +7,8 @@ import {
 import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/roles.css';
 import '../donantes/donantes.css';
+import TablaProyectos from './componentes/TablaProyectos';
+import ModalOperativo from '../../shared/componentes/ModalOperativo';
 import ActividadesProyecto from './ActividadesProyecto';
 import FotografiasAvance from './FotografiasAvance';
 import '../../estilos/modulos/proyectos/centroRevision.css';
@@ -46,7 +48,6 @@ function PaginaProyectos({
   const [recarga, setRecarga] = useState(0);
   const [proyectoAbierto, setProyectoAbierto] = useState<string | null>(null);
   const [filtroProyectos, setFiltroProyectos] = useState<'activos' | 'finalizados' | 'todos'>('activos');
-  const [buscarProyecto, setBuscarProyecto] = useState('');
   const [verPendientes, setVerPendientes] = useState(false);
   const [pendientes, setPendientes] = useState<AvancePendienteRevision[]>([]);
   const [cargandoPendientes, setCargandoPendientes] = useState(false);
@@ -64,14 +65,18 @@ function PaginaProyectos({
   });
   const avanceSeleccionado = pendientesFiltrados.find((item) => item.id === avanceSeleccionadoId) ??
     pendientesFiltrados[0];
+  const excedeMeta = (item: AvancePendienteRevision | undefined) =>
+    Boolean(item && item.metaCantidad !== null && item.cantidadReportada !== null &&
+      Number(item.cantidadValidada) + Number(item.cantidadReportada) > Number(item.metaCantidad) + 0.000001);
+  const mensajeMeta = (item: AvancePendienteRevision) =>
+    `La meta planificada es ${item.metaCantidad} ${item.unidadMedida ?? 'unidades'}, ya hay ${item.cantidadValidada} validadas y se reportan ${item.cantidadReportada}. Corregí la meta en Planificación o devolvé el avance para corregir su cantidad.`;
 
   const proyecto = formulario === 'nuevo' ? null : formulario;
   const proyectosVisibles = (datos?.proyectos ?? []).filter((item) => {
     const finalizado = item.estado === 'FINALIZADO';
     const coincideEstado = filtroProyectos === 'todos' ||
       (filtroProyectos === 'finalizados' ? finalizado : !finalizado);
-    const texto = `${item.nombre} ${item.comunidad} ${item.tipo} ${item.donantes.join(' ')}`.toLocaleLowerCase('es');
-    return coincideEstado && texto.includes(buscarProyecto.trim().toLocaleLowerCase('es'));
+    return coincideEstado;
   });
   const proyectoSeleccionado = datos?.proyectos.find((item) => item.id === proyectoAbierto);
   const cantidadActivos = datos?.proyectos.filter((item) => item.estado !== 'FINALIZADO').length ?? 0;
@@ -101,6 +106,11 @@ function PaginaProyectos({
 
   async function decidirAvance(item: AvancePendienteRevision, accion: 'validar' | 'devolver') {
     if (guardando || !puedeRevisarAvance) return;
+    if (accion === 'validar' && excedeMeta(item)) {
+      setError(mensajeMeta(item));
+      setConfirmarRevision(null);
+      return;
+    }
     const motivo = motivos[item.id]?.trim();
     if (accion === 'devolver' && !motivo) {
       setError('Escribí el motivo de devolución antes de continuar.');
@@ -255,6 +265,12 @@ function PaginaProyectos({
                       </div>
                       <p className="revision-centro__muted">{avanceSeleccionado.proyecto} · {avanceSeleccionado.comunidad}</p>
                       <p className="revision-centro__fotos-resumen">Evidencias adjuntas: {avanceSeleccionado.cantidadEvidencias ?? 0} {(avanceSeleccionado.cantidadEvidencias ?? 0) === 1 ? 'fotografía' : 'fotografías'}</p>
+                      {excedeMeta(avanceSeleccionado) && (
+                        <p role="alert" className="revision-centro__nota">
+                          <strong>No se puede validar: se supera la meta.</strong>{' '}
+                          {mensajeMeta(avanceSeleccionado)}
+                        </p>
+                      )}
                       <FotografiasAvance token={token} proyectoId={avanceSeleccionado.proyectoId}
                         actividadId={avanceSeleccionado.actividadId} avanceId={avanceSeleccionado.id} />
                       <dl className="revision-centro__meta">
@@ -307,7 +323,8 @@ function PaginaProyectos({
                             }}>
                             {mostrarDevolucion ? 'Continuar devolución' : 'Devolver avance'}
                           </button>
-                          <button type="button" className="revision-centro__validar" disabled={guardando}
+                          <button type="button" className="revision-centro__validar" disabled={guardando || excedeMeta(avanceSeleccionado)}
+                            title={excedeMeta(avanceSeleccionado) ? 'El avance supera la meta planificada' : undefined}
                             onClick={() => { setMostrarDevolucion(false); setConfirmarRevision('validar'); }}>
                             Validar avance
                           </button>
@@ -324,17 +341,8 @@ function PaginaProyectos({
       {puedeVer && datos && (
         <>
           {!proyectoSeleccionado && <>
-          {puedeGestionar && !formulario && (
-            <>
-              <button className="brigadas-accion" type="button" disabled={!datos.comunidades.length}
-                onClick={() => { setError(''); setMensaje(''); setFormulario('nuevo'); }}>
-                + Nuevo proyecto
-              </button>
-              {!datos.comunidades.length && <p>Registrá una comunidad activa para crear un proyecto.</p>}
-            </>
-          )}
           {puedeGestionar && formulario && (
-            <form key={proyecto?.id ?? 'nuevo'} className="roles-panel__tarjeta" onSubmit={guardar}>
+            <ModalOperativo titulo={proyecto?'Editar proyecto':'Nuevo proyecto'} ocupado={guardando} onCerrar={()=>{setFormulario(null);setError('');}}><form key={proyecto?.id ?? 'nuevo'} className="roles-panel__tarjeta" onSubmit={guardar}>{error&&<p role="alert">{error}</p>}
               <fieldset disabled={guardando}>
                 <legend>{proyecto ? 'Editar proyecto' : 'Nuevo proyecto'}</legend>
                 <div className="donantes-campos">
@@ -366,8 +374,10 @@ function PaginaProyectos({
                   </label>
                   <label>Estado
                     <select name="estado" defaultValue={proyecto?.estado ?? 'PLANIFICADO'}>
-                      {Object.entries(estados).map(([codigo, nombre]) => <option key={codigo} value={codigo}>{nombre}</option>)}
+                      {Object.entries(estados).filter(([codigo]) => codigo !== 'FINALIZADO')
+                        .map(([codigo, nombre]) => <option key={codigo} value={codigo}>{nombre}</option>)}
                     </select>
+                    <small>Para finalizar un proyecto, usá la pestaña Resultados y su revisión administrativa.</small>
                   </label>
                   <label>Fecha de inicio<input name="fechaInicio" type="date" required defaultValue={proyecto?.fechaInicio} /></label>
                   <label>Fecha de fin<input name="fechaFin" type="date" defaultValue={proyecto?.fechaFin ?? ''} /></label>
@@ -390,7 +400,7 @@ function PaginaProyectos({
                 <button type="submit">{guardando ? 'Guardando…' : 'Guardar proyecto'}</button>{' '}
                 <button className="brigadas-accion" type="button" onClick={() => { setFormulario(null); setError(''); }}>Cancelar</button>
               </fieldset>
-            </form>
+            </form></ModalOperativo>
           )}
           {!datos.proyectos.length && <p>Todavía no hay proyectos registrados.</p>}
           <section className="proyectos-explorador" aria-label="Explorador de proyectos">
@@ -400,56 +410,15 @@ function PaginaProyectos({
                 <h2>Seleccioná un proyecto</h2>
                 <p>Consultá rápidamente el estado de tus proyectos y abrí uno para trabajar en él.</p>
               </div>
-              <div className="proyectos-explorador__filtros">
-                <label htmlFor="buscar-proyecto">Buscar proyecto
-                  <input id="buscar-proyecto" type="search" value={buscarProyecto}
-                    placeholder="Nombre, comunidad o donante"
-                    onChange={(evento) => setBuscarProyecto(evento.target.value)} />
-                </label>
-              </div>
+              {puedeGestionar&&<button className="proyectos-accion proyectos-accion--principal" type="button" disabled={!datos.comunidades.length||guardando} onClick={()=>{setError('');setMensaje('');setFormulario('nuevo');}}><Plus size={18} aria-hidden="true"/>Nuevo proyecto</button>}
             </div>
-            <div className="proyectos-explorador__pestanas" role="group" aria-label="Filtrar proyectos por estado">
-              <button type="button" aria-pressed={filtroProyectos === 'activos'}
-                onClick={() => setFiltroProyectos('activos')}>En curso ({cantidadActivos})</button>
-              <button type="button" aria-pressed={filtroProyectos === 'finalizados'}
-                onClick={() => setFiltroProyectos('finalizados')}>Finalizados ({cantidadFinalizados})</button>
-              <button type="button" aria-pressed={filtroProyectos === 'todos'}
-                onClick={() => setFiltroProyectos('todos')}>Todos ({datos.proyectos.length})</button>
+            {puedeGestionar&&!datos.comunidades.length&&<p>Registrá una comunidad activa para crear un proyecto.</p>}
+            <div className="proyectos-explorador__pestanas proyectos-nav" role="group" aria-label="Filtrar proyectos por estado">
+              <button type="button" aria-pressed={filtroProyectos==='activos'} onClick={()=>setFiltroProyectos('activos')}><LayoutGrid size={17} aria-hidden="true"/>En curso ({cantidadActivos})</button>
+              <button type="button" aria-pressed={filtroProyectos==='finalizados'} onClick={()=>setFiltroProyectos('finalizados')}><CheckCircle size={17} aria-hidden="true"/>Finalizados ({cantidadFinalizados})</button>
+              <button type="button" aria-pressed={filtroProyectos==='todos'} onClick={()=>setFiltroProyectos('todos')}><List size={17} aria-hidden="true"/>Todos ({datos.proyectos.length})</button>
             </div>
-            {!proyectosVisibles.length && <p className="proyectos-explorador__vacio">
-              No hay proyectos que coincidan con el filtro seleccionado.
-            </p>}
-            <div className="proyectos-lista" aria-label="Listado de proyectos">
-              {proyectosVisibles.map((item) => (
-                <article className="proyectos-tarjeta" key={item.id}>
-                  <div className="proyectos-tarjeta__cabecera">
-                    <h3>{item.nombre}</h3>
-                    <span className="pagina-modulo__estado">{estados[item.estado] ?? item.estado}</span>
-                  </div>
-                  <p className="proyectos-tarjeta__comunidad">{item.comunidad} · {categorias[item.tipo as AreaVisionDesarrollo] ?? item.tipo}</p>
-                  <dl className="proyectos-tarjeta__datos">
-                    <div><dt>Presupuesto</dt><dd>{new Intl.NumberFormat('es-HN', {
-                      minimumFractionDigits: 2, maximumFractionDigits: 2,
-                    }).format(Number(item.presupuesto))} {datos.moneda}</dd></div>
-                    <div><dt>Donantes</dt><dd>{item.donantes.length ? item.donantes.join(', ') : 'Por asignar'}</dd></div>
-                  </dl>
-                  <div className="proyectos-tarjeta__acciones">
-                    <button type="button" className="proyectos-tarjeta__abrir"
-                      aria-pressed={proyectoAbierto === item.id}
-                      onClick={() => {
-                        setProyectoAbierto(item.id);
-                        window.scrollTo({ top: 0, behavior: 'auto' });
-                      }}>
-                      {proyectoAbierto === item.id ? 'Proyecto abierto' : 'Abrir proyecto'}
-                    </button>
-                    {puedeGestionar && <button type="button" className="brigadas-accion" disabled={guardando}
-                      onClick={() => { setError(''); setMensaje(''); setFormulario(item); }}>
-                      Editar
-                    </button>}
-                  </div>
-                </article>
-              ))}
-            </div>
+            <TablaProyectos proyectos={proyectosVisibles} moneda={datos.moneda} categorias={categorias} estados={estados} puedeGestionar={puedeGestionar} guardando={guardando} onActualizar={()=>setRecarga(n=>n+1)} onAbrir={item=>{setProyectoAbierto(item.id);window.scrollTo({top:0,behavior:'auto'});}} onEditar={item=>{setError('');setMensaje('');setFormulario(item);}}/>
           </section>
           </>}
           {proyectoSeleccionado && (
@@ -469,13 +438,22 @@ function PaginaProyectos({
                 key={proyectoSeleccionado.id}
                 token={token}
                 proyectoId={proyectoSeleccionado.id}
+                nombreProyecto={proyectoSeleccionado.nombre}
+                comunidadProyecto={proyectoSeleccionado.comunidad}
+                estadoProyecto={proyectoSeleccionado.estado}
+                onCambioEstado={(accion) => {
+                  setProyectoAbierto(null);
+                  setFiltroProyectos(accion === 'finalizado' ? 'finalizados' : 'activos');
+                  setRecarga((n) => n + 1);
+                }}
                 usuarioEmail={usuarioEmail}
                 presupuestoProyecto={Number(proyectoSeleccionado.presupuesto)}
                 moneda={datos.moneda}
-                puedeGestionar={puedeGestionar}
-                puedeRegistrarAvance={puedeRegistrarAvance}
-                puedeRevisarAvance={puedeRevisarAvance}
-                puedeCorregirAvance={puedeCorregirAvance}
+                puedeGestionar={puedeGestionar && proyectoSeleccionado.estado !== 'FINALIZADO'}
+                puedeAdministrarCierre={puedeGestionar}
+                puedeRegistrarAvance={puedeRegistrarAvance && proyectoSeleccionado.estado !== 'FINALIZADO'}
+                puedeRevisarAvance={puedeRevisarAvance && proyectoSeleccionado.estado !== 'FINALIZADO'}
+                puedeCorregirAvance={puedeCorregirAvance && proyectoSeleccionado.estado !== 'FINALIZADO'}
               />
             </section>
           )}
