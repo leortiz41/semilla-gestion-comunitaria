@@ -8,24 +8,30 @@ import { crearControladoresPortalDonantes } from './portal-donantes.controller.j
 import * as servicio3 from './portal-donantes.service.js';
 
 import { databasePool } from '../../config/database.js';
-const db=databasePool;
-export const {crearCuentaAccesoDonante,actualizarAsignacionProyectoDonante,actualizarVisibilidadEvidenciaDonante,obtenerFichasDonantes}=crearControladoresAccesosDonantes(db?{
+import type {Pool} from 'pg';
+export function componerDonantes(db:Pool|null){
+
+const {crearCuentaAccesoDonante,actualizarAsignacionProyectoDonante,actualizarVisibilidadEvidenciaDonante,obtenerFichasDonantes}=crearControladoresAccesosDonantes(db?{
  crearCuentaDonante:(...args)=>servicio0.crearCuentaDonante(db,...args),
  guardarAsignacionProyecto:(...args)=>servicio0.guardarAsignacionProyecto(db,...args),
  publicarEvidenciaDonante:(...args)=>servicio0.publicarEvidenciaDonante(db,...args),
  listarFichasDonantes:(...args)=>servicio0.listarFichasDonantes(db,...args),
 }:null);
-export const {obtenerAdministracionDonantes,guardarFichaDonante,modificarEstadoDonante}=crearControladoresAdministracionDonantes(db?{
+const {obtenerAdministracionDonantes,guardarFichaDonante,modificarEstadoDonante}=crearControladoresAdministracionDonantes(db?{
  listarAccesosDonantes:(...args)=>servicio1.listarAccesosDonantes(db,...args),
  crearFichaDonante:(...args)=>servicio1.crearFichaDonante(db,...args),
  actualizarEstadoDonante:(...args)=>servicio1.actualizarEstadoDonante(db,...args),
 }:null);
-export const {guardarBrigadaDonante}=crearControladoresBrigadas(db?{
+const {guardarBrigadaDonante}=crearControladoresBrigadas(db?{
  guardarBrigada:(...args)=>servicio2.guardarBrigada(db,...args),
 }:null);
-export const {listarProyectosAutorizadosDonante,obtenerMapaAutorizadoDonante,obtenerImpactoFamiliarAutorizado}=crearControladoresPortalDonantes(db?{
+const {listarProyectosAutorizadosDonante,obtenerMapaAutorizadoDonante,obtenerImpactoFamiliarAutorizado}=crearControladoresPortalDonantes(db?{
  listarProyectosPortal:(...args)=>servicio3.listarProyectosPortal(db,...args),
  obtenerMapaPortal:(...args)=>servicio3.obtenerMapaPortal(db,...args),
  obtenerImpactoFamiliarPortal:(...args)=>servicio3.obtenerImpactoFamiliarPortal(db,...args),
 }:null);
 
+
+return {crearCuentaAccesoDonante,actualizarAsignacionProyectoDonante,actualizarVisibilidadEvidenciaDonante,obtenerFichasDonantes,obtenerAdministracionDonantes,guardarFichaDonante,modificarEstadoDonante,guardarBrigadaDonante,listarProyectosAutorizadosDonante,obtenerMapaAutorizadoDonante,obtenerImpactoFamiliarAutorizado};
+}
+export const {crearCuentaAccesoDonante,actualizarAsignacionProyectoDonante,actualizarVisibilidadEvidenciaDonante,obtenerFichasDonantes,obtenerAdministracionDonantes,guardarFichaDonante,modificarEstadoDonante,guardarBrigadaDonante,listarProyectosAutorizadosDonante,obtenerMapaAutorizadoDonante,obtenerImpactoFamiliarAutorizado}=componerDonantes(databasePool);
