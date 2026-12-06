@@ -15,7 +15,29 @@
     <title>Semilla | Gestión Comunitaria</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="page-shell">
+        <section class="auth-layout" aria-label="Acceso a Semilla">
+          <div class="auth-copy">
+            <p class="eyebrow">Acceso seguro</p>
+            <h1 class="auth-title">Bienvenido a Semilla</h1>
+            <p>Inicia sesión para acceder a tu organización.</p>
+          </div>
+          <form class="auth-card" method="post" aria-label="Iniciar sesión">
+            <h2>Iniciar sesión</h2>
+            <fieldset disabled style="border:0;padding:0;margin:0">
+              <label for="correo-inicial">Correo electrónico</label>
+              <input id="correo-inicial" name="email" type="email" autocomplete="username" required />
+              <label for="clave-inicial">Contraseña</label>
+              <input id="clave-inicial" name="password" type="password" autocomplete="current-password" required />
+              <button type="submit" class="primary-button full">Entrar</button>
+            </fieldset>
+            <p role="status">Cargando el acceso seguro…</p>
+            <noscript><p>Para iniciar sesión, habilita JavaScript. No se enviará ninguna credencial desde esta pantalla de carga.</p></noscript>
+          </form>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
