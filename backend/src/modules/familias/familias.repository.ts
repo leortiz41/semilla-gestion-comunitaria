@@ -56,8 +56,8 @@ export async function editarFamilia(pool: Pool, familiaId: string, datos: DatosF
   return pool.query(
       `UPDATE familias f
        SET comunidad_id=$2, nombre_referencia=$3, numero_casa=NULLIF($4, ''),
-           direccion_referencia=NULLIF($5, ''), activo=$6, actualizado_en=NOW()
-       WHERE f.id=$1
+           direccion_referencia=NULLIF($5, ''), actualizado_en=NOW()
+       WHERE f.id=$1 AND f.activo=$6
          AND EXISTS (SELECT 1 FROM comunidades origen
                      WHERE origen.id=f.comunidad_id AND origen.organizacion_id=$7)
          AND EXISTS (SELECT 1 FROM comunidades destino
