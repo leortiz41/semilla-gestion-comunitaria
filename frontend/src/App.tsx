@@ -550,6 +550,7 @@ function App() {
         <div className="footer__creditos">
           <span>© 2026 Semilla · Todos los derechos reservados</span>
           <span>Milton Ortiz · Fase I</span>
+          <a href="/privacidad.html" target="_blank" rel="noopener noreferrer">Política de privacidad</a>
         </div>
       </footer>
     </main>
