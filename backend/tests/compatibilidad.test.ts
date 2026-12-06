@@ -5,11 +5,11 @@ import {
 } from '../src/modules/comunidades/necesidades.service.js';
 import { randomUUID } from 'node:crypto';
 import { validarMetasVision } from '../src/domain/metas-vision.js';
-import {
-  obtenerVisionesDesarrolloComunitaria,
-  guardarVisionDesarrolloComunitaria,
-} from '../src/modules/comunidades/comunidades.service.js';
+import { componerServicioComunidades } from '../src/modules/comunidades/comunidades.composition.js';
+import type { VisionDesarrolloComunitaria } from '../src/modules/comunidades/comunidades.service.js';
 import type { Pool } from 'pg';
+const obtenerVisionesDesarrolloComunitaria = (org:string,id:string,pool:Pool) => componerServicioComunidades(pool).obtenerVisionesDesarrolloComunitaria(org,id);
+const guardarVisionDesarrolloComunitaria = (org:string,id:string,datos:VisionDesarrolloComunitaria,usuario:string,pool:Pool) => componerServicioComunidades(pool).guardarVisionDesarrolloComunitaria(org,id,datos,usuario);
 import {
   obtenerCapacidades,
   guardarCapacidades,
