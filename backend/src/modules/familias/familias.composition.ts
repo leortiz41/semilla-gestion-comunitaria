@@ -1,25 +1,27 @@
 import { databasePool } from '../../config/database.js';
 import {crearControladoresAsignacionesFamilia} from './asignaciones-familias.controller.js';
-import * as servicio0 from './asignaciones-familias.service.js';
+import {crearServicioAsignacionesFamilia} from './asignaciones-familias.service.js';
+import * as asignacionesRepo from './asignaciones-familias.repository.js';
 import {crearControladoresFamilias} from './familias.controller.js';
-import * as servicio1 from './familias.service.js';
+import {crearServicioFamilias} from './familias.service.js';
+import * as familiasRepo from './familias.repository.js';
 import {crearControladoresPerfilesFamilia} from './perfiles-familia.controller.js';
 import * as servicio2 from './perfiles-familia.service.js';
 
 import type {Pool} from 'pg';
 export function componerFamilias(db:Pool|null){
 
-const {consultarBrigadasFamiliares,actualizarBrigadaFamiliar}=crearControladoresAsignacionesFamilia(db?{
- listarBrigadasElegibles:(...args)=>servicio0.listarBrigadasElegibles(...args,db),
- asignarBrigadaFamiliar:(...args)=>servicio0.asignarBrigadaFamiliar(...args,db),
-}:null);
-const {listarComunidadesPermitidas,listarExpedientesFamiliares,consultarExpedienteFamiliar,registrarFamilia,modificarFamilia}=crearControladoresFamilias(db?{
- listarComunidadesFamilia:(...args)=>servicio1.listarComunidadesFamilia(...args,db),
- listarFamilias:(...args)=>servicio1.listarFamilias(...args,db),
- obtenerFamilia:(...args)=>servicio1.obtenerFamilia(...args,db),
- crearFamilia:(...args)=>servicio1.crearFamilia(...args,db),
- actualizarFamilia:(...args)=>servicio1.actualizarFamilia(...args,db),
-}:null);
+const {consultarBrigadasFamiliares,actualizarBrigadaFamiliar}=crearControladoresAsignacionesFamilia(db?crearServicioAsignacionesFamilia({
+ consultarBrigadas:async(familia,perfil,org)=>(await asignacionesRepo.consultarBrigadasFamilia(db,familia,perfil,org)).rows,
+ persistirAsignacion:(familia,perfil,brigada,usuario,org)=>asignacionesRepo.persistirAsignacionBrigada(db,familia,perfil,brigada,usuario,org),
+}):null);
+const {listarComunidadesPermitidas,listarExpedientesFamiliares,consultarExpedienteFamiliar,registrarFamilia,modificarFamilia}=crearControladoresFamilias(db?crearServicioFamilias({
+ consultarComunidades:async(org)=>(await familiasRepo.consultarComunidadesParaFamilias(db,org)).rows,
+ consultarFamilias:async(org)=>(await familiasRepo.consultarFamiliasPorOrganizacion(db,org)).rows,
+ consultarFamilia:async(id,org)=>(await familiasRepo.consultarFamiliaPorId(db,id,org)).rows[0]??null,
+ insertarFamilia:async(datos,org)=>(await familiasRepo.insertarFamilia(db,datos,org)).rows[0]??null,
+ editarFamilia:async(id,datos,activo,org)=>Boolean((await familiasRepo.editarFamilia(db,id,datos,activo,org)).rowCount),
+}):null);
 const {listarProyectosElegibles,listarEvaluacionesFamiliares,guardarEvaluacionFamiliar,revisarEvaluacionFamiliar}=crearControladoresPerfilesFamilia(db?{
  consultarProyectosDePerfiles:(...args)=>servicio2.consultarProyectosDePerfiles(...args,db),
  consultarPerfilesFamiliares:(...args)=>servicio2.consultarPerfilesFamiliares(...args,db),
