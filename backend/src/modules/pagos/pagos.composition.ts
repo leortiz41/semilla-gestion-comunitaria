@@ -22,13 +22,13 @@ const {listarOpciones,crearContrato}=crearControladoresContrataciones(db?{
 }:null);
 const {registrarAbono,confirmarAbono}=crearControladoresDesembolsos(db?{
  registrarDesembolso:(...args)=>servicio1.registrarDesembolso(db,...args),
- confirmarDesembolso:(...args)=>servicio1.confirmarDesembolso(db,...args,almacenamiento),
+ confirmarDesembolso:(actor,id,d)=>servicio1.confirmarDesembolso(db,actor,id,d,almacenamiento),
 }:null);
 const {adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia}=crearControladoresEvidenciasPago(db?{
- cargarEvidenciaPago:(...args)=>servicio2.cargarEvidenciaPago(db,...args,almacenamiento),
+ cargarEvidenciaPago:(actor,id,tipo,mime,datos)=>servicio2.cargarEvidenciaPago(db,actor,id,tipo,mime,datos,almacenamiento),
  consultarEvidenciasPago:(...args)=>servicio2.consultarEvidenciasPago(db,...args),
- descargarEvidenciaPago:(...args)=>servicio2.descargarEvidenciaPago(db,...args,almacenamiento),
- eliminarEvidenciaPago:(...args)=>servicio2.eliminarEvidenciaPago(db,...args,almacenamiento),
+ descargarEvidenciaPago:(actor,pago,id)=>servicio2.descargarEvidenciaPago(db,actor,pago,id,almacenamiento),
+ eliminarEvidenciaPago:(actor,pago,id)=>servicio2.eliminarEvidenciaPago(db,actor,pago,id,almacenamiento),
 }:null);
 const {listarHistorialPagos}=crearControladoresHistorialPagos(db?{
  obtenerHistorialPagos:(...args)=>servicio3.obtenerHistorialPagos(db,...args),
