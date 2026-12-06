@@ -54,6 +54,10 @@
     {
       "source": "/usuarios",
       "destination": "/index.html"
+    },
+    {
+      "source": "/auditoria",
+      "destination": "/index.html"
     }
   ]
 }
