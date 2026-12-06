@@ -313,3 +313,40 @@ test('Arquitectura Usuarios: router delega composición sin acceso directo al po
  assert.doesNotMatch(codigo,/databasePool|config\/database|\.query\(/);
  assert.ok(codigo.includes('./usuarios.composition.js'));
 });
+
+test('Familias: servicio de registro conserva contexto y resultados de persistencia',async()=>{
+ const {crearServicioFamilias}=await import('../src/modules/familias/familias.service.js');
+ const {camposFamilia}=await import('../src/modules/familias/familias.domain.js');
+ const llamadas:unknown[][]=[];
+ const datos=camposFamilia({comunidadId:proyecto,nombreReferencia:' Familia de prueba '});
+ const servicio=crearServicioFamilias({
+  consultarComunidades:async(...args)=>{llamadas.push(args);return [];},
+  consultarFamilias:async(...args)=>{llamadas.push(args);return [];},
+  consultarFamilia:async(...args)=>{llamadas.push(args);return null;},
+  insertarFamilia:async(...args)=>{llamadas.push(args);return {id:actor};},
+  editarFamilia:async(...args)=>{llamadas.push(args);return false;},
+ });
+ assert.deepEqual(await servicio.listarComunidadesFamilia(org),[]);
+ assert.deepEqual(await servicio.listarFamilias(org),[]);
+ assert.equal(await servicio.obtenerFamilia(actor,'otra'),null);
+ assert.deepEqual(await servicio.crearFamilia(datos,org),{id:actor});
+ assert.equal(await servicio.actualizarFamilia(actor,datos,false,'otra'),false);
+ assert.deepEqual(llamadas,[[org],[org],[actor,'otra'],[datos,org],[actor,datos,false,'otra']]);
+});
+test('Familias: servicio de asignaciones conserva actor, organización y resultado transaccional',async()=>{
+ const {crearServicioAsignacionesFamilia}=await import('../src/modules/familias/asignaciones-familias.service.js');
+ const llamadas:unknown[][]=[];
+ const servicio=crearServicioAsignacionesFamilia({
+  consultarBrigadas:async(...args)=>{llamadas.push(args);return [];},
+  persistirAsignacion:async(...args)=>{llamadas.push(args);return {estado:'BRIGADA_NO_ELEGIBLE'};},
+ });
+ assert.deepEqual(await servicio.listarBrigadasElegibles(actor,proyecto,org),[]);
+ assert.deepEqual(await servicio.asignarBrigadaFamiliar(actor,proyecto,null,actor,org),{estado:'BRIGADA_NO_ELEGIBLE'});
+ assert.deepEqual(llamadas,[[actor,proyecto,org],[actor,proyecto,null,actor,org]]);
+});
+test('Familias: registro y asignaciones no importan infraestructura PostgreSQL',()=>{
+ for(const nombre of ['familias','asignaciones-familias']){
+  const fuente=readFileSync(new URL('../src/modules/familias/'+nombre+'.service.ts',import.meta.url),'utf8');
+  assert.doesNotMatch(fuente,/databasePool|config\/database|\.query\(|from ['"]pg['"]/);
+ }
+});
