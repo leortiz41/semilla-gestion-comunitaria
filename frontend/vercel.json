@@ -1,0 +1,63 @@
+{
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/inicio",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/superadministracion",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/comunidades",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/familias",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/proyectos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pagos",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/donantes",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/usuarios",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/auditoria",
+      "destination": "/index.html"
+    }
+  ]
+}

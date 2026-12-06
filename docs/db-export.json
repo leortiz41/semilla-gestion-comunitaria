@@ -1,0 +1,5483 @@
+{
+  "generado_at": "2026-12-06T12:36:09.238Z",
+  "motor": "postgresql",
+  "version_motor": "18.7 (3190d2f)",
+  "origen": "Neon production, esquema public; conteos exactos, sin registros individuales",
+  "control_acceso": "servidor",
+  "verificacion_path": "backend/src/middleware/auth.middleware.ts",
+  "tablas": [
+    {
+      "nombre": "actividades_programadas",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "equipo_misionero_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "proyecto_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "character varying(180)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_inicio",
+          "tipo": "date",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_fin",
+          "tipo": "date",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "character varying(20)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "responsable_asignado_usuario_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "meta_cantidad",
+          "tipo": "numeric(14,3)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "unidad_medida",
+          "tipo": "character varying(80)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "presupuesto_estimado",
+          "tipo": "numeric(14,2)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "peso_resultado",
+          "tipo": "numeric(5,2)",
+          "nullable": true,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "actividades_programadas_pkey",
+          "definicion": "CREATE UNIQUE INDEX actividades_programadas_pkey ON public.actividades_programadas USING btree (id)"
+        },
+        {
+          "nombre": "idx_actividades_equipo_id",
+          "definicion": "CREATE INDEX idx_actividades_equipo_id ON public.actividades_programadas USING btree (equipo_misionero_id)"
+        },
+        {
+          "nombre": "idx_actividades_programadas_proyecto_id",
+          "definicion": "CREATE UNIQUE INDEX idx_actividades_programadas_proyecto_id ON public.actividades_programadas USING btree (proyecto_id, id)"
+        },
+        {
+          "nombre": "idx_actividades_proyecto_id",
+          "definicion": "CREATE INDEX idx_actividades_proyecto_id ON public.actividades_programadas USING btree (proyecto_id)"
+        },
+        {
+          "nombre": "uq_actividades_id_proyecto",
+          "definicion": "CREATE UNIQUE INDEX uq_actividades_id_proyecto ON public.actividades_programadas USING btree (id, proyecto_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "actividades_programadas_equipo_misionero_id_fkey",
+          "tabla_referenciada": "equipos_misioneros",
+          "columnas": [
+            "equipo_misionero_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (equipo_misionero_id) REFERENCES equipos_misioneros(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "nombre": "actividades_programadas_proyecto_id_fkey",
+          "tabla_referenciada": "proyectos",
+          "columnas": [
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proyecto_id) REFERENCES proyectos(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        },
+        {
+          "nombre": "fk_actividades_responsable_asignado",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "responsable_asignado_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (responsable_asignado_usuario_id) REFERENCES usuarios(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "actividades_programadas_check",
+          "definicion": "CHECK (((fecha_fin IS NULL) OR (fecha_inicio IS NULL) OR (fecha_fin >= fecha_inicio)))"
+        },
+        {
+          "nombre": "actividades_programadas_estado_check",
+          "definicion": "CHECK (((estado)::text = ANY ((ARRAY['PLANIFICADA'::character varying, 'EN_PROCESO'::character varying, 'COMPLETADA'::character varying, 'CANCELADA'::character varying])::text[])))"
+        },
+        {
+          "nombre": "chk_actividades_meta_unidad",
+          "definicion": "CHECK ((((meta_cantidad IS NULL) AND (unidad_medida IS NULL)) OR ((meta_cantidad > (0)::numeric) AND (unidad_medida IS NOT NULL) AND (btrim((unidad_medida)::text) <> ''::text))))"
+        },
+        {
+          "nombre": "chk_actividades_peso_resultado",
+          "definicion": "CHECK (((peso_resultado IS NULL) OR ((peso_resultado >= (0)::numeric) AND (peso_resultado <= (100)::numeric))))"
+        },
+        {
+          "nombre": "chk_actividades_presupuesto_estimado",
+          "definicion": "CHECK (((presupuesto_estimado IS NULL) OR (presupuesto_estimado >= (0)::numeric)))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "asignaciones_familias_brigadas",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "perfil_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "brigada_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "asignado_por_usuario_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "asignado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "asignaciones_familias_brigadas_pkey",
+          "definicion": "CREATE UNIQUE INDEX asignaciones_familias_brigadas_pkey ON public.asignaciones_familias_brigadas USING btree (perfil_id)"
+        },
+        {
+          "nombre": "idx_asignaciones_familias_brigadas_brigada",
+          "definicion": "CREATE INDEX idx_asignaciones_familias_brigadas_brigada ON public.asignaciones_familias_brigadas USING btree (brigada_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "asignaciones_familias_brigadas_asignado_por_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "asignado_por_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (asignado_por_usuario_id) REFERENCES usuarios(id) ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "asignaciones_familias_brigadas_brigada_id_fkey",
+          "tabla_referenciada": "brigadas_donantes",
+          "columnas": [
+            "brigada_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (brigada_id) REFERENCES brigadas_donantes(id) ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "asignaciones_familias_brigadas_perfil_id_fkey",
+          "tabla_referenciada": "perfiles_familia",
+          "columnas": [
+            "perfil_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (perfil_id) REFERENCES perfiles_familia(id) ON DELETE CASCADE"
+        }
+      ],
+      "restricciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "avances_proyecto",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "proyecto_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "personal_contratado_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "porcentaje_avance",
+          "tipo": "numeric(5,2)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_avance",
+          "tipo": "date",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "comentarios",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actividad_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "responsable_usuario_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "clave_idempotencia",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "cantidad_reportada",
+          "tipo": "numeric(14,3)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "estado_revision",
+          "tipo": "character varying(20)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "revisor_usuario_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "revisado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "motivo_devolucion",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "avances_proyecto_pkey",
+          "definicion": "CREATE UNIQUE INDEX avances_proyecto_pkey ON public.avances_proyecto USING btree (id)"
+        },
+        {
+          "nombre": "idx_avances_actividad_fecha",
+          "definicion": "CREATE INDEX idx_avances_actividad_fecha ON public.avances_proyecto USING btree (actividad_id, proyecto_id, fecha_avance DESC, creado_en DESC)"
+        },
+        {
+          "nombre": "idx_avances_estado_actividad",
+          "definicion": "CREATE INDEX idx_avances_estado_actividad ON public.avances_proyecto USING btree (estado_revision, actividad_id)"
+        },
+        {
+          "nombre": "idx_avances_personal_id",
+          "definicion": "CREATE INDEX idx_avances_personal_id ON public.avances_proyecto USING btree (personal_contratado_id)"
+        },
+        {
+          "nombre": "idx_avances_proyecto_id",
+          "definicion": "CREATE INDEX idx_avances_proyecto_id ON public.avances_proyecto USING btree (proyecto_id)"
+        },
+        {
+          "nombre": "idx_avances_responsable_usuario_id",
+          "definicion": "CREATE INDEX idx_avances_responsable_usuario_id ON public.avances_proyecto USING btree (responsable_usuario_id)"
+        },
+        {
+          "nombre": "uq_avances_clave_idempotencia",
+          "definicion": "CREATE UNIQUE INDEX uq_avances_clave_idempotencia ON public.avances_proyecto USING btree (clave_idempotencia)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "avances_proyecto_personal_contratado_id_fkey",
+          "tabla_referenciada": "personal_contratado",
+          "columnas": [
+            "personal_contratado_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (personal_contratado_id) REFERENCES personal_contratado(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        },
+        {
+          "nombre": "avances_proyecto_proyecto_id_fkey",
+          "tabla_referenciada": "proyectos",
+          "columnas": [
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proyecto_id) REFERENCES proyectos(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "nombre": "fk_avances_actividad_proyecto",
+          "tabla_referenciada": "actividades_programadas",
+          "columnas": [
+            "actividad_id",
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "proyecto_id"
+          ],
+          "definicion": "FOREIGN KEY (actividad_id, proyecto_id) REFERENCES actividades_programadas(id, proyecto_id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "fk_avances_responsable_usuario",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "responsable_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (responsable_usuario_id) REFERENCES usuarios(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "fk_avances_revisor_usuario",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "revisor_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (revisor_usuario_id) REFERENCES usuarios(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "avances_proyecto_porcentaje_avance_check",
+          "definicion": "CHECK (((porcentaje_avance >= (0)::numeric) AND (porcentaje_avance <= (100)::numeric)))"
+        },
+        {
+          "nombre": "chk_avances_actividad_datos",
+          "definicion": "CHECK (((actividad_id IS NULL) OR ((responsable_usuario_id IS NOT NULL) AND (comentarios IS NOT NULL) AND (btrim(comentarios) <> ''::text))))"
+        },
+        {
+          "nombre": "chk_avances_cantidad_reportada",
+          "definicion": "CHECK (((cantidad_reportada IS NULL) OR (cantidad_reportada > (0)::numeric)))"
+        },
+        {
+          "nombre": "chk_avances_estado_revision",
+          "definicion": "CHECK (((((estado_revision)::text = ANY ((ARRAY['BORRADOR'::character varying, 'ENVIADO'::character varying])::text[])) AND (revisor_usuario_id IS NULL) AND (revisado_en IS NULL)) OR (((estado_revision)::text = 'VALIDADO'::text) AND (revisor_usuario_id IS NOT NULL) AND (revisado_en IS NOT NULL) AND (responsable_usuario_id IS NOT NULL) AND (motivo_devolucion IS NULL)) OR (((estado_revision)::text = 'DEVUELTO'::text) AND (revisor_usuario_id IS NOT NULL) AND (revisado_en IS NOT NULL) AND (responsable_usuario_id IS NOT NULL) AND (motivo_devolucion IS NOT NULL) AND (btrim(motivo_devolucion) <> ''::text))))"
+        },
+        {
+          "nombre": "chk_avances_un_solo_tipo_de_resultado",
+          "definicion": "CHECK (((cantidad_reportada IS NULL) <> (porcentaje_avance IS NULL)))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "bitacora_auditoria",
+      "filas": 46,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "usuario_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "accion",
+          "tipo": "character varying(80)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "nombre_entidad",
+          "tipo": "character varying(100)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "entidad_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "valores_anteriores",
+          "tipo": "jsonb",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "valores_nuevos",
+          "tipo": "jsonb",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "direccion_ip",
+          "tipo": "inet",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "agente_usuario",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "bitacora_auditoria_pkey",
+          "definicion": "CREATE UNIQUE INDEX bitacora_auditoria_pkey ON public.bitacora_auditoria USING btree (id)"
+        },
+        {
+          "nombre": "idx_bitacora_usuario_id",
+          "definicion": "CREATE INDEX idx_bitacora_usuario_id ON public.bitacora_auditoria USING btree (usuario_id)"
+        },
+        {
+          "nombre": "idx_bitacora_entidad",
+          "definicion": "CREATE INDEX idx_bitacora_entidad ON public.bitacora_auditoria USING btree (nombre_entidad, entidad_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "bitacora_auditoria_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        }
+      ],
+      "restricciones": [],
+      "politicas_rls": [],
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/modules/auditoria/auditoria.routes.ts"
+    },
+    {
+      "nombre": "brigadas_actividades_proyecto",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "brigada_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "proyecto_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "actividad_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "brigadas_actividades_proyecto_pkey",
+          "definicion": "CREATE UNIQUE INDEX brigadas_actividades_proyecto_pkey ON public.brigadas_actividades_proyecto USING btree (brigada_id, proyecto_id, actividad_id)"
+        },
+        {
+          "nombre": "idx_brigadas_actividades_proyecto_actividad",
+          "definicion": "CREATE INDEX idx_brigadas_actividades_proyecto_actividad ON public.brigadas_actividades_proyecto USING btree (actividad_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "brigadas_actividades_proyecto_brigada_id_proyecto_id_fkey",
+          "tabla_referenciada": "brigadas_donantes_proyectos",
+          "columnas": [
+            "brigada_id",
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "brigada_id",
+            "proyecto_id"
+          ],
+          "definicion": "FOREIGN KEY (brigada_id, proyecto_id) REFERENCES brigadas_donantes_proyectos(brigada_id, proyecto_id) ON DELETE CASCADE"
+        },
+        {
+          "nombre": "brigadas_actividades_proyecto_proyecto_id_actividad_id_fkey",
+          "tabla_referenciada": "actividades_programadas",
+          "columnas": [
+            "proyecto_id",
+            "actividad_id"
+          ],
+          "columnas_referenciadas": [
+            "proyecto_id",
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proyecto_id, actividad_id) REFERENCES actividades_programadas(proyecto_id, id) ON DELETE CASCADE"
+        }
+      ],
+      "restricciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "brigadas_donantes",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "donante_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "proyecto_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "lider",
+          "tipo": "character varying(180)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "miembros",
+          "tipo": "integer",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_llegada",
+          "tipo": "date",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_salida",
+          "tipo": "date",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "actividades",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "contrataciones",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "comunidad_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "lista_actividades",
+          "tipo": "text[]",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "lista_contrataciones",
+          "tipo": "text[]",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "zona_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "brigadas_donantes_pkey",
+          "definicion": "CREATE UNIQUE INDEX brigadas_donantes_pkey ON public.brigadas_donantes USING btree (id)"
+        },
+        {
+          "nombre": "idx_brigadas_comunidad",
+          "definicion": "CREATE INDEX idx_brigadas_comunidad ON public.brigadas_donantes USING btree (comunidad_id)"
+        },
+        {
+          "nombre": "idx_brigadas_donante",
+          "definicion": "CREATE INDEX idx_brigadas_donante ON public.brigadas_donantes USING btree (donante_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "brigadas_donantes_comunidad_id_fkey",
+          "tabla_referenciada": "comunidades",
+          "columnas": [
+            "comunidad_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (comunidad_id) REFERENCES comunidades(id)"
+        },
+        {
+          "nombre": "brigadas_donantes_donante_id_fkey",
+          "tabla_referenciada": "donantes",
+          "columnas": [
+            "donante_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (donante_id) REFERENCES donantes(id)"
+        },
+        {
+          "nombre": "brigadas_donantes_proyecto_id_fkey",
+          "tabla_referenciada": "proyectos",
+          "columnas": [
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proyecto_id) REFERENCES proyectos(id)"
+        },
+        {
+          "nombre": "brigadas_donantes_zona_id_fkey",
+          "tabla_referenciada": "zonas",
+          "columnas": [
+            "zona_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (zona_id) REFERENCES zonas(id)"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "brigadas_donantes_check",
+          "definicion": "CHECK (((fecha_salida IS NULL) OR ((fecha_llegada IS NOT NULL) AND (fecha_salida >= fecha_llegada))))"
+        },
+        {
+          "nombre": "brigadas_donantes_lider_check",
+          "definicion": "CHECK ((length(TRIM(BOTH FROM lider)) > 0))"
+        },
+        {
+          "nombre": "brigadas_donantes_miembros_check",
+          "definicion": "CHECK ((miembros > 0))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "brigadas_donantes_comunidades",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "brigada_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "comunidad_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "brigadas_donantes_comunidades_pkey",
+          "definicion": "CREATE UNIQUE INDEX brigadas_donantes_comunidades_pkey ON public.brigadas_donantes_comunidades USING btree (brigada_id, comunidad_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "brigadas_donantes_comunidades_brigada_id_fkey",
+          "tabla_referenciada": "brigadas_donantes",
+          "columnas": [
+            "brigada_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (brigada_id) REFERENCES brigadas_donantes(id) ON DELETE CASCADE"
+        },
+        {
+          "nombre": "brigadas_donantes_comunidades_comunidad_id_fkey",
+          "tabla_referenciada": "comunidades",
+          "columnas": [
+            "comunidad_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (comunidad_id) REFERENCES comunidades(id)"
+        }
+      ],
+      "restricciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "brigadas_donantes_proyectos",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "brigada_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "proyecto_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "brigadas_donantes_proyectos_pkey",
+          "definicion": "CREATE UNIQUE INDEX brigadas_donantes_proyectos_pkey ON public.brigadas_donantes_proyectos USING btree (brigada_id, proyecto_id)"
+        },
+        {
+          "nombre": "idx_brigadas_proyectos_proyecto",
+          "definicion": "CREATE INDEX idx_brigadas_proyectos_proyecto ON public.brigadas_donantes_proyectos USING btree (proyecto_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "brigadas_donantes_proyectos_brigada_id_fkey",
+          "tabla_referenciada": "brigadas_donantes",
+          "columnas": [
+            "brigada_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (brigada_id) REFERENCES brigadas_donantes(id) ON DELETE CASCADE"
+        },
+        {
+          "nombre": "brigadas_donantes_proyectos_proyecto_id_fkey",
+          "tabla_referenciada": "proyectos",
+          "columnas": [
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proyecto_id) REFERENCES proyectos(id) ON DELETE CASCADE"
+        }
+      ],
+      "restricciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "brigadas_recursos_proyecto",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "brigada_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "proyecto_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "monto_comprometido",
+          "tipo": "numeric(14,2)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "monto_recibido",
+          "tipo": "numeric(14,2)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "voluntarios_previstos",
+          "tipo": "integer",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "materiales_comprometidos",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "materiales_entregados",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "brigadas_recursos_proyecto_pkey",
+          "definicion": "CREATE UNIQUE INDEX brigadas_recursos_proyecto_pkey ON public.brigadas_recursos_proyecto USING btree (brigada_id, proyecto_id)"
+        },
+        {
+          "nombre": "idx_brigadas_recursos_proyecto_proyecto",
+          "definicion": "CREATE INDEX idx_brigadas_recursos_proyecto_proyecto ON public.brigadas_recursos_proyecto USING btree (proyecto_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "brigadas_recursos_proyecto_brigada_id_proyecto_id_fkey",
+          "tabla_referenciada": "brigadas_donantes_proyectos",
+          "columnas": [
+            "brigada_id",
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "brigada_id",
+            "proyecto_id"
+          ],
+          "definicion": "FOREIGN KEY (brigada_id, proyecto_id) REFERENCES brigadas_donantes_proyectos(brigada_id, proyecto_id) ON DELETE CASCADE"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "brigadas_recursos_proyecto_check",
+          "definicion": "CHECK (((monto_recibido >= (0)::numeric) AND (monto_recibido <= monto_comprometido)))"
+        },
+        {
+          "nombre": "brigadas_recursos_proyecto_monto_comprometido_check",
+          "definicion": "CHECK ((monto_comprometido >= (0)::numeric))"
+        },
+        {
+          "nombre": "brigadas_recursos_proyecto_voluntarios_previstos_check",
+          "definicion": "CHECK ((voluntarios_previstos >= 0))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "capacidades_comunitarias",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "comunidad_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "revision",
+          "tipo": "integer",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones_organizaciones",
+          "tipo": "text",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "potencial_productivo",
+          "tipo": "text",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "registrado_por_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "origen",
+          "tipo": "character varying(20)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "capacidades_comunitarias_comunidad_id_revision_key",
+          "definicion": "CREATE UNIQUE INDEX capacidades_comunitarias_comunidad_id_revision_key ON public.capacidades_comunitarias USING btree (comunidad_id, revision)"
+        },
+        {
+          "nombre": "capacidades_comunitarias_id_organizacion_id_key",
+          "definicion": "CREATE UNIQUE INDEX capacidades_comunitarias_id_organizacion_id_key ON public.capacidades_comunitarias USING btree (id, organizacion_id)"
+        },
+        {
+          "nombre": "capacidades_comunitarias_pkey",
+          "definicion": "CREATE UNIQUE INDEX capacidades_comunitarias_pkey ON public.capacidades_comunitarias USING btree (id)"
+        },
+        {
+          "nombre": "idx_capacidades_organizacion_comunidad",
+          "definicion": "CREATE INDEX idx_capacidades_organizacion_comunidad ON public.capacidades_comunitarias USING btree (organizacion_id, comunidad_id, revision DESC)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "capacidades_comunitarias_comunidad_id_organizacion_id_fkey",
+          "tabla_referenciada": "comunidades",
+          "columnas": [
+            "comunidad_id",
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "organizacion_id"
+          ],
+          "definicion": "FOREIGN KEY (comunidad_id, organizacion_id) REFERENCES comunidades(id, organizacion_id) ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "capacidades_comunitarias_registrado_por_id_organizacion_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "registrado_por_id",
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "organizacion_id"
+          ],
+          "definicion": "FOREIGN KEY (registrado_por_id, organizacion_id) REFERENCES usuarios(id, organizacion_id) ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "capacidades_comunitarias_observaciones_organizaciones_check",
+          "definicion": "CHECK ((length(observaciones_organizaciones) <= 3000))"
+        },
+        {
+          "nombre": "capacidades_comunitarias_origen_check",
+          "definicion": "CHECK (((origen)::text = ANY ((ARRAY['CAPTURA'::character varying, 'MIGRACION'::character varying])::text[])))"
+        },
+        {
+          "nombre": "capacidades_comunitarias_potencial_productivo_check",
+          "definicion": "CHECK ((length(potencial_productivo) <= 3000))"
+        },
+        {
+          "nombre": "capacidades_comunitarias_revision_check",
+          "definicion": "CHECK ((revision > 0))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "comunidades",
+      "filas": 1,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "zona_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "character varying(150)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "barrio_colonia",
+          "tipo": "character varying(150)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "localidad",
+          "tipo": "character varying(150)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "municipio",
+          "tipo": "character varying(120)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "departamento",
+          "tipo": "character varying(120)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "latitud",
+          "tipo": "numeric(9,6)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "longitud",
+          "tipo": "numeric(9,6)",
+          "nullable": true,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "comunidades_pkey",
+          "definicion": "CREATE UNIQUE INDEX comunidades_pkey ON public.comunidades USING btree (id)"
+        },
+        {
+          "nombre": "idx_comunidades_organizacion_id",
+          "definicion": "CREATE INDEX idx_comunidades_organizacion_id ON public.comunidades USING btree (organizacion_id)"
+        },
+        {
+          "nombre": "idx_comunidades_zona_id",
+          "definicion": "CREATE INDEX idx_comunidades_zona_id ON public.comunidades USING btree (zona_id)"
+        },
+        {
+          "nombre": "uq_comunidades_id_organizacion",
+          "definicion": "CREATE UNIQUE INDEX uq_comunidades_id_organizacion ON public.comunidades USING btree (id, organizacion_id)"
+        },
+        {
+          "nombre": "uq_comunidades_organizacion_ubicacion",
+          "definicion": "CREATE UNIQUE INDEX uq_comunidades_organizacion_ubicacion ON public.comunidades USING btree (organizacion_id, lower((nombre)::text), lower((municipio)::text), lower((departamento)::text))"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "comunidades_organizacion_id_fkey",
+          "tabla_referenciada": "organizaciones",
+          "columnas": [
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (organizacion_id) REFERENCES organizaciones(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "comunidades_zona_organizacion_fkey",
+          "tabla_referenciada": "zonas",
+          "columnas": [
+            "zona_id",
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "organizacion_id"
+          ],
+          "definicion": "FOREIGN KEY (zona_id, organizacion_id) REFERENCES zonas(id, organizacion_id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "ck_comunidades_coordenadas",
+          "definicion": "CHECK ((((latitud IS NULL) AND (longitud IS NULL)) OR ((latitud IS NOT NULL) AND (longitud IS NOT NULL) AND ((latitud >= ('-90'::integer)::numeric) AND (latitud <= (90)::numeric)) AND ((longitud >= ('-180'::integer)::numeric) AND (longitud <= (180)::numeric)))))"
+        }
+      ],
+      "politicas_rls": [],
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/modules/comunidades/comunidades.routes.ts"
+    },
+    {
+      "nombre": "contactos",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "familia_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "persona_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "nombre_contacto",
+          "tipo": "character varying(150)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "telefono",
+          "tipo": "character varying(30)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "email",
+          "tipo": "character varying(150)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "es_principal",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "contactos_pkey",
+          "definicion": "CREATE UNIQUE INDEX contactos_pkey ON public.contactos USING btree (id)"
+        },
+        {
+          "nombre": "idx_contactos_familia_id",
+          "definicion": "CREATE INDEX idx_contactos_familia_id ON public.contactos USING btree (familia_id)"
+        },
+        {
+          "nombre": "idx_contactos_persona_id",
+          "definicion": "CREATE INDEX idx_contactos_persona_id ON public.contactos USING btree (persona_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "contactos_familia_id_fkey",
+          "tabla_referenciada": "familias",
+          "columnas": [
+            "familia_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (familia_id) REFERENCES familias(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "nombre": "contactos_persona_id_fkey",
+          "tabla_referenciada": "personas",
+          "columnas": [
+            "persona_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (persona_id) REFERENCES personas(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        }
+      ],
+      "restricciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "contratos_documento",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "proyecto_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "proveedor_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "personal_contratado_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "plantilla_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "character varying(180)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "contenido",
+          "tipo": "jsonb",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "character varying(24)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_por_usuario_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_por_usuario_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "contratos_documento_pkey",
+          "definicion": "CREATE UNIQUE INDEX contratos_documento_pkey ON public.contratos_documento USING btree (id)"
+        },
+        {
+          "nombre": "idx_contratos_documento_org_proyecto",
+          "definicion": "CREATE INDEX idx_contratos_documento_org_proyecto ON public.contratos_documento USING btree (organizacion_id, proyecto_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "contratos_documento_actualizado_por_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "actualizado_por_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (actualizado_por_usuario_id) REFERENCES usuarios(id)"
+        },
+        {
+          "nombre": "contratos_documento_creado_por_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "creado_por_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (creado_por_usuario_id) REFERENCES usuarios(id)"
+        },
+        {
+          "nombre": "contratos_documento_organizacion_id_fkey",
+          "tabla_referenciada": "organizaciones",
+          "columnas": [
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (organizacion_id) REFERENCES organizaciones(id) ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "contratos_documento_personal_contratado_id_fkey",
+          "tabla_referenciada": "personal_contratado",
+          "columnas": [
+            "personal_contratado_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (personal_contratado_id) REFERENCES personal_contratado(id) ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "contratos_documento_plantilla_id_fkey",
+          "tabla_referenciada": "plantillas_contrato",
+          "columnas": [
+            "plantilla_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (plantilla_id) REFERENCES plantillas_contrato(id) ON DELETE SET NULL"
+        },
+        {
+          "nombre": "contratos_documento_proveedor_id_fkey",
+          "tabla_referenciada": "proveedores",
+          "columnas": [
+            "proveedor_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proveedor_id) REFERENCES proveedores(id) ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "contratos_documento_proyecto_id_fkey",
+          "tabla_referenciada": "proyectos",
+          "columnas": [
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proyecto_id) REFERENCES proyectos(id) ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "contrato_un_beneficiario",
+          "definicion": "CHECK ((((proveedor_id IS NOT NULL) AND (personal_contratado_id IS NULL)) OR ((proveedor_id IS NULL) AND (personal_contratado_id IS NOT NULL))))"
+        },
+        {
+          "nombre": "contratos_documento_estado_check",
+          "definicion": "CHECK (((estado)::text = ANY ((ARRAY['BORRADOR'::character varying, 'EN_REVISION'::character varying, 'APROBADO'::character varying, 'ANULADO'::character varying])::text[])))"
+        },
+        {
+          "nombre": "contratos_documento_version_check",
+          "definicion": "CHECK ((version > 0))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "contratos_documento_versiones",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "contrato_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "contenido",
+          "tipo": "jsonb",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "guardado_por_usuario_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "guardado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "contratos_documento_versiones_pkey",
+          "definicion": "CREATE UNIQUE INDEX contratos_documento_versiones_pkey ON public.contratos_documento_versiones USING btree (contrato_id, version)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "contratos_documento_versiones_contrato_id_fkey",
+          "tabla_referenciada": "contratos_documento",
+          "columnas": [
+            "contrato_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (contrato_id) REFERENCES contratos_documento(id) ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "contratos_documento_versiones_guardado_por_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "guardado_por_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (guardado_por_usuario_id) REFERENCES usuarios(id)"
+        }
+      ],
+      "restricciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "diagnosticos_comunidad",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "comunidad_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "poblacion",
+          "tipo": "integer",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "viviendas",
+          "tipo": "integer",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "viviendas_intervencion",
+          "tipo": "integer",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones_organizaciones",
+          "tipo": "text",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "potencial_productivo",
+          "tipo": "text",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_por_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "diagnosticos_comunidad_id_organizacion_id_key",
+          "definicion": "CREATE UNIQUE INDEX diagnosticos_comunidad_id_organizacion_id_key ON public.diagnosticos_comunidad USING btree (id, organizacion_id)"
+        },
+        {
+          "nombre": "diagnosticos_comunidad_pkey",
+          "definicion": "CREATE UNIQUE INDEX diagnosticos_comunidad_pkey ON public.diagnosticos_comunidad USING btree (id)"
+        },
+        {
+          "nombre": "idx_diagnosticos_comunidad_fecha",
+          "definicion": "CREATE INDEX idx_diagnosticos_comunidad_fecha ON public.diagnosticos_comunidad USING btree (organizacion_id, comunidad_id, creado_en DESC)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "diagnosticos_comunidad_comunidad_id_organizacion_id_fkey",
+          "tabla_referenciada": "comunidades",
+          "columnas": [
+            "comunidad_id",
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "organizacion_id"
+          ],
+          "definicion": "FOREIGN KEY (comunidad_id, organizacion_id) REFERENCES comunidades(id, organizacion_id) ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "diagnosticos_comunidad_creado_por_id_organizacion_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "creado_por_id",
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "organizacion_id"
+          ],
+          "definicion": "FOREIGN KEY (creado_por_id, organizacion_id) REFERENCES usuarios(id, organizacion_id) ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "diagnosticos_comunidad_organizacion_id_fkey",
+          "tabla_referenciada": "organizaciones",
+          "columnas": [
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (organizacion_id) REFERENCES organizaciones(id) ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "diagnosticos_comunidad_check",
+          "definicion": "CHECK (((viviendas_intervencion IS NULL) OR ((viviendas IS NOT NULL) AND (viviendas_intervencion <= viviendas))))"
+        },
+        {
+          "nombre": "diagnosticos_comunidad_poblacion_check",
+          "definicion": "CHECK ((poblacion >= 0))"
+        },
+        {
+          "nombre": "diagnosticos_comunidad_viviendas_check",
+          "definicion": "CHECK ((viviendas >= 0))"
+        },
+        {
+          "nombre": "diagnosticos_comunidad_viviendas_intervencion_check",
+          "definicion": "CHECK ((viviendas_intervencion >= 0))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "diagnosticos_comunitarios",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "comunidad_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "poblacion_aproximada",
+          "tipo": "integer",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "viviendas_aproximadas",
+          "tipo": "integer",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "viviendas_intervencion",
+          "tipo": "integer",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "tipos_vivienda",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "diagnosticos_comunitarios_pkey",
+          "definicion": "CREATE UNIQUE INDEX diagnosticos_comunitarios_pkey ON public.diagnosticos_comunitarios USING btree (id)"
+        },
+        {
+          "nombre": "idx_diagnosticos_comunitarios_organizacion_id",
+          "definicion": "CREATE INDEX idx_diagnosticos_comunitarios_organizacion_id ON public.diagnosticos_comunitarios USING btree (organizacion_id)"
+        },
+        {
+          "nombre": "uq_diagnosticos_comunitarios_comunidad",
+          "definicion": "CREATE UNIQUE INDEX uq_diagnosticos_comunitarios_comunidad ON public.diagnosticos_comunitarios USING btree (comunidad_id)"
+        },
+        {
+          "nombre": "uq_diagnosticos_comunitarios_comunidad_organizacion",
+          "definicion": "CREATE UNIQUE INDEX uq_diagnosticos_comunitarios_comunidad_organizacion ON public.diagnosticos_comunitarios USING btree (comunidad_id, organizacion_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "diagnosticos_comunitarios_comunidad_organizacion_fkey",
+          "tabla_referenciada": "comunidades",
+          "columnas": [
+            "comunidad_id",
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "organizacion_id"
+          ],
+          "definicion": "FOREIGN KEY (comunidad_id, organizacion_id) REFERENCES comunidades(id, organizacion_id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "nombre": "diagnosticos_comunitarios_organizacion_fkey",
+          "tabla_referenciada": "organizaciones",
+          "columnas": [
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (organizacion_id) REFERENCES organizaciones(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "diagnosticos_comunitarios_poblacion_aproximada_check",
+          "definicion": "CHECK (((poblacion_aproximada IS NULL) OR (poblacion_aproximada >= 0)))"
+        },
+        {
+          "nombre": "diagnosticos_comunitarios_viviendas_aproximadas_check",
+          "definicion": "CHECK (((viviendas_aproximadas IS NULL) OR (viviendas_aproximadas >= 0)))"
+        },
+        {
+          "nombre": "diagnosticos_comunitarios_viviendas_intervencion_check",
+          "definicion": "CHECK (((viviendas_intervencion IS NULL) OR (viviendas_intervencion >= 0)))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "documentos_familia",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "familia_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "perfil_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "tipo_documento",
+          "tipo": "character varying(80)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "nombre_archivo",
+          "tipo": "character varying(255)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "archivo_clave",
+          "tipo": "text",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tipo_mime",
+          "tipo": "character varying(40)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tamano_bytes",
+          "tipo": "integer",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "character varying(20)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "cargado_por_usuario_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "revisado_por_usuario_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "revisado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "documentos_familia_archivo_clave_key",
+          "definicion": "CREATE UNIQUE INDEX documentos_familia_archivo_clave_key ON public.documentos_familia USING btree (archivo_clave)"
+        },
+        {
+          "nombre": "documentos_familia_pkey",
+          "definicion": "CREATE UNIQUE INDEX documentos_familia_pkey ON public.documentos_familia USING btree (id)"
+        },
+        {
+          "nombre": "idx_documentos_familia_familia",
+          "definicion": "CREATE INDEX idx_documentos_familia_familia ON public.documentos_familia USING btree (familia_id, creado_en DESC)"
+        },
+        {
+          "nombre": "idx_documentos_familia_perfil",
+          "definicion": "CREATE INDEX idx_documentos_familia_perfil ON public.documentos_familia USING btree (perfil_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "documentos_familia_cargado_por_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "cargado_por_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (cargado_por_usuario_id) REFERENCES usuarios(id) ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "documentos_familia_familia_id_fkey",
+          "tabla_referenciada": "familias",
+          "columnas": [
+            "familia_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (familia_id) REFERENCES familias(id) ON DELETE CASCADE"
+        },
+        {
+          "nombre": "documentos_familia_perfil_id_fkey",
+          "tabla_referenciada": "perfiles_familia",
+          "columnas": [
+            "perfil_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (perfil_id) REFERENCES perfiles_familia(id) ON DELETE SET NULL"
+        },
+        {
+          "nombre": "documentos_familia_revisado_por_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "revisado_por_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (revisado_por_usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "documentos_familia_estado_check",
+          "definicion": "CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'APROBADO'::character varying, 'RECHAZADO'::character varying])::text[])))"
+        },
+        {
+          "nombre": "documentos_familia_tamano_bytes_check",
+          "definicion": "CHECK (((tamano_bytes > 0) AND (tamano_bytes <= 10485760)))"
+        },
+        {
+          "nombre": "documentos_familia_tipo_mime_check",
+          "definicion": "CHECK (((tipo_mime)::text = 'application/pdf'::text))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "donantes",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "character varying(180)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "correo",
+          "tipo": "character varying(150)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "telefono",
+          "tipo": "character varying(50)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "donantes_pkey",
+          "definicion": "CREATE UNIQUE INDEX donantes_pkey ON public.donantes USING btree (id)"
+        },
+        {
+          "nombre": "idx_donantes_organizacion",
+          "definicion": "CREATE INDEX idx_donantes_organizacion ON public.donantes USING btree (organizacion_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "donantes_organizacion_id_fkey",
+          "tabla_referenciada": "organizaciones",
+          "columnas": [
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (organizacion_id) REFERENCES organizaciones(id)"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "donantes_nombre_check",
+          "definicion": "CHECK ((length(TRIM(BOTH FROM nombre)) > 0))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "elementos_capacidad",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "capacidad_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "character varying(30)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "character varying(150)",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "elementos_capacidad_pkey",
+          "definicion": "CREATE UNIQUE INDEX elementos_capacidad_pkey ON public.elementos_capacidad USING btree (id)"
+        },
+        {
+          "nombre": "uq_elementos_capacidad",
+          "definicion": "CREATE UNIQUE INDEX uq_elementos_capacidad ON public.elementos_capacidad USING btree (capacidad_id, tipo, lower((nombre)::text))"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "elementos_capacidad_capacidad_id_organizacion_id_fkey",
+          "tabla_referenciada": "capacidades_comunitarias",
+          "columnas": [
+            "capacidad_id",
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "organizacion_id"
+          ],
+          "definicion": "FOREIGN KEY (capacidad_id, organizacion_id) REFERENCES capacidades_comunitarias(id, organizacion_id) ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "elementos_capacidad_nombre_check",
+          "definicion": "CHECK (((length(TRIM(BOTH FROM nombre)) >= 1) AND (length(TRIM(BOTH FROM nombre)) <= 150)))"
+        },
+        {
+          "nombre": "elementos_capacidad_tipo_check",
+          "definicion": "CHECK (((tipo)::text = ANY ((ARRAY['organizacion'::character varying, 'actividad_productiva'::character varying, 'producto_servicio'::character varying])::text[])))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "elementos_diagnostico",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "diagnostico_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "character varying(30)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "character varying(150)",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "elementos_diagnostico_pkey",
+          "definicion": "CREATE UNIQUE INDEX elementos_diagnostico_pkey ON public.elementos_diagnostico USING btree (id)"
+        },
+        {
+          "nombre": "uq_elementos_diagnostico_nombre",
+          "definicion": "CREATE UNIQUE INDEX uq_elementos_diagnostico_nombre ON public.elementos_diagnostico USING btree (diagnostico_id, tipo, lower((nombre)::text))"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "elementos_diagnostico_diagnostico_id_organizacion_id_fkey",
+          "tabla_referenciada": "diagnosticos_comunidad",
+          "columnas": [
+            "diagnostico_id",
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "organizacion_id"
+          ],
+          "definicion": "FOREIGN KEY (diagnostico_id, organizacion_id) REFERENCES diagnosticos_comunidad(id, organizacion_id) ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "elementos_diagnostico_nombre_check",
+          "definicion": "CHECK ((length(TRIM(BOTH FROM nombre)) > 0))"
+        },
+        {
+          "nombre": "elementos_diagnostico_tipo_check",
+          "definicion": "CHECK (((tipo)::text = ANY ((ARRAY['vivienda'::character varying, 'organizacion'::character varying, 'actividad_productiva'::character varying, 'producto_servicio'::character varying])::text[])))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "empleados",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "persona_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "cargo",
+          "tipo": "character varying(100)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_ingreso",
+          "tipo": "date",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "character varying(20)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "empleados_persona_id_key",
+          "definicion": "CREATE UNIQUE INDEX empleados_persona_id_key ON public.empleados USING btree (persona_id)"
+        },
+        {
+          "nombre": "empleados_pkey",
+          "definicion": "CREATE UNIQUE INDEX empleados_pkey ON public.empleados USING btree (id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "empleados_persona_id_fkey",
+          "tabla_referenciada": "personas",
+          "columnas": [
+            "persona_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (persona_id) REFERENCES personas(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "empleados_estado_check",
+          "definicion": "CHECK (((estado)::text = ANY ((ARRAY['ACTIVO'::character varying, 'INACTIVO'::character varying, 'SUSPENDIDO'::character varying, 'RETIRADO'::character varying])::text[])))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "equipos_misioneros",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "zona_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "character varying(150)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "character varying(20)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "presupuesto_total",
+          "tipo": "numeric(14,2)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_llegada",
+          "tipo": "date",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_salida",
+          "tipo": "date",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "equipos_misioneros_pkey",
+          "definicion": "CREATE UNIQUE INDEX equipos_misioneros_pkey ON public.equipos_misioneros USING btree (id)"
+        },
+        {
+          "nombre": "idx_equipos_misioneros_zona_id",
+          "definicion": "CREATE INDEX idx_equipos_misioneros_zona_id ON public.equipos_misioneros USING btree (zona_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "equipos_misioneros_zona_id_fkey",
+          "tabla_referenciada": "zonas",
+          "columnas": [
+            "zona_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (zona_id) REFERENCES zonas(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "equipos_misioneros_check",
+          "definicion": "CHECK (((fecha_salida IS NULL) OR (fecha_llegada IS NULL) OR (fecha_salida >= fecha_llegada)))"
+        },
+        {
+          "nombre": "equipos_misioneros_estado_check",
+          "definicion": "CHECK (((estado)::text = ANY ((ARRAY['PLANIFICADO'::character varying, 'ACTIVO'::character varying, 'FINALIZADO'::character varying, 'CANCELADO'::character varying])::text[])))"
+        },
+        {
+          "nombre": "equipos_misioneros_presupuesto_total_check",
+          "definicion": "CHECK ((presupuesto_total >= (0)::numeric))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "evidencias",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "proyecto_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "avance_proyecto_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "solicitud_pago_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "tipo_evidencia",
+          "tipo": "character varying(40)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "character varying(180)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "archivo_url",
+          "tipo": "text",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tipo_mime",
+          "tipo": "character varying(120)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "capturado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "subido_por_usuario_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "visible_para_donantes",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "evidencias_pkey",
+          "definicion": "CREATE UNIQUE INDEX evidencias_pkey ON public.evidencias USING btree (id)"
+        },
+        {
+          "nombre": "idx_evidencias_avance_id",
+          "definicion": "CREATE INDEX idx_evidencias_avance_id ON public.evidencias USING btree (avance_proyecto_id)"
+        },
+        {
+          "nombre": "idx_evidencias_proyecto_id",
+          "definicion": "CREATE INDEX idx_evidencias_proyecto_id ON public.evidencias USING btree (proyecto_id)"
+        },
+        {
+          "nombre": "idx_evidencias_solicitud_id",
+          "definicion": "CREATE INDEX idx_evidencias_solicitud_id ON public.evidencias USING btree (solicitud_pago_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "evidencias_avance_proyecto_id_fkey",
+          "tabla_referenciada": "avances_proyecto",
+          "columnas": [
+            "avance_proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (avance_proyecto_id) REFERENCES avances_proyecto(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        },
+        {
+          "nombre": "evidencias_proyecto_id_fkey",
+          "tabla_referenciada": "proyectos",
+          "columnas": [
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proyecto_id) REFERENCES proyectos(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "nombre": "evidencias_solicitud_pago_id_fkey",
+          "tabla_referenciada": "solicitudes_pago",
+          "columnas": [
+            "solicitud_pago_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (solicitud_pago_id) REFERENCES solicitudes_pago(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        },
+        {
+          "nombre": "evidencias_subido_por_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "subido_por_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (subido_por_usuario_id) REFERENCES usuarios(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        }
+      ],
+      "restricciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "evidencias_desembolso",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "pago_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "registrado_por_usuario_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "character varying(40)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "clave_r2",
+          "tipo": "text",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tipo_mime",
+          "tipo": "character varying(60)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tamano_bytes",
+          "tipo": "integer",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "evidencias_desembolso_clave_r2_key",
+          "definicion": "CREATE UNIQUE INDEX evidencias_desembolso_clave_r2_key ON public.evidencias_desembolso USING btree (clave_r2)"
+        },
+        {
+          "nombre": "evidencias_desembolso_pkey",
+          "definicion": "CREATE UNIQUE INDEX evidencias_desembolso_pkey ON public.evidencias_desembolso USING btree (id)"
+        },
+        {
+          "nombre": "idx_evidencias_desembolso_pago",
+          "definicion": "CREATE INDEX idx_evidencias_desembolso_pago ON public.evidencias_desembolso USING btree (pago_id, creado_en)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "evidencias_desembolso_pago_id_fkey",
+          "tabla_referenciada": "pagos",
+          "columnas": [
+            "pago_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (pago_id) REFERENCES pagos(id) ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "evidencias_desembolso_registrado_por_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "registrado_por_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (registrado_por_usuario_id) REFERENCES usuarios(id) ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "evidencias_desembolso_tamano_bytes_check",
+          "definicion": "CHECK (((tamano_bytes >= 1) AND (tamano_bytes <= 10485760)))"
+        },
+        {
+          "nombre": "evidencias_desembolso_tipo_check",
+          "definicion": "CHECK (((tipo)::text = ANY ((ARRAY['RECIBO_FIRMADO'::character varying, 'COMPROBANTE_TRANSFERENCIA'::character varying, 'ENTREGA_CHEQUE'::character varying, 'COBRO_CHEQUE'::character varying, 'OTRO'::character varying])::text[])))"
+        },
+        {
+          "nombre": "evidencias_desembolso_tipo_mime_check",
+          "definicion": "CHECK (((tipo_mime)::text = ANY ((ARRAY['application/pdf'::character varying, 'image/jpeg'::character varying, 'image/png'::character varying])::text[])))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "familias",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "comunidad_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "numero_casa",
+          "tipo": "character varying(30)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "nombre_referencia",
+          "tipo": "character varying(180)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "direccion_referencia",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "familias_pkey",
+          "definicion": "CREATE UNIQUE INDEX familias_pkey ON public.familias USING btree (id)"
+        },
+        {
+          "nombre": "idx_familias_comunidad_id",
+          "definicion": "CREATE INDEX idx_familias_comunidad_id ON public.familias USING btree (comunidad_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "familias_comunidad_id_fkey",
+          "tabla_referenciada": "comunidades",
+          "columnas": [
+            "comunidad_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (comunidad_id) REFERENCES comunidades(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "grados_estudio",
+      "filas": 17,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "character varying(100)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "nivel",
+          "tipo": "character varying(60)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "grados_estudio_pkey",
+          "definicion": "CREATE UNIQUE INDEX grados_estudio_pkey ON public.grados_estudio USING btree (id)"
+        },
+        {
+          "nombre": "ux_grados_estudio_global",
+          "definicion": "CREATE UNIQUE INDEX ux_grados_estudio_global ON public.grados_estudio USING btree (lower((nombre)::text), lower((nivel)::text)) WHERE (organizacion_id IS NULL)"
+        },
+        {
+          "nombre": "ux_grados_estudio_organizacion",
+          "definicion": "CREATE UNIQUE INDEX ux_grados_estudio_organizacion ON public.grados_estudio USING btree (organizacion_id, lower((nombre)::text), lower((nivel)::text)) WHERE (organizacion_id IS NOT NULL)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "grados_estudio_organizacion_id_fkey",
+          "tabla_referenciada": "organizaciones",
+          "columnas": [
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (organizacion_id) REFERENCES organizaciones(id) ON DELETE CASCADE"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "grados_estudio_nivel_check",
+          "definicion": "CHECK ((length(TRIM(BOTH FROM nivel)) > 0))"
+        },
+        {
+          "nombre": "grados_estudio_nombre_check",
+          "definicion": "CHECK ((length(TRIM(BOTH FROM nombre)) > 0))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "metas_vision_desarrollo",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "vision_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "text",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "orden",
+          "tipo": "integer",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "activa",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "idx_metas_vision",
+          "definicion": "CREATE INDEX idx_metas_vision ON public.metas_vision_desarrollo USING btree (vision_id, organizacion_id, activa, orden)"
+        },
+        {
+          "nombre": "metas_vision_desarrollo_pkey",
+          "definicion": "CREATE UNIQUE INDEX metas_vision_desarrollo_pkey ON public.metas_vision_desarrollo USING btree (id)"
+        },
+        {
+          "nombre": "uq_meta_vision_organizacion",
+          "definicion": "CREATE UNIQUE INDEX uq_meta_vision_organizacion ON public.metas_vision_desarrollo USING btree (id, vision_id, organizacion_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "metas_vision_desarrollo_vision_id_organizacion_id_fkey",
+          "tabla_referenciada": "visiones_desarrollo_comunitarias",
+          "columnas": [
+            "vision_id",
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "organizacion_id"
+          ],
+          "definicion": "FOREIGN KEY (vision_id, organizacion_id) REFERENCES visiones_desarrollo_comunitarias(id, organizacion_id) ON DELETE CASCADE"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "metas_vision_desarrollo_descripcion_check",
+          "definicion": "CHECK (((length(TRIM(BOTH FROM descripcion)) >= 1) AND (length(TRIM(BOTH FROM descripcion)) <= 2000)))"
+        },
+        {
+          "nombre": "metas_vision_desarrollo_orden_check",
+          "definicion": "CHECK ((orden >= 0))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "miembros_familia",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "familia_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "persona_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "parentesco_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "es_jefe_hogar",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_ingreso",
+          "tipo": "date",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_salida",
+          "tipo": "date",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "asiste_escuela",
+          "tipo": "boolean",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "grado_estudio_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "idx_miembros_familia_familia_id",
+          "definicion": "CREATE INDEX idx_miembros_familia_familia_id ON public.miembros_familia USING btree (familia_id)"
+        },
+        {
+          "nombre": "idx_miembros_familia_grado",
+          "definicion": "CREATE INDEX idx_miembros_familia_grado ON public.miembros_familia USING btree (grado_estudio_id)"
+        },
+        {
+          "nombre": "idx_miembros_familia_parentesco_id",
+          "definicion": "CREATE INDEX idx_miembros_familia_parentesco_id ON public.miembros_familia USING btree (parentesco_id)"
+        },
+        {
+          "nombre": "idx_miembros_familia_persona_id",
+          "definicion": "CREATE INDEX idx_miembros_familia_persona_id ON public.miembros_familia USING btree (persona_id)"
+        },
+        {
+          "nombre": "miembros_familia_familia_id_persona_id_key",
+          "definicion": "CREATE UNIQUE INDEX miembros_familia_familia_id_persona_id_key ON public.miembros_familia USING btree (familia_id, persona_id)"
+        },
+        {
+          "nombre": "miembros_familia_pkey",
+          "definicion": "CREATE UNIQUE INDEX miembros_familia_pkey ON public.miembros_familia USING btree (id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "miembros_familia_familia_id_fkey",
+          "tabla_referenciada": "familias",
+          "columnas": [
+            "familia_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (familia_id) REFERENCES familias(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "nombre": "miembros_familia_grado_estudio_id_fkey",
+          "tabla_referenciada": "grados_estudio",
+          "columnas": [
+            "grado_estudio_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (grado_estudio_id) REFERENCES grados_estudio(id) ON DELETE SET NULL"
+        },
+        {
+          "nombre": "miembros_familia_parentesco_id_fkey",
+          "tabla_referenciada": "parentescos",
+          "columnas": [
+            "parentesco_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (parentesco_id) REFERENCES parentescos(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        },
+        {
+          "nombre": "miembros_familia_persona_id_fkey",
+          "tabla_referenciada": "personas",
+          "columnas": [
+            "persona_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (persona_id) REFERENCES personas(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "miembros_familia_check",
+          "definicion": "CHECK (((fecha_salida IS NULL) OR (fecha_salida >= fecha_ingreso)))"
+        },
+        {
+          "nombre": "miembros_familia_grado_si_asiste",
+          "definicion": "CHECK (((asiste_escuela IS DISTINCT FROM false) OR (grado_estudio_id IS NULL)))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "necesidades_comunitarias",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "comunidad_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "area",
+          "tipo": "character varying(60)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "vision_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "meta_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "character varying(180)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "text",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "situacion_inicial",
+          "tipo": "text",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "poblacion_afectada",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "cantidad_afectada",
+          "tipo": "integer",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "resultado_esperado",
+          "tipo": "text",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "unidad_medida",
+          "tipo": "character varying(80)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "cantidad_objetivo",
+          "tipo": "numeric(14,2)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "character varying(15)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "motivo_prioridad",
+          "tipo": "text",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "character varying(20)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "registrado_por_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "idx_necesidades_comunidad_area",
+          "definicion": "CREATE INDEX idx_necesidades_comunidad_area ON public.necesidades_comunitarias USING btree (organizacion_id, comunidad_id, area, creado_en)"
+        },
+        {
+          "nombre": "necesidades_comunitarias_id_organizacion_id_key",
+          "definicion": "CREATE UNIQUE INDEX necesidades_comunitarias_id_organizacion_id_key ON public.necesidades_comunitarias USING btree (id, organizacion_id)"
+        },
+        {
+          "nombre": "necesidades_comunitarias_pkey",
+          "definicion": "CREATE UNIQUE INDEX necesidades_comunitarias_pkey ON public.necesidades_comunitarias USING btree (id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "necesidades_comunitarias_comunidad_id_organizacion_id_fkey",
+          "tabla_referenciada": "comunidades",
+          "columnas": [
+            "comunidad_id",
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "organizacion_id"
+          ],
+          "definicion": "FOREIGN KEY (comunidad_id, organizacion_id) REFERENCES comunidades(id, organizacion_id) ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "necesidades_comunitarias_meta_id_vision_id_organizacion_id_fkey",
+          "tabla_referenciada": "metas_vision_desarrollo",
+          "columnas": [
+            "meta_id",
+            "vision_id",
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "vision_id",
+            "organizacion_id"
+          ],
+          "definicion": "FOREIGN KEY (meta_id, vision_id, organizacion_id) REFERENCES metas_vision_desarrollo(id, vision_id, organizacion_id) ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "necesidades_comunitarias_registrado_por_id_organizacion_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "registrado_por_id",
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "organizacion_id"
+          ],
+          "definicion": "FOREIGN KEY (registrado_por_id, organizacion_id) REFERENCES usuarios(id, organizacion_id) ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "necesidades_comunitarias_vision_id_comunidad_id_organizaci_fkey",
+          "tabla_referenciada": "visiones_desarrollo_comunitarias",
+          "columnas": [
+            "vision_id",
+            "comunidad_id",
+            "organizacion_id",
+            "area"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "comunidad_id",
+            "organizacion_id",
+            "area"
+          ],
+          "definicion": "FOREIGN KEY (vision_id, comunidad_id, organizacion_id, area) REFERENCES visiones_desarrollo_comunitarias(id, comunidad_id, organizacion_id, area) ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "necesidades_comunitarias_area_check",
+          "definicion": "CHECK (((area)::text = ANY ((ARRAY['EVANGELISMO'::character varying, 'EDUCACION_FORMAL'::character varying, 'EDUCACION_COMUNITARIA'::character varying, 'INFRAESTRUCTURA'::character varying])::text[])))"
+        },
+        {
+          "nombre": "necesidades_comunitarias_cantidad_afectada_check",
+          "definicion": "CHECK ((cantidad_afectada >= 0))"
+        },
+        {
+          "nombre": "necesidades_comunitarias_cantidad_objetivo_check",
+          "definicion": "CHECK ((cantidad_objetivo > (0)::numeric))"
+        },
+        {
+          "nombre": "necesidades_comunitarias_check",
+          "definicion": "CHECK (((meta_id IS NULL) OR (vision_id IS NOT NULL)))"
+        },
+        {
+          "nombre": "necesidades_comunitarias_check1",
+          "definicion": "CHECK ((((cantidad_objetivo IS NULL) AND (unidad_medida IS NULL)) OR ((cantidad_objetivo IS NOT NULL) AND (unidad_medida IS NOT NULL) AND (length(TRIM(BOTH FROM unidad_medida)) > 0))))"
+        },
+        {
+          "nombre": "necesidades_comunitarias_descripcion_check",
+          "definicion": "CHECK (((length(TRIM(BOTH FROM descripcion)) >= 1) AND (length(TRIM(BOTH FROM descripcion)) <= 3000)))"
+        },
+        {
+          "nombre": "necesidades_comunitarias_estado_check",
+          "definicion": "CHECK (((estado)::text = ANY ((ARRAY['IDENTIFICADA'::character varying, 'EVALUADA'::character varying, 'APROBADA'::character varying, 'EN_EJECUCION'::character varying, 'EN_VERIFICACION'::character varying, 'RESUELTA'::character varying])::text[])))"
+        },
+        {
+          "nombre": "necesidades_comunitarias_motivo_prioridad_check",
+          "definicion": "CHECK (((length(TRIM(BOTH FROM motivo_prioridad)) >= 1) AND (length(TRIM(BOTH FROM motivo_prioridad)) <= 2000)))"
+        },
+        {
+          "nombre": "necesidades_comunitarias_poblacion_afectada_check",
+          "definicion": "CHECK ((length(poblacion_afectada) <= 2000))"
+        },
+        {
+          "nombre": "necesidades_comunitarias_prioridad_check",
+          "definicion": "CHECK (((prioridad)::text = ANY ((ARRAY['POR_EVALUAR'::character varying, 'ALTA'::character varying, 'MEDIA'::character varying, 'BAJA'::character varying])::text[])))"
+        },
+        {
+          "nombre": "necesidades_comunitarias_resultado_esperado_check",
+          "definicion": "CHECK (((length(TRIM(BOTH FROM resultado_esperado)) >= 1) AND (length(TRIM(BOTH FROM resultado_esperado)) <= 3000)))"
+        },
+        {
+          "nombre": "necesidades_comunitarias_situacion_inicial_check",
+          "definicion": "CHECK (((length(TRIM(BOTH FROM situacion_inicial)) >= 1) AND (length(TRIM(BOTH FROM situacion_inicial)) <= 3000)))"
+        },
+        {
+          "nombre": "necesidades_comunitarias_titulo_check",
+          "definicion": "CHECK ((length(TRIM(BOTH FROM titulo)) > 0))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "organizaciones",
+      "filas": 2,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "character varying(180)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "slug",
+          "tipo": "character varying(120)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "nombre_legal",
+          "tipo": "character varying(220)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "email_contacto",
+          "tipo": "character varying(150)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "telefono_contacto",
+          "tipo": "character varying(40)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "pais",
+          "tipo": "character varying(100)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "character varying(10)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "organizaciones_pkey",
+          "definicion": "CREATE UNIQUE INDEX organizaciones_pkey ON public.organizaciones USING btree (id)"
+        },
+        {
+          "nombre": "organizaciones_slug_key",
+          "definicion": "CREATE UNIQUE INDEX organizaciones_slug_key ON public.organizaciones USING btree (slug)"
+        }
+      ],
+      "relaciones": [],
+      "restricciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "pagos",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "solicitud_pago_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tipo_pago",
+          "tipo": "character varying(30)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "monto",
+          "tipo": "numeric(14,2)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_pago",
+          "tipo": "date",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "estado_pago",
+          "tipo": "character varying(20)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "metodo_pago",
+          "tipo": "character varying(30)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "referencia",
+          "tipo": "character varying(100)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "foto_comprobante_url",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "registrado_por_usuario_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "confirmado_por_usuario_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "confirmado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_entrega",
+          "tipo": "date",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "receptor_entrega",
+          "tipo": "character varying(180)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones_entrega",
+          "tipo": "character varying(2000)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "autoconfirmado",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "idx_pagos_solicitud_estado",
+          "definicion": "CREATE INDEX idx_pagos_solicitud_estado ON public.pagos USING btree (solicitud_pago_id, estado_pago)"
+        },
+        {
+          "nombre": "idx_pagos_solicitud_id",
+          "definicion": "CREATE INDEX idx_pagos_solicitud_id ON public.pagos USING btree (solicitud_pago_id)"
+        },
+        {
+          "nombre": "pagos_pkey",
+          "definicion": "CREATE UNIQUE INDEX pagos_pkey ON public.pagos USING btree (id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "pagos_confirmado_por_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "confirmado_por_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (confirmado_por_usuario_id) REFERENCES usuarios(id)"
+        },
+        {
+          "nombre": "pagos_registrado_por_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "registrado_por_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (registrado_por_usuario_id) REFERENCES usuarios(id)"
+        },
+        {
+          "nombre": "pagos_solicitud_pago_id_fkey",
+          "tabla_referenciada": "solicitudes_pago",
+          "columnas": [
+            "solicitud_pago_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (solicitud_pago_id) REFERENCES solicitudes_pago(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "pagos_estado_pago_check",
+          "definicion": "CHECK (((estado_pago)::text = ANY ((ARRAY['REGISTRADO'::character varying, 'CONFIRMADO'::character varying, 'ANULADO'::character varying])::text[])))"
+        },
+        {
+          "nombre": "pagos_monto_check",
+          "definicion": "CHECK ((monto > (0)::numeric))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "parentescos",
+      "filas": 6,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "character varying(50)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "parentescos_nombre_key",
+          "definicion": "CREATE UNIQUE INDEX parentescos_nombre_key ON public.parentescos USING btree (nombre)"
+        },
+        {
+          "nombre": "parentescos_pkey",
+          "definicion": "CREATE UNIQUE INDEX parentescos_pkey ON public.parentescos USING btree (id)"
+        }
+      ],
+      "relaciones": [],
+      "restricciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "perfiles_familia",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "familia_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "proyecto_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "numero_integrantes",
+          "tipo": "integer",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "nivel_riesgo",
+          "tipo": "character varying(20)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "numero_habitaciones",
+          "tipo": "integer",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "area_util_construccion",
+          "tipo": "numeric(10,2)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "tipo_vivienda",
+          "tipo": "character varying(60)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_perfil",
+          "tipo": "date",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "foto_familia_url",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "ingreso_mensual",
+          "tipo": "numeric(14,2)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "character varying(20)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "condicion_terreno",
+          "tipo": "character varying(120)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "tiene_electricidad",
+          "tipo": "boolean",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "tiene_agua",
+          "tipo": "boolean",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "tiene_pila",
+          "tipo": "boolean",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "tiene_fosa",
+          "tipo": "boolean",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "estado_civil",
+          "tipo": "character varying(80)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "telefono_contacto",
+          "tipo": "character varying(50)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "fuente_ingresos",
+          "tipo": "character varying(200)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "responsable_registro_usuario_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "revisado_por_usuario_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_revision",
+          "tipo": "timestamp with time zone",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "motivo_revision",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "idx_perfiles_familia_estado",
+          "definicion": "CREATE INDEX idx_perfiles_familia_estado ON public.perfiles_familia USING btree (estado, fecha_perfil DESC)"
+        },
+        {
+          "nombre": "idx_perfiles_familia_familia_id",
+          "definicion": "CREATE INDEX idx_perfiles_familia_familia_id ON public.perfiles_familia USING btree (familia_id)"
+        },
+        {
+          "nombre": "idx_perfiles_familia_proyecto_id",
+          "definicion": "CREATE INDEX idx_perfiles_familia_proyecto_id ON public.perfiles_familia USING btree (proyecto_id)"
+        },
+        {
+          "nombre": "perfiles_familia_familia_id_proyecto_id_key",
+          "definicion": "CREATE UNIQUE INDEX perfiles_familia_familia_id_proyecto_id_key ON public.perfiles_familia USING btree (familia_id, proyecto_id)"
+        },
+        {
+          "nombre": "perfiles_familia_pkey",
+          "definicion": "CREATE UNIQUE INDEX perfiles_familia_pkey ON public.perfiles_familia USING btree (id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "perfiles_familia_familia_id_fkey",
+          "tabla_referenciada": "familias",
+          "columnas": [
+            "familia_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (familia_id) REFERENCES familias(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "nombre": "perfiles_familia_proyecto_id_fkey",
+          "tabla_referenciada": "proyectos",
+          "columnas": [
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proyecto_id) REFERENCES proyectos(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "perfiles_familia_responsable_registro_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "responsable_registro_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (responsable_registro_usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL"
+        },
+        {
+          "nombre": "perfiles_familia_revisado_por_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "revisado_por_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (revisado_por_usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "perfiles_familia_area_util_construccion_check",
+          "definicion": "CHECK (((area_util_construccion IS NULL) OR (area_util_construccion >= (0)::numeric)))"
+        },
+        {
+          "nombre": "perfiles_familia_estado_check",
+          "definicion": "CHECK (((estado)::text = ANY ((ARRAY['PENDIENTE'::character varying, 'EVALUADO'::character varying, 'SELECCIONADO'::character varying, 'DESCARTADO'::character varying, 'FINALIZADO'::character varying])::text[])))"
+        },
+        {
+          "nombre": "perfiles_familia_ingreso_mensual_check",
+          "definicion": "CHECK (((ingreso_mensual IS NULL) OR (ingreso_mensual >= (0)::numeric)))"
+        },
+        {
+          "nombre": "perfiles_familia_nivel_riesgo_check",
+          "definicion": "CHECK (((nivel_riesgo)::text = ANY ((ARRAY['BAJO'::character varying, 'MEDIO'::character varying, 'ALTO'::character varying, 'CRITICO'::character varying])::text[])))"
+        },
+        {
+          "nombre": "perfiles_familia_numero_habitaciones_check",
+          "definicion": "CHECK ((numero_habitaciones >= 0))"
+        },
+        {
+          "nombre": "perfiles_familia_numero_integrantes_check",
+          "definicion": "CHECK ((numero_integrantes > 0))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "personal_contratado",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "persona_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "proyecto_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "cargo",
+          "tipo": "character varying(100)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "valor_contrato",
+          "tipo": "numeric(14,2)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tipo_contrato",
+          "tipo": "character varying(40)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_inicio",
+          "tipo": "date",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_fin",
+          "tipo": "date",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "character varying(20)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "idx_personal_contratado_persona_id",
+          "definicion": "CREATE INDEX idx_personal_contratado_persona_id ON public.personal_contratado USING btree (persona_id)"
+        },
+        {
+          "nombre": "idx_personal_contratado_proyecto_id",
+          "definicion": "CREATE INDEX idx_personal_contratado_proyecto_id ON public.personal_contratado USING btree (proyecto_id)"
+        },
+        {
+          "nombre": "personal_contratado_persona_id_proyecto_id_cargo_key",
+          "definicion": "CREATE UNIQUE INDEX personal_contratado_persona_id_proyecto_id_cargo_key ON public.personal_contratado USING btree (persona_id, proyecto_id, cargo)"
+        },
+        {
+          "nombre": "personal_contratado_pkey",
+          "definicion": "CREATE UNIQUE INDEX personal_contratado_pkey ON public.personal_contratado USING btree (id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "personal_contratado_persona_id_fkey",
+          "tabla_referenciada": "personas",
+          "columnas": [
+            "persona_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (persona_id) REFERENCES personas(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "personal_contratado_proyecto_id_fkey",
+          "tabla_referenciada": "proyectos",
+          "columnas": [
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proyecto_id) REFERENCES proyectos(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "personal_contratado_check",
+          "definicion": "CHECK (((fecha_fin IS NULL) OR (fecha_inicio IS NULL) OR (fecha_fin >= fecha_inicio)))"
+        },
+        {
+          "nombre": "personal_contratado_estado_check",
+          "definicion": "CHECK (((estado)::text = ANY ((ARRAY['ACTIVO'::character varying, 'FINALIZADO'::character varying, 'CANCELADO'::character varying])::text[])))"
+        },
+        {
+          "nombre": "personal_contratado_valor_contrato_check",
+          "definicion": "CHECK ((valor_contrato >= (0)::numeric))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "personas",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "identidad",
+          "tipo": "character varying(20)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "primer_nombre",
+          "tipo": "character varying(100)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "segundo_nombre",
+          "tipo": "character varying(100)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "primer_apellido",
+          "tipo": "character varying(100)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "segundo_apellido",
+          "tipo": "character varying(100)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "ocupacion",
+          "tipo": "character varying(120)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "estado_civil",
+          "tipo": "character varying(30)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "genero",
+          "tipo": "character varying(30)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "telefono",
+          "tipo": "character varying(30)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "email",
+          "tipo": "character varying(150)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_nacimiento",
+          "tipo": "date",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "tipo_persona",
+          "tipo": "character varying(30)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "personas_identidad_key",
+          "definicion": "CREATE UNIQUE INDEX personas_identidad_key ON public.personas USING btree (identidad)"
+        },
+        {
+          "nombre": "personas_pkey",
+          "definicion": "CREATE UNIQUE INDEX personas_pkey ON public.personas USING btree (id)"
+        }
+      ],
+      "relaciones": [],
+      "restricciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "plantillas_contrato",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "character varying(160)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "contenido",
+          "tipo": "jsonb",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_por_usuario_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "idx_plantillas_contrato_org",
+          "definicion": "CREATE INDEX idx_plantillas_contrato_org ON public.plantillas_contrato USING btree (organizacion_id, activo)"
+        },
+        {
+          "nombre": "plantillas_contrato_organizacion_id_nombre_key",
+          "definicion": "CREATE UNIQUE INDEX plantillas_contrato_organizacion_id_nombre_key ON public.plantillas_contrato USING btree (organizacion_id, nombre)"
+        },
+        {
+          "nombre": "plantillas_contrato_pkey",
+          "definicion": "CREATE UNIQUE INDEX plantillas_contrato_pkey ON public.plantillas_contrato USING btree (id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "plantillas_contrato_creado_por_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "creado_por_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (creado_por_usuario_id) REFERENCES usuarios(id)"
+        },
+        {
+          "nombre": "plantillas_contrato_organizacion_id_fkey",
+          "tabla_referenciada": "organizaciones",
+          "columnas": [
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (organizacion_id) REFERENCES organizaciones(id) ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "plantillas_contrato_version_check",
+          "definicion": "CHECK ((version > 0))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "proveedores",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "nombre_comercial",
+          "tipo": "character varying(150)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "rtn",
+          "tipo": "character varying(20)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "propietario",
+          "tipo": "character varying(150)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "direccion",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "telefono",
+          "tipo": "character varying(30)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "email",
+          "tipo": "character varying(150)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "cuenta_bancaria",
+          "tipo": "character varying(50)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "character varying(30)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "character varying(100)",
+          "nullable": true,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "idx_proveedores_organizacion_tipo",
+          "definicion": "CREATE INDEX idx_proveedores_organizacion_tipo ON public.proveedores USING btree (organizacion_id, tipo, activo)"
+        },
+        {
+          "nombre": "proveedores_pkey",
+          "definicion": "CREATE UNIQUE INDEX proveedores_pkey ON public.proveedores USING btree (id)"
+        },
+        {
+          "nombre": "ux_proveedores_org_rtn",
+          "definicion": "CREATE UNIQUE INDEX ux_proveedores_org_rtn ON public.proveedores USING btree (organizacion_id, rtn) WHERE ((rtn IS NOT NULL) AND (TRIM(BOTH FROM rtn) <> ''::text))"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "proveedores_organizacion_id_fkey",
+          "tabla_referenciada": "organizaciones",
+          "columnas": [
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (organizacion_id) REFERENCES organizaciones(id)"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "proveedores_tipo_no_vacio",
+          "definicion": "CHECK (((tipo IS NOT NULL) AND (length(TRIM(BOTH FROM tipo)) > 0) AND (length((tipo)::text) <= 30)))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "proyectos",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "comunidad_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "equipo_misionero_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "character varying(200)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tipo",
+          "tipo": "character varying(60)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "character varying(20)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "presupuesto_asignado",
+          "tipo": "numeric(14,2)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "gastos_administrativos",
+          "tipo": "numeric(14,2)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_inicio",
+          "tipo": "date",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_fin",
+          "tipo": "date",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "idx_proyectos_comunidad_id",
+          "definicion": "CREATE INDEX idx_proyectos_comunidad_id ON public.proyectos USING btree (comunidad_id)"
+        },
+        {
+          "nombre": "idx_proyectos_equipo_misionero_id",
+          "definicion": "CREATE INDEX idx_proyectos_equipo_misionero_id ON public.proyectos USING btree (equipo_misionero_id)"
+        },
+        {
+          "nombre": "proyectos_pkey",
+          "definicion": "CREATE UNIQUE INDEX proyectos_pkey ON public.proyectos USING btree (id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "proyectos_comunidad_id_fkey",
+          "tabla_referenciada": "comunidades",
+          "columnas": [
+            "comunidad_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (comunidad_id) REFERENCES comunidades(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "proyectos_equipo_misionero_id_fkey",
+          "tabla_referenciada": "equipos_misioneros",
+          "columnas": [
+            "equipo_misionero_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (equipo_misionero_id) REFERENCES equipos_misioneros(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "proyectos_check",
+          "definicion": "CHECK (((fecha_fin IS NULL) OR (fecha_fin >= fecha_inicio)))"
+        },
+        {
+          "nombre": "proyectos_estado_check",
+          "definicion": "CHECK (((estado)::text = ANY ((ARRAY['PLANIFICADO'::character varying, 'EN_EJECUCION'::character varying, 'PAUSADO'::character varying, 'FINALIZADO'::character varying, 'CANCELADO'::character varying])::text[])))"
+        },
+        {
+          "nombre": "proyectos_gastos_administrativos_check",
+          "definicion": "CHECK ((gastos_administrativos >= (0)::numeric))"
+        },
+        {
+          "nombre": "proyectos_presupuesto_asignado_check",
+          "definicion": "CHECK ((presupuesto_asignado >= (0)::numeric))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "proyectos_donantes",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "usuario_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "proyecto_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "proyectos_donantes_pkey",
+          "definicion": "CREATE UNIQUE INDEX proyectos_donantes_pkey ON public.proyectos_donantes USING btree (usuario_id, proyecto_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "proyectos_donantes_proyecto_id_fkey",
+          "tabla_referenciada": "proyectos",
+          "columnas": [
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proyecto_id) REFERENCES proyectos(id) ON DELETE CASCADE"
+        },
+        {
+          "nombre": "proyectos_donantes_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE"
+        }
+      ],
+      "restricciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "proyectos_fichas_donantes",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "proyecto_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "donante_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "idx_proyectos_fichas_donante",
+          "definicion": "CREATE INDEX idx_proyectos_fichas_donante ON public.proyectos_fichas_donantes USING btree (donante_id)"
+        },
+        {
+          "nombre": "proyectos_fichas_donantes_pkey",
+          "definicion": "CREATE UNIQUE INDEX proyectos_fichas_donantes_pkey ON public.proyectos_fichas_donantes USING btree (proyecto_id, donante_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "proyectos_fichas_donantes_donante_id_fkey",
+          "tabla_referenciada": "donantes",
+          "columnas": [
+            "donante_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (donante_id) REFERENCES donantes(id) ON DELETE CASCADE"
+        },
+        {
+          "nombre": "proyectos_fichas_donantes_proyecto_id_fkey",
+          "tabla_referenciada": "proyectos",
+          "columnas": [
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proyecto_id) REFERENCES proyectos(id) ON DELETE CASCADE"
+        }
+      ],
+      "restricciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "servicios_basicos",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "proyecto_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "estado_terreno",
+          "tipo": "character varying(50)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "tiene_electricidad",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tiene_agua",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tiene_pila",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "tiene_fosa",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "estatus_ambiental",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "foto_terreno_url",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "servicios_basicos_pkey",
+          "definicion": "CREATE UNIQUE INDEX servicios_basicos_pkey ON public.servicios_basicos USING btree (id)"
+        },
+        {
+          "nombre": "servicios_basicos_proyecto_id_key",
+          "definicion": "CREATE UNIQUE INDEX servicios_basicos_proyecto_id_key ON public.servicios_basicos USING btree (proyecto_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "servicios_basicos_proyecto_id_fkey",
+          "tabla_referenciada": "proyectos",
+          "columnas": [
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proyecto_id) REFERENCES proyectos(id) ON UPDATE CASCADE ON DELETE CASCADE"
+        }
+      ],
+      "restricciones": [],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "solicitudes_pago",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "proyecto_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "avance_proyecto_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "proveedor_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "personal_contratado_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "empleado_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_solicitud",
+          "tipo": "date",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "concepto",
+          "tipo": "character varying(250)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "valor_solicitado",
+          "tipo": "numeric(14,2)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "anticipo",
+          "tipo": "numeric(14,2)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "estado",
+          "tipo": "character varying(20)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "fecha_confirmacion",
+          "tipo": "date",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "observaciones",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "solicitado_por_usuario_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "revisado_por_usuario_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "revisado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "motivo_revision",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "idx_solicitudes_pago_avance_id",
+          "definicion": "CREATE INDEX idx_solicitudes_pago_avance_id ON public.solicitudes_pago USING btree (avance_proyecto_id)"
+        },
+        {
+          "nombre": "idx_solicitudes_pago_empleado_id",
+          "definicion": "CREATE INDEX idx_solicitudes_pago_empleado_id ON public.solicitudes_pago USING btree (empleado_id)"
+        },
+        {
+          "nombre": "idx_solicitudes_pago_personal_id",
+          "definicion": "CREATE INDEX idx_solicitudes_pago_personal_id ON public.solicitudes_pago USING btree (personal_contratado_id)"
+        },
+        {
+          "nombre": "idx_solicitudes_pago_proveedor_id",
+          "definicion": "CREATE INDEX idx_solicitudes_pago_proveedor_id ON public.solicitudes_pago USING btree (proveedor_id)"
+        },
+        {
+          "nombre": "idx_solicitudes_pago_proyecto_estado",
+          "definicion": "CREATE INDEX idx_solicitudes_pago_proyecto_estado ON public.solicitudes_pago USING btree (proyecto_id, estado)"
+        },
+        {
+          "nombre": "idx_solicitudes_pago_proyecto_id",
+          "definicion": "CREATE INDEX idx_solicitudes_pago_proyecto_id ON public.solicitudes_pago USING btree (proyecto_id)"
+        },
+        {
+          "nombre": "solicitudes_pago_pkey",
+          "definicion": "CREATE UNIQUE INDEX solicitudes_pago_pkey ON public.solicitudes_pago USING btree (id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "solicitudes_pago_avance_proyecto_id_fkey",
+          "tabla_referenciada": "avances_proyecto",
+          "columnas": [
+            "avance_proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (avance_proyecto_id) REFERENCES avances_proyecto(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        },
+        {
+          "nombre": "solicitudes_pago_empleado_id_fkey",
+          "tabla_referenciada": "empleados",
+          "columnas": [
+            "empleado_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (empleado_id) REFERENCES empleados(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "solicitudes_pago_personal_contratado_id_fkey",
+          "tabla_referenciada": "personal_contratado",
+          "columnas": [
+            "personal_contratado_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (personal_contratado_id) REFERENCES personal_contratado(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "solicitudes_pago_proveedor_id_fkey",
+          "tabla_referenciada": "proveedores",
+          "columnas": [
+            "proveedor_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proveedor_id) REFERENCES proveedores(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "solicitudes_pago_proyecto_id_fkey",
+          "tabla_referenciada": "proyectos",
+          "columnas": [
+            "proyecto_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (proyecto_id) REFERENCES proyectos(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        },
+        {
+          "nombre": "solicitudes_pago_revisado_por_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "revisado_por_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (revisado_por_usuario_id) REFERENCES usuarios(id)"
+        },
+        {
+          "nombre": "solicitudes_pago_solicitado_por_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "solicitado_por_usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (solicitado_por_usuario_id) REFERENCES usuarios(id)"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "solicitudes_pago_anticipo_check",
+          "definicion": "CHECK ((anticipo >= (0)::numeric))"
+        },
+        {
+          "nombre": "solicitudes_pago_check",
+          "definicion": "CHECK ((anticipo <= valor_solicitado))"
+        },
+        {
+          "nombre": "solicitudes_pago_check1",
+          "definicion": "CHECK ((num_nonnulls(proveedor_id, personal_contratado_id, empleado_id) = 1))"
+        },
+        {
+          "nombre": "solicitudes_pago_estado_check",
+          "definicion": "CHECK (((estado)::text = ANY ((ARRAY['SOLICITADA'::character varying, 'APROBADA'::character varying, 'RECHAZADA'::character varying, 'PAGADA'::character varying, 'CANCELADA'::character varying])::text[])))"
+        },
+        {
+          "nombre": "solicitudes_pago_valor_solicitado_check",
+          "definicion": "CHECK ((valor_solicitado > (0)::numeric))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "tipos_proveedor",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "character varying(30)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "character varying(80)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "character varying(240)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "idx_tipos_proveedor_organizacion",
+          "definicion": "CREATE INDEX idx_tipos_proveedor_organizacion ON public.tipos_proveedor USING btree (organizacion_id, activo)"
+        },
+        {
+          "nombre": "tipos_proveedor_codigo_key",
+          "definicion": "CREATE UNIQUE INDEX tipos_proveedor_codigo_key ON public.tipos_proveedor USING btree (codigo)"
+        },
+        {
+          "nombre": "tipos_proveedor_pkey",
+          "definicion": "CREATE UNIQUE INDEX tipos_proveedor_pkey ON public.tipos_proveedor USING btree (id)"
+        },
+        {
+          "nombre": "ux_tipos_proveedor_organizacion_nombre",
+          "definicion": "CREATE UNIQUE INDEX ux_tipos_proveedor_organizacion_nombre ON public.tipos_proveedor USING btree (organizacion_id, lower(TRIM(BOTH FROM nombre)))"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "tipos_proveedor_organizacion_id_fkey",
+          "tabla_referenciada": "organizaciones",
+          "columnas": [
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (organizacion_id) REFERENCES organizaciones(id) ON DELETE CASCADE"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "tipos_proveedor_nombre_no_vacio",
+          "definicion": "CHECK ((length(TRIM(BOTH FROM nombre)) > 0))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "visiones_comunidad",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "diagnostico_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "categoria",
+          "tipo": "character varying(80)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "situacion",
+          "tipo": "text",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "meta",
+          "tipo": "text",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "character varying(10)",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "visiones_comunidad_diagnostico_id_categoria_key",
+          "definicion": "CREATE UNIQUE INDEX visiones_comunidad_diagnostico_id_categoria_key ON public.visiones_comunidad USING btree (diagnostico_id, categoria)"
+        },
+        {
+          "nombre": "visiones_comunidad_pkey",
+          "definicion": "CREATE UNIQUE INDEX visiones_comunidad_pkey ON public.visiones_comunidad USING btree (id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "visiones_comunidad_diagnostico_id_organizacion_id_fkey",
+          "tabla_referenciada": "diagnosticos_comunidad",
+          "columnas": [
+            "diagnostico_id",
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "organizacion_id"
+          ],
+          "definicion": "FOREIGN KEY (diagnostico_id, organizacion_id) REFERENCES diagnosticos_comunidad(id, organizacion_id) ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "visiones_comunidad_categoria_check",
+          "definicion": "CHECK (((categoria)::text = ANY ((ARRAY['Evangelismo'::character varying, 'Educación formal'::character varying, 'Educación comunitaria'::character varying, 'Infraestructura'::character varying])::text[])))"
+        },
+        {
+          "nombre": "visiones_comunidad_meta_check",
+          "definicion": "CHECK (((length(TRIM(BOTH FROM meta)) >= 1) AND (length(TRIM(BOTH FROM meta)) <= 3000)))"
+        },
+        {
+          "nombre": "visiones_comunidad_prioridad_check",
+          "definicion": "CHECK (((prioridad)::text = ANY ((ARRAY['alta'::character varying, 'media'::character varying, 'baja'::character varying])::text[])))"
+        },
+        {
+          "nombre": "visiones_comunidad_situacion_check",
+          "definicion": "CHECK (((length(TRIM(BOTH FROM situacion)) >= 1) AND (length(TRIM(BOTH FROM situacion)) <= 3000)))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "visiones_desarrollo_comunitarias",
+      "filas": 0,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "comunidad_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "area",
+          "tipo": "character varying(60)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "situacion_actual",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "character varying(10)",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "meta_desarrollo",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "revision",
+          "tipo": "integer",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "idx_visiones_desarrollo_organizacion_id",
+          "definicion": "CREATE INDEX idx_visiones_desarrollo_organizacion_id ON public.visiones_desarrollo_comunitarias USING btree (organizacion_id)"
+        },
+        {
+          "nombre": "uq_vision_id_organizacion",
+          "definicion": "CREATE UNIQUE INDEX uq_vision_id_organizacion ON public.visiones_desarrollo_comunitarias USING btree (id, organizacion_id)"
+        },
+        {
+          "nombre": "uq_vision_territorio_area",
+          "definicion": "CREATE UNIQUE INDEX uq_vision_territorio_area ON public.visiones_desarrollo_comunitarias USING btree (id, comunidad_id, organizacion_id, area)"
+        },
+        {
+          "nombre": "uq_visiones_desarrollo_comunidad_area",
+          "definicion": "CREATE UNIQUE INDEX uq_visiones_desarrollo_comunidad_area ON public.visiones_desarrollo_comunitarias USING btree (comunidad_id, area)"
+        },
+        {
+          "nombre": "uq_visiones_desarrollo_comunidad_organizacion_area",
+          "definicion": "CREATE UNIQUE INDEX uq_visiones_desarrollo_comunidad_organizacion_area ON public.visiones_desarrollo_comunitarias USING btree (comunidad_id, organizacion_id, area)"
+        },
+        {
+          "nombre": "visiones_desarrollo_comunitarias_pkey",
+          "definicion": "CREATE UNIQUE INDEX visiones_desarrollo_comunitarias_pkey ON public.visiones_desarrollo_comunitarias USING btree (id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "visiones_desarrollo_comunidad_organizacion_fkey",
+          "tabla_referenciada": "comunidades",
+          "columnas": [
+            "comunidad_id",
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id",
+            "organizacion_id"
+          ],
+          "definicion": "FOREIGN KEY (comunidad_id, organizacion_id) REFERENCES comunidades(id, organizacion_id) ON UPDATE CASCADE ON DELETE CASCADE"
+        },
+        {
+          "nombre": "visiones_desarrollo_organizacion_fkey",
+          "tabla_referenciada": "organizaciones",
+          "columnas": [
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (organizacion_id) REFERENCES organizaciones(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [
+        {
+          "nombre": "chk_visiones_desarrollo_area",
+          "definicion": "CHECK (((area)::text = ANY ((ARRAY['EVANGELISMO'::character varying, 'EDUCACION_FORMAL'::character varying, 'EDUCACION_COMUNITARIA'::character varying, 'INFRAESTRUCTURA'::character varying])::text[])))"
+        },
+        {
+          "nombre": "chk_visiones_desarrollo_prioridad",
+          "definicion": "CHECK (((prioridad IS NULL) OR ((prioridad)::text = ANY ((ARRAY['ALTA'::character varying, 'MEDIA'::character varying, 'BAJA'::character varying])::text[]))))"
+        },
+        {
+          "nombre": "visiones_desarrollo_comunitarias_revision_check",
+          "definicion": "CHECK ((revision > 0))"
+        }
+      ],
+      "politicas_rls": []
+    },
+    {
+      "nombre": "zonas",
+      "filas": 1,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "character varying(100)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "actualizado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "organizacion_id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "idx_zonas_organizacion_id",
+          "definicion": "CREATE INDEX idx_zonas_organizacion_id ON public.zonas USING btree (organizacion_id)"
+        },
+        {
+          "nombre": "uq_zonas_id_organizacion",
+          "definicion": "CREATE UNIQUE INDEX uq_zonas_id_organizacion ON public.zonas USING btree (id, organizacion_id)"
+        },
+        {
+          "nombre": "uq_zonas_organizacion_nombre",
+          "definicion": "CREATE UNIQUE INDEX uq_zonas_organizacion_nombre ON public.zonas USING btree (organizacion_id, lower((nombre)::text))"
+        },
+        {
+          "nombre": "zonas_pkey",
+          "definicion": "CREATE UNIQUE INDEX zonas_pkey ON public.zonas USING btree (id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "zonas_organizacion_id_fkey",
+          "tabla_referenciada": "organizaciones",
+          "columnas": [
+            "organizacion_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (organizacion_id) REFERENCES organizaciones(id) ON UPDATE CASCADE ON DELETE RESTRICT"
+        }
+      ],
+      "restricciones": [],
+      "politicas_rls": [],
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/modules/zonas/zonas.routes.ts"
+    }
+  ]
+}

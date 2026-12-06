@@ -57,14 +57,44 @@ function mostrarRutaSuperadministracion(): void {
   }
 }
 
+function mostrarRutaBienvenida(): void {
+  window.history.replaceState({}, '', '/inicio');
+}
+
+function mostrarRutaLogin(): void {
+  if (!esRutaSuperadministracion()) window.history.replaceState({}, '', '/login');
+}
+
 function mostrarRutaInicio(): void {
   if (window.location.pathname !== '/') {
     window.history.replaceState({}, '', '/');
   }
 }
 
+const SECCIONES_CON_RUTA = ['comunidades', 'familias', 'proyectos', 'pagos', 'donantes', 'usuarios', 'auditoria'] as const;
+function seccionDeRuta(): SeccionAdministrativa {
+  const segmento = window.location.pathname.replace(/^\/+|\/+$/g, '');
+  return SECCIONES_CON_RUTA.find(seccion => seccion === segmento) ?? 'dashboard';
+}
+function rutaPermitida(usuario: UsuarioSesion): SeccionAdministrativa {
+  if (usuario.roles.includes('SUPERADMINISTRADOR')) return 'plataforma';
+  if (usuario.roles.some(rol => rol === 'DONANTE' || rol === 'CONSULTA')) return 'proyectos';
+  const seccion = seccionDeRuta();
+  const permisos = usuario.permisos;
+  switch (seccion) {
+    case 'comunidades': return permisos.includes('comunidades.ver') ? seccion : 'dashboard';
+    case 'familias': return usuario.roles.some(rol => ['ADMINISTRADOR','COORDINADOR','CAMPO'].includes(rol)) && permisos.includes('comunidades.ver') ? seccion : 'dashboard';
+    case 'proyectos': return permisos.includes('proyectos.ver') ? seccion : 'dashboard';
+    case 'pagos': return permisos.includes('pagos.ver') ? seccion : 'dashboard';
+    case 'donantes': return usuario.roles.includes('ADMINISTRADOR') && ['usuarios.gestionar','proyectos.gestionar','evidencias.gestionar'].every(p => permisos.includes(p)) ? seccion : 'dashboard';
+    case 'usuarios': return permisos.includes('usuarios.ver') ? seccion : 'dashboard';
+    case 'auditoria': return usuario.roles.some(rol => ['ADMINISTRADOR','COORDINADOR'].includes(rol)) && permisos.includes('auditoria.ver') ? seccion : 'dashboard';
+    default: return 'dashboard';
+  }
+}
+
 function App() {
-  const [vista, setVista] = useState<Vista>(() => esRutaSuperadministracion() ? 'login' : 'inicio');
+  const [vista, setVista] = useState<Vista>(() => window.location.pathname.replace(/\/+$/, '') === '/inicio' ? 'inicio' : 'login');
   const [seccionAdministrativa, setSeccionAdministrativa] = useState<SeccionAdministrativa>('dashboard');
   const [subseccionComunidades, setSubseccionComunidades] = useState<SubseccionComunidades>('listado');
   const [email, setEmail] = useState('');
@@ -91,7 +121,7 @@ function App() {
         setUsuario(sesion.usuario);
         setVista('sesion');
         const esSuperadministrador = sesion.usuario.roles.includes('SUPERADMINISTRADOR');
-        setSeccionAdministrativa(esSuperadministrador ? 'plataforma' : 'dashboard');
+        setSeccionAdministrativa(rutaPermitida(sesion.usuario));
         if (esSuperadministrador) mostrarRutaSuperadministracion();
         else if (esRutaSuperadministracion()) mostrarRutaInicio();
         setSubseccionComunidades('listado');
@@ -151,7 +181,7 @@ function App() {
       setUsuario(sesion.usuario);
       setVista('sesion');
       const esSuperadministrador = sesion.usuario.roles.includes('SUPERADMINISTRADOR');
-      setSeccionAdministrativa(esSuperadministrador ? 'plataforma' : 'dashboard');
+      setSeccionAdministrativa(rutaPermitida(sesion.usuario));
       if (esSuperadministrador) mostrarRutaSuperadministracion();
       else if (esRutaSuperadministracion()) mostrarRutaInicio();
       setSubseccionComunidades('listado');
@@ -201,7 +231,7 @@ function App() {
       setInicializacionDisponible(null);
       setSeccionAdministrativa('dashboard');
       setSubseccionComunidades('listado');
-      setVista('inicio');
+      setVista('login');
       mostrarRutaInicio();
       setProcesando(false);
     }
@@ -261,6 +291,14 @@ function App() {
     esDonante && !['proyectos', 'evidencias', 'perfil'].includes(seccionAdministrativa)
     ? 'proyectos'
     : seccionAdministrativa;
+
+  // Sin sesión la URL conserva el destino solicitado; nunca renderiza datos privados.
+  useEffect(() => {
+    if (vista !== 'sesion' || !usuario) return;
+    if (esSuperadministrador) { mostrarRutaSuperadministracion(); return; }
+    const destino = SECCIONES_CON_RUTA.some(seccion => seccion === seccionVisible) ? '/' + seccionVisible : '/';
+    if (window.location.pathname !== destino) window.history.replaceState({}, '', destino);
+  }, [vista, usuario, seccionVisible, esSuperadministrador]);
 
   function renderizarSeccionAdministrativa() {
     switch (seccionVisible) {
@@ -390,7 +428,7 @@ function App() {
               en las comunidades.
             </p>
             <div className="actions">
-              <button className="primary-button" type="button" onClick={() => setVista('login')}>
+              <button className="primary-button" type="button" onClick={() => { setVista('login'); mostrarRutaLogin(); }}>
                 Iniciar sesión
               </button>
               <span className="version-badge">Entorno de validación · Autenticación</span>
@@ -416,12 +454,12 @@ function App() {
             <p>
               Inicia sesión para validar tu identidad, rol y permisos contra el backend y Neon PostgreSQL.
             </p>
-            <button className="text-button" type="button" onClick={() => { setVista('inicio'); mostrarRutaInicio(); }}>
+            <button className="text-button" type="button" onClick={() => { setVista('inicio'); mostrarRutaBienvenida(); }}>
               ← Volver al inicio
             </button>
           </div>
 
-          <form className="auth-card" onSubmit={handleLogin}>
+          <form className="auth-card" method="post" onSubmit={handleLogin}>
             <div>
               <p className="eyebrow">Cuenta</p>
               <h2>Iniciar sesión</h2>
@@ -434,6 +472,7 @@ function App() {
               Correo electrónico
               <input
                 type="email"
+                name="email"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 placeholder="usuario@organizacion.org"
@@ -446,6 +485,7 @@ function App() {
               Contraseña
               <input
                 type="password"
+                name="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 placeholder="Tu contraseña"
