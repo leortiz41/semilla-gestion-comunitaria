@@ -1,9 +1,9 @@
 import {Router,raw} from 'express';
 import {authenticateAccessToken,requirePermission,requireRole} from '../../middleware/auth.middleware.js';
-import {crearSolicitud,revisarSolicitud} from './solicitudes.controller.js';
-import {registrarAbono,confirmarAbono} from './desembolsos.controller.js';
-import {listarOpciones,crearContrato} from './contrataciones.controller.js';
-import {adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia} from './evidencias-pago.controller.js';
+import {crearSolicitud,revisarSolicitud} from './pagos.composition.js';
+import {registrarAbono,confirmarAbono} from './pagos.composition.js';
+import {listarOpciones,crearContrato} from './pagos.composition.js';
+import {adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia} from './pagos.composition.js';
 export const pagosOperacionesRouter=Router();
 pagosOperacionesRouter.use(authenticateAccessToken,requireRole('ADMINISTRADOR','COORDINADOR','CAMPO'),requirePermission('pagos.ver'));
 const solicitar=[requireRole('ADMINISTRADOR','COORDINADOR','CAMPO'),requirePermission('pagos.ver')];
