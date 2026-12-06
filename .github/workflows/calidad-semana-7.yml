@@ -27,6 +27,8 @@ jobs:
           cache-dependency-path: backend/package-lock.json
       - name: Instalar dependencias reproducibles
         run: npm ci
+      - name: Auditar dependencias backend (bloquear críticas)
+        run: npm audit --audit-level=critical
       - name: Compilar TypeScript
         run: npm run build
       - name: Ejecutar pruebas unitarias, integración y flujos HTTP
@@ -50,5 +52,7 @@ jobs:
       # Temporal: el lockfile frontend debe sincronizarse con Tiptap antes de usar npm ci.
       - name: Instalar dependencias frontend (compatibilidad con CI existente)
         run: npm install --no-audit --no-fund
+      - name: Auditar dependencias frontend (bloquear críticas)
+        run: npm audit --audit-level=critical
       - name: Compilar TypeScript y Vite
         run: npm run build
