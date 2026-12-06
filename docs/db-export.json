@@ -1,5 +1,5 @@
 {
-  "generado_at": "2026-12-06T12:11:06.856Z",
+  "generado_at": "2026-12-06T12:36:09.238Z",
   "motor": "postgresql",
   "version_motor": "18.7 (3190d2f)",
   "origen": "Neon production, esquema public; conteos exactos, sin registros individuales",
@@ -484,6 +484,103 @@
         }
       ],
       "politicas_rls": []
+    },
+    {
+      "nombre": "bitacora_auditoria",
+      "filas": 46,
+      "columnas": [
+        {
+          "nombre": "id",
+          "tipo": "uuid",
+          "nullable": false,
+          "pk": true
+        },
+        {
+          "nombre": "usuario_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "accion",
+          "tipo": "character varying(80)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "nombre_entidad",
+          "tipo": "character varying(100)",
+          "nullable": false,
+          "pk": false
+        },
+        {
+          "nombre": "entidad_id",
+          "tipo": "uuid",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "valores_anteriores",
+          "tipo": "jsonb",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "valores_nuevos",
+          "tipo": "jsonb",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "direccion_ip",
+          "tipo": "inet",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "agente_usuario",
+          "tipo": "text",
+          "nullable": true,
+          "pk": false
+        },
+        {
+          "nombre": "creado_en",
+          "tipo": "timestamp with time zone",
+          "nullable": false,
+          "pk": false
+        }
+      ],
+      "indices": [
+        {
+          "nombre": "bitacora_auditoria_pkey",
+          "definicion": "CREATE UNIQUE INDEX bitacora_auditoria_pkey ON public.bitacora_auditoria USING btree (id)"
+        },
+        {
+          "nombre": "idx_bitacora_usuario_id",
+          "definicion": "CREATE INDEX idx_bitacora_usuario_id ON public.bitacora_auditoria USING btree (usuario_id)"
+        },
+        {
+          "nombre": "idx_bitacora_entidad",
+          "definicion": "CREATE INDEX idx_bitacora_entidad ON public.bitacora_auditoria USING btree (nombre_entidad, entidad_id)"
+        }
+      ],
+      "relaciones": [
+        {
+          "nombre": "bitacora_auditoria_usuario_id_fkey",
+          "tabla_referenciada": "usuarios",
+          "columnas": [
+            "usuario_id"
+          ],
+          "columnas_referenciadas": [
+            "id"
+          ],
+          "definicion": "FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON UPDATE CASCADE ON DELETE SET NULL"
+        }
+      ],
+      "restricciones": [],
+      "politicas_rls": [],
+      "control_acceso": "servidor",
+      "verificacion_path": "backend/src/modules/auditoria/auditoria.routes.ts"
     },
     {
       "nombre": "brigadas_actividades_proyecto",
