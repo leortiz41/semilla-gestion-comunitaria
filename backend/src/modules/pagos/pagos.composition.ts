@@ -12,28 +12,35 @@ import * as servicio4 from './pagos.service.js';
 import {crearControladoresSolicitudes} from './solicitudes.controller.js';
 import * as servicio5 from './solicitudes.service.js';
 
-const db=databasePool;
-export const {listarOpciones,crearContrato}=crearControladoresContrataciones(db?{
+import type {Pool} from 'pg';
+import {almacenamientoPagosR2,type AlmacenamientoPagos} from './almacenamiento-pagos.port.js';
+export function componerPagos(db:Pool|null,almacenamiento:AlmacenamientoPagos=almacenamientoPagosR2){
+
+const {listarOpciones,crearContrato}=crearControladoresContrataciones(db?{
  obtenerOpciones:(...args)=>servicio0.obtenerOpciones(db,...args),
  registrarContratacion:(...args)=>servicio0.registrarContratacion(db,...args),
 }:null);
-export const {registrarAbono,confirmarAbono}=crearControladoresDesembolsos(db?{
+const {registrarAbono,confirmarAbono}=crearControladoresDesembolsos(db?{
  registrarDesembolso:(...args)=>servicio1.registrarDesembolso(db,...args),
- confirmarDesembolso:(...args)=>servicio1.confirmarDesembolso(db,...args),
+ confirmarDesembolso:(...args)=>servicio1.confirmarDesembolso(db,...args,almacenamiento),
 }:null);
-export const {adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia}=crearControladoresEvidenciasPago(db?{
- cargarEvidenciaPago:(...args)=>servicio2.cargarEvidenciaPago(db,...args),
+const {adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia}=crearControladoresEvidenciasPago(db?{
+ cargarEvidenciaPago:(...args)=>servicio2.cargarEvidenciaPago(db,...args,almacenamiento),
  consultarEvidenciasPago:(...args)=>servicio2.consultarEvidenciasPago(db,...args),
- descargarEvidenciaPago:(...args)=>servicio2.descargarEvidenciaPago(db,...args),
- eliminarEvidenciaPago:(...args)=>servicio2.eliminarEvidenciaPago(db,...args),
+ descargarEvidenciaPago:(...args)=>servicio2.descargarEvidenciaPago(db,...args,almacenamiento),
+ eliminarEvidenciaPago:(...args)=>servicio2.eliminarEvidenciaPago(db,...args,almacenamiento),
 }:null);
-export const {listarHistorialPagos}=crearControladoresHistorialPagos(db?{
+const {listarHistorialPagos}=crearControladoresHistorialPagos(db?{
  obtenerHistorialPagos:(...args)=>servicio3.obtenerHistorialPagos(db,...args),
 }:null);
-export const {listarResumenPagos}=crearControladoresPagos(db?{
+const {listarResumenPagos}=crearControladoresPagos(db?{
  obtenerResumenFinanciero:(...args)=>servicio4.obtenerResumenFinanciero(db,...args),
 }:null);
-export const {crearSolicitud,revisarSolicitud}=crearControladoresSolicitudes(db?{
+const {crearSolicitud,revisarSolicitud}=crearControladoresSolicitudes(db?{
  crearSolicitudPago:(...args)=>servicio5.crearSolicitudPago(db,...args),
  revisarSolicitudPago:(...args)=>servicio5.revisarSolicitudPago(db,...args),
 }:null);
+
+ return {listarOpciones,crearContrato,registrarAbono,confirmarAbono,adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia,listarHistorialPagos,listarResumenPagos,crearSolicitud,revisarSolicitud};
+}
+export const {listarOpciones,crearContrato,registrarAbono,confirmarAbono,adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia,listarHistorialPagos,listarResumenPagos,crearSolicitud,revisarSolicitud}=componerPagos(databasePool);
