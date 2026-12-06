@@ -4,13 +4,13 @@ import { firmarObjetoR2, r2Disponible, verificarObjetoR2, cargarObjetoR2, leerOb
 import { databasePool } from '../../config/database.js';
 import { consultarAccesoEvidenciaAvance, consultarIndiceEvidencias, consultarResponsablesProyecto, consultarEvidenciasAvance, consultarClaveEvidencia, guardarProyectoEnRepositorio, registrarEvidenciaEnRepositorio } from './proyectos.repository.js';
 import { listarBrigadasRecursos, guardarRecursosBrigada } from './brigadas-recursos.repository.js';
-import { obtenerEstadoCierre, confirmarFinalizacionProyecto, confirmarReaperturaProyecto } from './cierre-proyecto.controller.js';
-import { listarCatalogoProyectos, listarAvancesPendientesRevision } from './consultas-proyectos.controller.js';
-import { guardarActividadPlanificada } from './planificacion-actividad.controller.js';
+import { obtenerEstadoCierre, confirmarFinalizacionProyecto, confirmarReaperturaProyecto } from './proyectos.composition.js';
+import { listarCatalogoProyectos, listarAvancesPendientesRevision } from './proyectos.composition.js';
+import { guardarActividadPlanificada } from './proyectos.composition.js';
 import { areasNecesidad } from '../../domain/necesidades.js';
 import { esUuid } from '../../domain/expediente.js';
 import { esFecha } from '../../domain/fecha.js';
-import { crearControladoresAvances } from './avances-actividad.controller.js';
+import { componerControladoresAvances } from './proyectos.composition.js';
 import { authenticateAccessToken, requirePermission } from '../../middleware/auth.middleware.js';
 import { listarActividadesProyecto } from './avances-actividad.service.js';
 
@@ -340,7 +340,7 @@ proyectosRouter.post('/:proyectoId/reabrir',
 
 export function crearRouterActividades(pool: typeof databasePool = databasePool) {
   const router = Router();
-  const controladores = crearControladoresAvances(pool);
+  const controladores = componerControladoresAvances(pool);
 
   router.get('/:proyectoId/actividades', async (req, res) => {
     const { proyectoId } = req.params;
