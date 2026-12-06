@@ -57,3 +57,32 @@ test('ADR-006 Perfiles familiares: SQL aislado de rutas, controladores y servici
   assert.match(leer('perfiles-familia.controller.ts'), /La selección y entrega requieren validación documental/);
   assert.match(leer('perfiles-familia.repository.ts'), /ON CONFLICT \(familia_id,proyecto_id\)/);
 });
+
+test('Perfiles familiares: servicio inyectado conserva operaciones, parámetros y resultados', async () => {
+  const { crearServicioPerfilesFamilia } = await import('../src/modules/familias/perfiles-familia.service.js');
+  const llamadas: { operacion: string; parametros: unknown[] }[] = [];
+  const ejecutar = (operacion: string) => async (parametros: unknown[]) => {
+    llamadas.push({ operacion, parametros });
+    return { rows: [{ operacion }] };
+  };
+  const servicio = crearServicioPerfilesFamilia({
+    consultarProyectosDePerfiles: ejecutar('proyectos'),
+    consultarPerfilesFamiliares: ejecutar('perfiles'),
+    persistirEvaluacionFamiliar: ejecutar('evaluacion'),
+    persistirRevisionFamiliar: ejecutar('revision'),
+  });
+  const parametros = [['org'], ['familia', 'org'], ['familia', 'proyecto', 'org'], ['perfil', 'familia', 'EVALUADO', 'actor', '', 'org']];
+  assert.deepEqual(await servicio.consultarProyectosDePerfiles(parametros[0]), { rows: [{ operacion: 'proyectos' }] });
+  assert.deepEqual(await servicio.consultarPerfilesFamiliares(parametros[1]), { rows: [{ operacion: 'perfiles' }] });
+  assert.deepEqual(await servicio.persistirEvaluacionFamiliar(parametros[2]), { rows: [{ operacion: 'evaluacion' }] });
+  assert.deepEqual(await servicio.persistirRevisionFamiliar(parametros[3]), { rows: [{ operacion: 'revision' }] });
+  assert.deepEqual(llamadas, ['proyectos', 'perfiles', 'evaluacion', 'revision'].map((operacion, i) => ({ operacion, parametros: parametros[i] })));
+});
+
+test('Perfiles familiares: servicio no importa infraestructura y composición conserva el cambio de estado', () => {
+  const leer = (nombre: string) => readFileSync(new URL('../src/modules/familias/' + nombre, import.meta.url), 'utf8');
+  assert.doesNotMatch(leer('perfiles-familia.service.ts'), /databasePool|config\/database|from ['"]pg['"]|\.repository\.js|\.query\(/);
+  const composicion = leer('familias.composition.ts');
+  assert.match(composicion, /crearServicioPerfilesFamilia\(\{/);
+  assert.match(composicion, /crearControladorEstadoFamilia\(/);
+});

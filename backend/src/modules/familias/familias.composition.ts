@@ -6,7 +6,8 @@ import {crearControladoresFamilias,crearControladorEstadoFamilia} from './famili
 import {crearServicioFamilias,crearServicioEstadoFamilia} from './familias.service.js';
 import * as familiasRepo from './familias.repository.js';
 import {crearControladoresPerfilesFamilia} from './perfiles-familia.controller.js';
-import * as servicio2 from './perfiles-familia.service.js';
+import {crearServicioPerfilesFamilia} from './perfiles-familia.service.js';
+import * as perfilesRepo from './perfiles-familia.repository.js';
 
 import type {Pool} from 'pg';
 export function componerFamilias(db:Pool|null){
@@ -23,12 +24,12 @@ const {listarComunidadesPermitidas,listarExpedientesFamiliares,consultarExpedien
  insertarFamilia:async(datos,org)=>(await familiasRepo.insertarFamilia(db,datos,org)).rows[0]??null,
  editarFamilia:async(id,datos,activo,org)=>Boolean((await familiasRepo.editarFamilia(db,id,datos,activo,org)).rowCount),
 }):null);
-const {listarProyectosElegibles,listarEvaluacionesFamiliares,guardarEvaluacionFamiliar,revisarEvaluacionFamiliar}=crearControladoresPerfilesFamilia(db?{
- consultarProyectosDePerfiles:(...args)=>servicio2.consultarProyectosDePerfiles(...args,db),
- consultarPerfilesFamiliares:(...args)=>servicio2.consultarPerfilesFamiliares(...args,db),
- persistirEvaluacionFamiliar:(...args)=>servicio2.persistirEvaluacionFamiliar(...args,db),
- persistirRevisionFamiliar:(...args)=>servicio2.persistirRevisionFamiliar(...args,db),
-}:null);
+const {listarProyectosElegibles,listarEvaluacionesFamiliares,guardarEvaluacionFamiliar,revisarEvaluacionFamiliar}=crearControladoresPerfilesFamilia(db?crearServicioPerfilesFamilia({
+ consultarProyectosDePerfiles:(parametros)=>perfilesRepo.consultarProyectosDePerfilesEnRepositorio(db,parametros),
+ consultarPerfilesFamiliares:(parametros)=>perfilesRepo.consultarPerfilesFamiliaresEnRepositorio(db,parametros),
+ persistirEvaluacionFamiliar:(parametros)=>perfilesRepo.persistirEvaluacionFamiliarEnRepositorio(db,parametros),
+ persistirRevisionFamiliar:(parametros)=>perfilesRepo.persistirRevisionFamiliarEnRepositorio(db,parametros),
+}):null);
 
 return {consultarBrigadasFamiliares,actualizarBrigadaFamiliar,listarComunidadesPermitidas,listarExpedientesFamiliares,consultarExpedienteFamiliar,registrarFamilia,modificarFamilia,actualizarEstadoFamilia,listarProyectosElegibles,listarEvaluacionesFamiliares,guardarEvaluacionFamiliar,revisarEvaluacionFamiliar};
 }
