@@ -1,6 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import express from 'express';
+import {createServer} from 'node:http';
+import type {AddressInfo} from 'node:net';
+import {authRouter} from '../src/modules/auth/auth.routes.js';
 import {buscarUsuarioPorEmail,permisosUsuario,bloquearSesion,insertarToken,revocarToken,revocarSesiones,actualizarContrasena} from '../src/modules/auth/auth.repository.js';
 test('Auth: consultas de identidad y permisos conservan restricciones',async()=>{
  const llamadas:{sql:string;args:unknown[]}[]=[];
@@ -34,10 +38,23 @@ test('Auth: rutas y controladores delegan SQL y conservan protección HTTP',()=>
  const leer=(n:string)=>readFileSync(new URL('../src/modules/auth/'+n,import.meta.url),'utf8');
  const rutas=leer('auth.routes.ts'),controlador=leer('auth.controller.ts'),servicio=leer('auth.service.ts');
  assert.doesNotMatch(rutas+controlador,/databasePool|\.query\(/);
- assert.match(rutas,/authRouter.get\('\/me',authenticateAccessToken,/);
- assert.match(rutas,/authRouter.post\('\/cambiar-contrasena',authenticateAccessToken,/);
+ assert.match(rutas,/autenticacion:RequestHandler\s*=\s*authenticateAccessToken/);
+ assert.match(rutas,/authRouter.get\('\/me',autenticacion,/);
+ assert.match(rutas,/authRouter.post\('\/cambiar-contrasena',autenticacion,/);
+ assert.match(rutas,/export const authRouter=crearRouterAuth\(\)/);
  assert.match(controlador,/httpOnly: true/);
  assert.match(controlador,/secure: isProduction\(\)/);
  assert.match(servicio,/const tokenHash = hashRefreshToken\(refreshToken\)/);
  assert.match(servicio,/client.query\('ROLLBACK'\)/);
+});
+
+test('Auth: router predeterminado rechaza rutas protegidas sin credenciales',async()=>{
+ const app=express();app.use(express.json());app.use('/auth',authRouter);
+ const servidor=createServer(app);
+ try{
+  await new Promise<void>((resolve,reject)=>{servidor.once('error',reject);servidor.listen(0,'127.0.0.1',resolve);});
+  const base='http://127.0.0.1:'+(servidor.address() as AddressInfo).port+'/auth';
+  const consulta=await fetch(base+'/me');assert.equal(consulta.status,401);await consulta.text();
+  const cambio=await fetch(base+'/cambiar-contrasena',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});assert.equal(cambio.status,401);await cambio.text();
+ }finally{await new Promise<void>(resolve=>servidor.close(()=>resolve()));}
 });
