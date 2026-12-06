@@ -1,7 +1,8 @@
 import type { RequestHandler } from 'express';
 import { esUuid, ErrorExpediente } from '../../domain/expediente.js';
 import { validarNecesidad } from './necesidades.domain.js';
-import { listarNecesidades, registrarNecesidad } from './necesidades.service.js';
+import { servicioNecesidades } from './comunidades.composition.js';
+const { listarNecesidades, registrarNecesidad } = servicioNecesidades;
 
 export const consultarNecesidadesComunidad: RequestHandler = async (req, res) => {
     if (!req.auth?.organizacionId) {
