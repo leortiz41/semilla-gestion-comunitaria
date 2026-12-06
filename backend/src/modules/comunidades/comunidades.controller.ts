@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'express';
 import { ErrorExpediente, esUuid, validarExpediente } from '../../domain/expediente.js';
-import { guardarExpediente, obtenerExpediente } from './expedientes.service.js';
+import { servicioExpedientes } from './comunidades.composition.js';
+const { guardarExpediente, obtenerExpediente } = servicioExpedientes;
 import { validarMetasVision } from './metas-vision.domain.js';
 import type { AreaVisionDesarrollo } from './comunidades.service.js';
 import { servicioComunidades } from './comunidades.composition.js';
@@ -474,7 +475,6 @@ export const actualizarDiagnosticoExpediente: RequestHandler = async (req, res) 
         req.auth.organizacionId,
         req.auth.sub,
         datos,
-        undefined,
         {
           comunidadId: req.params.id,
           diagnosticoAnteriorId: req.body.diagnosticoAnteriorId,
