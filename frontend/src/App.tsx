@@ -71,6 +71,27 @@ function mostrarRutaInicio(): void {
   }
 }
 
+const SECCIONES_CON_RUTA = ['comunidades', 'familias', 'proyectos', 'pagos', 'donantes', 'usuarios'] as const;
+function seccionDeRuta(): SeccionAdministrativa {
+  const segmento = window.location.pathname.replace(/^\/+|\/+$/g, '');
+  return SECCIONES_CON_RUTA.find(seccion => seccion === segmento) ?? 'dashboard';
+}
+function rutaPermitida(usuario: UsuarioSesion): SeccionAdministrativa {
+  if (usuario.roles.includes('SUPERADMINISTRADOR')) return 'plataforma';
+  if (usuario.roles.some(rol => rol === 'DONANTE' || rol === 'CONSULTA')) return 'proyectos';
+  const seccion = seccionDeRuta();
+  const permisos = usuario.permisos;
+  switch (seccion) {
+    case 'comunidades': return permisos.includes('comunidades.ver') ? seccion : 'dashboard';
+    case 'familias': return usuario.roles.some(rol => ['ADMINISTRADOR','COORDINADOR','CAMPO'].includes(rol)) && permisos.includes('comunidades.ver') ? seccion : 'dashboard';
+    case 'proyectos': return permisos.includes('proyectos.ver') ? seccion : 'dashboard';
+    case 'pagos': return permisos.includes('pagos.ver') ? seccion : 'dashboard';
+    case 'donantes': return usuario.roles.includes('ADMINISTRADOR') && ['usuarios.gestionar','proyectos.gestionar','evidencias.gestionar'].every(p => permisos.includes(p)) ? seccion : 'dashboard';
+    case 'usuarios': return permisos.includes('usuarios.ver') ? seccion : 'dashboard';
+    default: return 'dashboard';
+  }
+}
+
 function App() {
   const [vista, setVista] = useState<Vista>(() => window.location.pathname.replace(/\/+$/, '') === '/inicio' ? 'inicio' : 'login');
   const [seccionAdministrativa, setSeccionAdministrativa] = useState<SeccionAdministrativa>('dashboard');
@@ -99,7 +120,7 @@ function App() {
         setUsuario(sesion.usuario);
         setVista('sesion');
         const esSuperadministrador = sesion.usuario.roles.includes('SUPERADMINISTRADOR');
-        setSeccionAdministrativa(esSuperadministrador ? 'plataforma' : 'dashboard');
+        setSeccionAdministrativa(rutaPermitida(sesion.usuario));
         if (esSuperadministrador) mostrarRutaSuperadministracion();
         else if (esRutaSuperadministracion()) mostrarRutaInicio();
         setSubseccionComunidades('listado');
@@ -159,7 +180,7 @@ function App() {
       setUsuario(sesion.usuario);
       setVista('sesion');
       const esSuperadministrador = sesion.usuario.roles.includes('SUPERADMINISTRADOR');
-      setSeccionAdministrativa(esSuperadministrador ? 'plataforma' : 'dashboard');
+      setSeccionAdministrativa(rutaPermitida(sesion.usuario));
       if (esSuperadministrador) mostrarRutaSuperadministracion();
       else if (esRutaSuperadministracion()) mostrarRutaInicio();
       setSubseccionComunidades('listado');
@@ -269,6 +290,14 @@ function App() {
     esDonante && !['proyectos', 'evidencias', 'perfil'].includes(seccionAdministrativa)
     ? 'proyectos'
     : seccionAdministrativa;
+
+  // Sin sesión la URL conserva el destino solicitado; nunca renderiza datos privados.
+  useEffect(() => {
+    if (vista !== 'sesion' || !usuario) return;
+    if (esSuperadministrador) { mostrarRutaSuperadministracion(); return; }
+    const destino = SECCIONES_CON_RUTA.some(seccion => seccion === seccionVisible) ? '/' + seccionVisible : '/';
+    if (window.location.pathname !== destino) window.history.replaceState({}, '', destino);
+  }, [vista, usuario, seccionVisible, esSuperadministrador]);
 
   function renderizarSeccionAdministrativa() {
     switch (seccionVisible) {
