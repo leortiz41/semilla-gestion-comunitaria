@@ -1,15 +1,18 @@
 import { Router } from 'express';
 import { authenticateAccessToken, requirePermission, requireRole } from '../../middleware/auth.middleware.js';
-import {
+import * as composicion from './familias.composition.js';
+import type {RequestHandler} from 'express';
+
+export function crearRouterFamilias(autenticacion:RequestHandler=authenticateAccessToken,controladores:ReturnType<typeof composicion.componerFamilias>=composicion){
+const {
   listarComunidadesPermitidas, listarExpedientesFamiliares,
   consultarExpedienteFamiliar, registrarFamilia, modificarFamilia,
-} from './familias.composition.js';
-
-export const familiasRouter = Router();
+}=controladores;
+const familiasRouter = Router();
 
 // Datos personales: solo equipo interno, nunca DONANTE.
 familiasRouter.use(
-  authenticateAccessToken,
+  autenticacion,
   requireRole('ADMINISTRADOR', 'COORDINADOR', 'CAMPO'),
   requirePermission('comunidades.ver'),
 );
@@ -20,3 +23,7 @@ familiasRouter.get('/', listarExpedientesFamiliares);
 familiasRouter.get('/:familiaId', consultarExpedienteFamiliar);
 familiasRouter.post('/', ...gestion, registrarFamilia);
 familiasRouter.put('/:familiaId', ...gestion, modificarFamilia);
+
+return familiasRouter;
+}
+export const familiasRouter=crearRouterFamilias();
