@@ -73,7 +73,7 @@ export function crearControladoresFamilias(casos:CasosUsoFamilias|null){
     try {
       if (!casos) { res.status(503).json({ message: 'Base de datos no disponible.' }); return; }
       const rowCount = await casos.actualizarFamilia(req.params.familiaId, datos, activo, req.auth!.organizacionId);
-      if (!rowCount) { res.status(404).json({ message: 'Familia o comunidad no disponible.' }); return; }
+      if (!rowCount) { res.status(404).json({ message: 'Familia o comunidad no disponible, o el estado cambió. Recarga el expediente.' }); return; }
       res.sendStatus(204);
     } catch (error) {
       console.error('Error actualizando familia:', error);
