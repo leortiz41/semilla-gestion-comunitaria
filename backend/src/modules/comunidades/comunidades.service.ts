@@ -1,8 +1,6 @@
-import type { Pool } from 'pg';
-import { consultarComunidadesPorOrganizacion, insertarComunidadBasica, actualizarComunidadBasica, actualizarEstadoComunidad, consultarDiagnosticoPoblacion, actualizarDiagnosticoPoblacion, type ComunidadFila, type DiagnosticoPoblacionViviendaFila } from './comunidades.repository.js';
+import type { ComunidadFila, DiagnosticoPoblacionViviendaFila } from './comunidades.repository.js';
 import { validarMetasVision, type MetaVision } from './metas-vision.domain.js';
-import { databasePool } from '../../config/database.js';
-import { consultarVisionesDesarrollo, persistirVisionDesarrollo, type VisionDesarrolloComunitariaFila } from './vision-desarrollo.repository.js';
+import type { VisionDesarrolloComunitariaFila } from './vision-desarrollo.repository.js';
 
 export interface ComunidadListado {
   id: string;
@@ -39,13 +37,6 @@ export interface VisionDesarrolloComunitaria {
   revision: number;
 }
 
-function obtenerPool() {
-  if (!databasePool) {
-    throw new Error('La base de datos no está configurada.');
-  }
-
-  return databasePool;
-}
 
 function mapearComunidad(comunidad: ComunidadFila): ComunidadListado {
   return {
@@ -86,15 +77,27 @@ function mapearVisionDesarrollo(
   };
 }
 
-export async function listarComunidadesPorOrganizacion(
+type DatosComunidad = { zonaId:string; nombre:string; municipio:string; departamento:string };
+export interface RepositorioComunidades {
+ consultarComunidadesPorOrganizacion(org:string):Promise<ComunidadFila[]>;
+ insertarComunidadBasica(org:string,datos:DatosComunidad):Promise<ComunidadFila|null>;
+ actualizarComunidadBasica(org:string,id:string,datos:DatosComunidad):Promise<ComunidadFila|null>;
+ actualizarEstadoComunidad(org:string,id:string,activo:boolean):Promise<ComunidadFila|null>;
+ consultarDiagnosticoPoblacion(org:string,id:string):Promise<DiagnosticoPoblacionViviendaFila|undefined>;
+ actualizarDiagnosticoPoblacion(org:string,id:string,datos:DiagnosticoPoblacionVivienda):Promise<DiagnosticoPoblacionViviendaFila|null>;
+ consultarVisionesDesarrollo(org:string,id:string):Promise<VisionDesarrolloComunitariaFila[]|undefined>;
+ persistirVisionDesarrollo(org:string,id:string,datos:VisionDesarrolloComunitaria,usuario:string,metas:MetaVision[],revision:number):Promise<VisionDesarrolloComunitariaFila|null>;
+}
+
+export function crearServicioComunidades(repo:RepositorioComunidades) {
+async function listarComunidadesPorOrganizacion(
   organizacionId: string,
 ): Promise<ComunidadListado[]> {
-  const pool = obtenerPool();
-  const comunidades = await consultarComunidadesPorOrganizacion(pool, organizacionId);
+  const comunidades = await repo.consultarComunidadesPorOrganizacion(organizacionId);
   return comunidades.map(mapearComunidad);
 }
 
-export async function crearComunidadBasica(
+async function crearComunidadBasica(
   organizacionId: string,
   datos: {
     zonaId: string;
@@ -103,18 +106,17 @@ export async function crearComunidadBasica(
     departamento: string;
   },
 ): Promise<ComunidadListado | null> {
-  const pool = obtenerPool();
 
-  const resultado = await insertarComunidadBasica(pool, organizacionId, datos);
+  const resultado = await repo.insertarComunidadBasica(organizacionId, datos);
 
-  if (resultado.rowCount === 0) {
+  if (!resultado) {
     return null;
   }
 
-  return mapearComunidad(resultado.rows[0]);
+  return mapearComunidad(resultado);
 }
 
-export async function editarComunidadBasica(
+async function editarComunidadBasica(
   organizacionId: string,
   comunidadId: string,
   datos: {
@@ -124,46 +126,43 @@ export async function editarComunidadBasica(
     departamento: string;
   },
 ): Promise<ComunidadListado | null> {
-  const pool = obtenerPool();
 
-  const resultado = await actualizarComunidadBasica(pool, organizacionId, comunidadId, datos);
+  const resultado = await repo.actualizarComunidadBasica(organizacionId, comunidadId, datos);
 
-  if (resultado.rowCount === 0) {
+  if (!resultado) {
     return null;
   }
 
-  return mapearComunidad(resultado.rows[0]);
+  return mapearComunidad(resultado);
 }
 
-export async function cambiarEstadoComunidad(
+async function cambiarEstadoComunidad(
   organizacionId: string,
   comunidadId: string,
   activo: boolean,
 ): Promise<ComunidadListado | null> {
-  const pool = obtenerPool();
 
-  const resultado = await actualizarEstadoComunidad(pool, organizacionId, comunidadId, activo);
+  const resultado = await repo.actualizarEstadoComunidad(organizacionId, comunidadId, activo);
 
-  if (resultado.rowCount === 0) {
+  if (!resultado) {
     return null;
   }
 
-  return mapearComunidad(resultado.rows[0]);
+  return mapearComunidad(resultado);
 }
 
-export async function obtenerDiagnosticoPoblacionVivienda(
+async function obtenerDiagnosticoPoblacionVivienda(
   organizacionId: string,
   comunidadId: string,
 ): Promise<DiagnosticoPoblacionVivienda | null | undefined> {
-  const pool = obtenerPool();
 
-  const resultado = await consultarDiagnosticoPoblacion(pool, organizacionId, comunidadId);
+  const resultado = await repo.consultarDiagnosticoPoblacion(organizacionId, comunidadId);
 
-  if (resultado.rowCount === 0) {
+  if (!resultado) {
     return undefined;
   }
 
-  const fila = resultado.rows[0];
+  const fila = resultado;
   if (
     fila.poblacion_aproximada === null &&
     fila.viviendas_aproximadas === null &&
@@ -176,34 +175,37 @@ export async function obtenerDiagnosticoPoblacionVivienda(
   return mapearDiagnosticoPoblacionVivienda(fila);
 }
 
-export async function guardarDiagnosticoPoblacionVivienda(
+async function guardarDiagnosticoPoblacionVivienda(
   organizacionId: string,
   comunidadId: string,
   datos: DiagnosticoPoblacionVivienda,
 ): Promise<DiagnosticoPoblacionVivienda | null> {
-  const pool = obtenerPool();
 
-  const resultado = await actualizarDiagnosticoPoblacion(pool, organizacionId, comunidadId, datos);
+  const resultado = await repo.actualizarDiagnosticoPoblacion(organizacionId, comunidadId, datos);
 
-  if (resultado.rowCount === 0) {
+  if (!resultado) {
     return null;
   }
 
-  return mapearDiagnosticoPoblacionVivienda(resultado.rows[0]);
+  return mapearDiagnosticoPoblacionVivienda(resultado);
 }
 
-export async function obtenerVisionesDesarrolloComunitaria(
-  organizacionId: string, comunidadId: string, pool: Pool = obtenerPool(),
+async function obtenerVisionesDesarrolloComunitaria(
+  organizacionId: string, comunidadId: string,
 ): Promise<VisionDesarrolloComunitaria[] | undefined> {
-  const filas = await consultarVisionesDesarrollo(pool, organizacionId, comunidadId);
+  const filas = await repo.consultarVisionesDesarrollo(organizacionId, comunidadId);
   return filas?.map(mapearVisionDesarrollo);
 }
 
-export async function guardarVisionDesarrolloComunitaria(
+async function guardarVisionDesarrolloComunitaria(
   organizacionId: string, comunidadId: string, datos: VisionDesarrolloComunitaria,
-  usuarioId: string, pool: Pool = obtenerPool(),
+  usuarioId: string,
 ): Promise<VisionDesarrolloComunitaria | null> {
   const { metas, revision } = validarMetasVision(datos.metas, datos.revision);
-  const fila = await persistirVisionDesarrollo(pool, organizacionId, comunidadId, datos, usuarioId, metas, revision);
+  const fila = await repo.persistirVisionDesarrollo(organizacionId, comunidadId, datos, usuarioId, metas, revision);
   return fila ? mapearVisionDesarrollo(fila) : null;
 }
+
+return {listarComunidadesPorOrganizacion,crearComunidadBasica,editarComunidadBasica,cambiarEstadoComunidad,obtenerDiagnosticoPoblacionVivienda,guardarDiagnosticoPoblacionVivienda,obtenerVisionesDesarrolloComunitaria,guardarVisionDesarrolloComunitaria};
+}
+export type ServicioComunidades = ReturnType<typeof crearServicioComunidades>;
