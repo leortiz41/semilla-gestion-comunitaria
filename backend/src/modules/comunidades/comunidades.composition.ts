@@ -18,3 +18,32 @@ export function componerServicioComunidades(pool:Pool|null=databasePool) {
  return crearServicioComunidades(persistencia);
 }
 export const servicioComunidades=componerServicioComunidades();
+
+import {crearServicioExpedientes} from './expedientes.service.js';
+import {crearServicioCapacidades} from './capacidades.service.js';
+import {crearServicioNecesidades} from './necesidades.service.js';
+import {guardarExpedienteEnRepositorio,obtenerExpedienteEnRepositorio} from './expedientes.repository.js';
+import {consultarCapacidadesEnRepositorio,guardarCapacidadesEnRepositorio} from './capacidades.repository.js';
+import {consultarNecesidadesEnRepositorio,insertarNecesidadEnRepositorio} from './necesidades.repository.js';
+
+export function componerServicioExpedientes(pool:Pool|null=databasePool){
+ return crearServicioExpedientes({
+  guardar:(org,usuario,datos,edicion)=>guardarExpedienteEnRepositorio(org,usuario,datos,pool,edicion),
+  obtener:(org,id)=>obtenerExpedienteEnRepositorio(org,id,pool),
+ });
+}
+export function componerServicioCapacidades(pool:Pool|null=databasePool){
+ return crearServicioCapacidades({
+  consultar:(org,id)=>consultarCapacidadesEnRepositorio(org,id,pool),
+  guardar:(org,id,usuario,datos)=>guardarCapacidadesEnRepositorio(org,id,usuario,datos,pool),
+ });
+}
+export function componerServicioNecesidades(pool:Pool|null=databasePool){
+ return crearServicioNecesidades({
+  consultar:(org,id)=>consultarNecesidadesEnRepositorio(org,id,pool),
+  insertar:(org,id,usuario,datos)=>insertarNecesidadEnRepositorio(org,id,usuario,datos,pool),
+ });
+}
+export const servicioExpedientes=componerServicioExpedientes();
+export const servicioCapacidades=componerServicioCapacidades();
+export const servicioNecesidades=componerServicioNecesidades();
