@@ -1,31 +1,18 @@
-import { databasePool } from '../../config/database.js';
-import type { Pool } from 'pg';
-import { consultarComunidadesParaFamilias, consultarFamiliasPorOrganizacion,
-  consultarFamiliaPorId, insertarFamilia, editarFamilia } from './familias.repository.js';
-import type { DatosFamilia } from './familias.domain.js';
+import type {CasosUsoFamilias} from './familias.ports.js';
 
-function obtenerPool(pool: Pool | null): Pool {
-  if (!pool) throw new Error('Base de datos no disponible.');
-  return pool;
+export interface RepositorioFamilias {
+ consultarComunidades:CasosUsoFamilias['listarComunidadesFamilia'];
+ consultarFamilias:CasosUsoFamilias['listarFamilias'];
+ consultarFamilia:CasosUsoFamilias['obtenerFamilia'];
+ insertarFamilia:CasosUsoFamilias['crearFamilia'];
+ editarFamilia:CasosUsoFamilias['actualizarFamilia'];
 }
-export async function listarComunidadesFamilia(organizacionId: string, pool: Pool | null = databasePool) {
-  const { rows } = await consultarComunidadesParaFamilias(obtenerPool(pool), organizacionId);
-  return rows;
-}
-export async function listarFamilias(organizacionId: string, pool: Pool | null = databasePool) {
-  const { rows } = await consultarFamiliasPorOrganizacion(obtenerPool(pool), organizacionId);
-  return rows;
-}
-export async function obtenerFamilia(familiaId: string, organizacionId: string, pool: Pool | null = databasePool) {
-  const { rows } = await consultarFamiliaPorId(obtenerPool(pool), familiaId, organizacionId);
-  return rows[0] ?? null;
-}
-export async function crearFamilia(datos: DatosFamilia, organizacionId: string, pool: Pool | null = databasePool) {
-  const { rows } = await insertarFamilia(obtenerPool(pool), datos, organizacionId);
-  return rows[0] ?? null;
-}
-export async function actualizarFamilia(familiaId: string, datos: DatosFamilia, activo: boolean,
-  organizacionId: string, pool: Pool | null = databasePool) {
-  const { rowCount } = await editarFamilia(obtenerPool(pool), familiaId, datos, activo, organizacionId);
-  return Boolean(rowCount);
+export function crearServicioFamilias(repo:RepositorioFamilias):CasosUsoFamilias {
+ return {
+  listarComunidadesFamilia:(org)=>repo.consultarComunidades(org),
+  listarFamilias:(org)=>repo.consultarFamilias(org),
+  obtenerFamilia:(id,org)=>repo.consultarFamilia(id,org),
+  crearFamilia:(datos,org)=>repo.insertarFamilia(datos,org),
+  actualizarFamilia:(id,datos,activo,org)=>repo.editarFamilia(id,datos,activo,org),
+ };
 }
