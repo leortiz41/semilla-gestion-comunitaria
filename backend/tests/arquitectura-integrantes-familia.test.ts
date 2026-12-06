@@ -30,3 +30,34 @@ test('Integrantes: rutas y controladores delegan persistencia',()=>{
  assert.doesNotMatch(s,/databasePool|\.query\(/);
  }
 });
+
+test('Integrantes: servicio sin dependencia de PostgreSQL ni repositorio concreto',()=>{
+ const s=readFileSync(new URL('../src/modules/familias/integrantes-familia.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(s,/databasePool|config\/database|from ['"]pg['"]|\.repository\.js|\.query\(/);
+});
+
+test('Integrantes: transacción confirma o revierte y libera la misma conexión',async()=>{
+ const {crearDependenciasIntegrantes}=await import('../src/modules/familias/integrantes-familia.composition.js');
+ const llamadas:string[]=[];
+ const cliente={query:async(sql:string)=>{llamadas.push(sql);return {rows:[],rowCount:0};},release:()=>{llamadas.push('RELEASE');}};
+ const pool={connect:async()=>cliente} as unknown as Pool;
+ const deps=crearDependenciasIntegrantes(pool);
+ assert.equal(await deps.transaccion(async()=>42),42);
+ assert.deepEqual(llamadas,['BEGIN','COMMIT','RELEASE']);
+ llamadas.length=0;
+ await assert.rejects(deps.transaccion(async()=>{throw Error('prueba');}),/prueba/);
+ assert.deepEqual(llamadas,['BEGIN','ROLLBACK','RELEASE']);
+});
+
+test('Integrantes: familia ajena o inactiva impide escrituras y revierte',async()=>{
+ const {crearDependenciasIntegrantes}=await import('../src/modules/familias/integrantes-familia.composition.js');
+ const {crearServicioIntegrantes,ErrorIntegrante}=await import('../src/modules/familias/integrantes-familia.service.js');
+ const llamadas:{sql:string;args?:unknown[]}[]=[];
+ const cliente={query:async(sql:string,args?:unknown[])=>{llamadas.push({sql,args});return {rows:[],rowCount:0};},release:()=>{llamadas.push({sql:'RELEASE'});}};
+ const servicio=crearServicioIntegrantes(crearDependenciasIntegrantes({connect:async()=>cliente} as unknown as Pool));
+ await assert.rejects(servicio.registrar('familia','org',datosIntegrante({})),(error:unknown)=>error instanceof ErrorIntegrante&&error.status===404);
+ assert.equal(llamadas.length,4);
+ assert.deepEqual(llamadas[1].args,['familia','org']);
+ assert.match(llamadas[1].sql,/FOR UPDATE OF f/);
+ assert.deepEqual(llamadas.map(x=>x.sql).filter(x=>!x.startsWith('SELECT')),['BEGIN','ROLLBACK','RELEASE']);
+});
