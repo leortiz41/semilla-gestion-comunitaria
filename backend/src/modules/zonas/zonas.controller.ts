@@ -1,20 +1,21 @@
 import type { RequestHandler } from 'express';
-import { listarZonas, crearZona, editarZona, cambiarEstadoZona } from './zonas.service.js';
-export const listar: RequestHandler = async (req, res) => {
+import type { ServicioZonas } from './zonas.service.js';
+export function crearControladoresZonas(servicio: ServicioZonas) {
+const listar: RequestHandler = async (req, res) => {
     try {
       if (!req.auth?.organizacionId) {
         res.status(401).json({ message: 'La sesión no contiene una organización válida.' });
         return;
       }
 
-      const zonas = await listarZonas(req.auth.organizacionId);
+      const zonas = await servicio.listarZonas(req.auth.organizacionId);
       res.json({ zonas });
     } catch (error) {
       console.error('Error obteniendo zonas:', error);
       res.status(500).json({ message: 'No fue posible obtener las zonas.' });
     }
 };
-export const crear: RequestHandler = async (req, res) => {
+const crear: RequestHandler = async (req, res) => {
     const nombre = typeof req.body?.nombre === 'string' ? req.body.nombre.trim() : '';
     const descripcion = typeof req.body?.descripcion === 'string' ? req.body.descripcion : null;
 
@@ -34,7 +35,7 @@ export const crear: RequestHandler = async (req, res) => {
     }
 
     try {
-      const zona = await crearZona(req.auth.organizacionId, { nombre, descripcion });
+      const zona = await servicio.crearZona(req.auth.organizacionId, { nombre, descripcion });
       res.status(201).json({ zona });
     } catch (error) {
       const codigo =
@@ -51,7 +52,7 @@ export const crear: RequestHandler = async (req, res) => {
       res.status(500).json({ message: 'No fue posible crear la zona.' });
     }
 };
-export const editar: RequestHandler = async (req, res) => {
+const editar: RequestHandler = async (req, res) => {
     const zonaId = typeof req.params.id === 'string' ? req.params.id : null;
     const nombre = typeof req.body?.nombre === 'string' ? req.body.nombre.trim() : '';
     const descripcion = typeof req.body?.descripcion === 'string' ? req.body.descripcion : null;
@@ -77,7 +78,7 @@ export const editar: RequestHandler = async (req, res) => {
     }
 
     try {
-      const zona = await editarZona(req.auth.organizacionId, zonaId, {
+      const zona = await servicio.editarZona(req.auth.organizacionId, zonaId, {
         nombre,
         descripcion,
       });
@@ -103,7 +104,7 @@ export const editar: RequestHandler = async (req, res) => {
       res.status(500).json({ message: 'No fue posible editar la zona.' });
     }
 };
-export const cambiarEstado: RequestHandler = async (req, res) => {
+const cambiarEstado: RequestHandler = async (req, res) => {
     const zonaId = typeof req.params.id === 'string' ? req.params.id : null;
 
     if (!req.auth?.organizacionId) {
@@ -122,7 +123,7 @@ export const cambiarEstado: RequestHandler = async (req, res) => {
     }
 
     try {
-      const zona = await cambiarEstadoZona(
+      const zona = await servicio.cambiarEstadoZona(
         req.auth.organizacionId,
         zonaId,
         req.body.activo,
@@ -139,3 +140,6 @@ export const cambiarEstado: RequestHandler = async (req, res) => {
       res.status(500).json({ message: 'No fue posible cambiar el estado de la zona.' });
     }
 };
+
+  return { listar, crear, editar, cambiarEstado };
+}
