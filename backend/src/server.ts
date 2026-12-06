@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import { origenesPermitidos, origenPermitido } from './security/origenes.js';
 import { checkDatabaseConnection } from './config/database.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { perfilRouter } from './modules/perfil/perfil.routes.js';
@@ -34,10 +35,20 @@ const host = process.env.HOST ?? '0.0.0.0';
 
 app.set('trust proxy', 1);
 app.use(helmet());
+const produccion = process.env.NODE_ENV === 'production';
+const origenes = origenesPermitidos(process.env.FRONTEND_URL, produccion);
 app.use(cors({
-  origin: process.env.FRONTEND_URL ? process.env.FRONTEND_URL.split(',') : true,
+  origin: (origen, callback) => callback(null, origenPermitido(origen, origenes)),
   credentials: true,
 }));
+// CORS no impide por sí solo que una solicitud simple produzca efectos.
+app.use('/api/auth', (req, res, next) => {
+  if (req.method === 'POST' && !origenPermitido(req.get('Origin'), origenes)) {
+    res.status(403).json({ message: 'Origen no autorizado.' }); return;
+  }
+  res.set('Cache-Control', 'no-store');
+  next();
+});
 app.use(express.json({ limit: '1mb' }));
 
 app.use('/api/auth', authRouter);
@@ -93,6 +104,15 @@ app.get('/', (_req, res) => {
     zonas: '/api/zonas',
   });
 });
+
+// No exponer stack traces ni contenido recibido al rechazar cuerpos inválidos.
+const manejarErrorHTTP: express.ErrorRequestHandler = (error, _req, res, next) => {
+  if (res.headersSent) { next(error); return; }
+  const status = error?.status === 413 ? 413 : error?.status === 400 ? 400 : 500;
+  res.status(status).json({ message: status === 413 ? 'Solicitud demasiado grande.' :
+    status === 400 ? 'Solicitud inválida.' : 'No fue posible completar la solicitud.' });
+};
+app.use(manejarErrorHTTP);
 
 app.listen(port, host, () => {
   console.log(`Semilla API ejecutándose en http://${host}:${port}`);
