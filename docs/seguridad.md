@@ -9,7 +9,7 @@ Fecha: 6 de diciembre de 2026. Alcance: React/Vite, Express/TypeScript, PostgreS
 | Datos sensibles expuestos | scrypt con salt, hash de refresh token, cookie HttpOnly/Secure en producción, JWT firmado de corta duración, evidencias privadas y redacción de campos de auditoría. El JWT firmado no cifra su contenido. | Cache-Control no-store para autenticación; política de privacidad pública; errores HTTP sin stack al cliente. | Revisar HTTPS, configuración real de R2, ausencia de datos personales en logs y exportaciones, consentimiento y conservación. No afirmar cifrado en reposo sin evidencia del proveedor. |
 | Control de acceso roto | Middleware valida JWT y consulta estado, roles y permisos vigentes; organización obtenida de sesión; restricciones por tenant en repositorios; portal de donantes limitado. | Pruebas de regresión de inyección y permisos se mantienen; rechazo de POST de autenticación desde origen no autorizado. | autorizacion-regresion.test.ts, plataforma-aislamiento-multitenant-integration.test.ts, avances-actividad.test.ts, pagos-roles-solicitudes.test.ts. Falta verificar todos los flujos en producción. |
 | Configuración insegura | Helmet, límite JSON 1 MB y archivos 10 MB, .gitignore excluye .env y claves. CORS antes reflejaba cualquier origen si faltaba FRONTEND_URL. | Lista cerrada de orígenes, HTTPS obligatorio para orígenes configurados en producción, rechazo de orígenes no autorizados en POST auth, errores 400/413 genéricos. | Pruebas de origenes.ts; comprobar FRONTEND_URL, NODE_ENV, cabeceras reales y proxy en Render. Sin Origin se admiten clientes no navegador; CORS no sustituye autenticación. |
-| Componentes vulnerables | Dependencias npm con lockfiles, pipeline previo de build/pruebas. Documentación semana 7 identifica deuda de sincronización de lockfile frontend. | npm audit --audit-level=critical en ambos jobs del workflow existente. | Pendiente ejecutar auditoría real y registrar conteos; el control falla ante críticas conocidas por el registro. No garantiza ausencia de vulnerabilidades desconocidas. |
+| Componentes vulnerables | Dependencias npm con lockfiles, pipeline previo de build/pruebas. Documentación semana 7 identifica deuda de sincronización de lockfile frontend. | npm audit --audit-level=critical en ambos jobs del workflow existente. | Auditorías locales de backend y frontend reportaron cero vulnerabilidades; workflow #622 aprobado con npm ci en ambos módulos; el control falla ante críticas conocidas por el registro. No garantiza ausencia de vulnerabilidades desconocidas. |
 
 ## 2. Carga de archivos y entradas
 
@@ -27,21 +27,21 @@ Variables reales únicamente en Render/entorno local privado; VITE_API_URL es co
 
 El router /api/auditoria exige ADMINISTRADOR o COORDINADOR y auditoria.ver, expone resumen, eventos y CSV; la consulta filtra organización. La aplicación incluye PaginaAuditoria y redacción de campos sensibles. Política disponible en frontend/public/privacidad.html, enlazada desde el pie. Requiere revisión institucional de contacto, plazos, autorizaciones y tratamiento de menores. Verificar publicación real y acceso al módulo después del despliegue.
 
-## 5. Cinco flujos de aceptación (propuesta a validar con el plan académico)
+## 5. Cinco flujos de aceptación y cobertura automatizada
 
 | Flujo | Cobertura existente | Aceptación pendiente |
 |---|---|---|
-| 1. Cuentas, sesión y autorización | autorizacion-regresion.test.ts, credenciales-temporales.test.ts, integración multitenant | Crear cuenta de prueba, ingresar, cambiar contraseña, revocar permiso, verificar auditoría. |
+| 1. Cuentas, sesión y autorización | flujos-restantes-semana8.test.ts: login, renovación, contraseña, permisos y logout; arquitectura-auth.test.ts: rechazo HTTP sin token | Crear cuenta de prueba, ingresar, cambiar contraseña, revocar permiso, verificar auditoría. |
 | 2. Proyectos: planificación, avance, revisión y resultado | avances-actividad.test.ts: HU-12 E2E API con PGlite; pruebas de planificación/cierre | Ejecutar con dos usuarios de prueba y evidencias autorizadas; comprobar resultado. |
-| 3. Pagos: solicitud, aprobación, abono, evidencia y confirmación | pruebas financieras, pagos-roles-solicitudes.test.ts, inyección de controladores | Falta E2E real del router completo con almacenamiento simulado/aislado; verificar saldo y auditoría. |
-| 4. Comunidades y familias: expediente, integrantes y asignación a brigada | familias-modular.test.ts, integrantes-familia-validacion.test.ts, asignaciones-familias-modular.test.ts | Falta acreditar E2E integral; no presentar selección/entrega documental como completada. |
-| 5. Donantes: asignación de acceso, proyecto y evidencias visibles | accesos-donantes.test.ts, portal-donantes.test.ts, pruebas de brigadas | Falta acreditar E2E integral y bloqueo de otro tenant desde portal. |
+| 3. Pagos: solicitud, aprobación, abono, evidencia y confirmación | pagos-flujo-semana8.test.ts: router real, PGlite, almacenamiento aislado, saldo, auditoría y permisos | Verificar R2 real y recorrido autorizado en producción. |
+| 4. Comunidades y familias: expediente, integrantes y asignación a brigada | flujos-restantes-semana8.test.ts: expediente, integrante, escolaridad, evaluación y asignación | Verificar recorrido en producción; no presentar selección/entrega documental como completada. |
+| 5. Donantes: asignación de acceso, proyecto y evidencias visibles | flujos-restantes-semana8.test.ts: ficha, brigada, cuenta, asignación, publicación y revocación | Verificar portal y privacidad en producción. |
 
-Las pruebas parciales no equivalen a cinco E2E completos. Ejecutar pruebas automatizadas con datos descartables y sin Neon/R2 de producción. Para aceptación productiva usar cuentas y registros de prueba autorizados, sin datos reales de beneficiarios ni pagos reales; guardar versión, fecha, actor/rol, entradas, resultado esperado/real y evidencia anonimizada. Registrar rutas o capturas de cada flujo, Actions en verde sobre commit fusionado y comprobación de token y privacidad.
+Los cinco recorridos cuentan con cobertura HTTP y persistencia aislada; no son pruebas del navegador ni de producción. El almacenamiento de pagos es simulado y algunas relaciones se preparan directamente en SQL. Ejecutar pruebas automatizadas con datos descartables y sin Neon/R2 de producción. Para aceptación productiva usar cuentas y registros de prueba autorizados, sin datos reales de beneficiarios ni pagos reales; guardar versión, fecha, actor/rol, entradas, resultado esperado/real y evidencia anonimizada. Registrar rutas o capturas de cada flujo, Actions en verde sobre commit fusionado y comprobación de token y privacidad.
 
 ## 6. Comprobaciones reproducibles
 
-Desde raíz: backend npm ci, npm run build, npm run test:expedientes, npm run arquitectura:auditar, npm audit --audit-level=critical; frontend npm ci (si falla por lockfile, sincronizar y versionar), npm run build, npm audit --audit-level=critical. Revisar también vulnerabilidades altas/moderadas; no ejecutar npm audit fix --force indiscriminadamente.
+Desde raíz: backend npm ci, npm run build, npm run test:expedientes, npm run arquitectura:auditar, npm audit --audit-level=critical; frontend npm ci, npm run build, npm audit --audit-level=critical. Revisar también vulnerabilidades altas/moderadas; no ejecutar npm audit fix --force indiscriminadamente.
 
 Comprobar en producción tras PR y despliegue:
 - curl -fsS https://semilla-gestion-comunitaria.vercel.app/verificacion.txt
@@ -50,7 +50,11 @@ Comprobar en producción tras PR y despliegue:
 - Verificar cabeceras CORS con origen autorizado y otro no autorizado, y 403 en POST auth de origen no autorizado, sin credenciales.
 - Revisar cinco flujos, protección de main, CI y release semana-8.
 
-Estado: implementación parcial en develop; no se certifica producción, ausencia de vulnerabilidades críticas, cinco E2E completos ni release hasta contar con evidencia.
+Estado: cinco recorridos automatizados y CI aprobados en develop. Pendientes: escaneo de secretos, configuración efectiva, aceptación productiva y release. No se certifica ausencia absoluta de vulnerabilidades.
 
 ## Evidencia de corrección de dependencias — 6 de diciembre de 2026
-La auditoría local del backend detectó una vulnerabilidad crítica en cross-spawn 7.0.6 (avisos GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh y GHSA-w3gc-668g-rf8f). Cadena: prisma 7.10.1 → @prisma/dev 0.24.17 → foreground-child 3.3.1 → cross-spawn. Se ejecutó npm audit fix sin --force; npm ls cross-spawn confirmó 7.1.2 y npm audit informó found 0 vulnerabilities. El frontend compiló y su npm audit también informó found 0 vulnerabilities. La actualización del lockfile backend fue publicada en develop mediante el commit 84ea389. Evidencia: salida de terminal compartida por el responsable. Pendientes: comprobar CI sobre la versión actual, sincronizar y validar lockfile frontend, ejecutar pruebas finales y verificar producción. Las migraciones 040 y 041 modificadas localmente no forman parte de este commit.
+La auditoría local del backend detectó una vulnerabilidad crítica en cross-spawn 7.0.6 (avisos GHSA-ghv9-86vm-4v8m, GHSA-m6qr-m48x-3xhh y GHSA-w3gc-668g-rf8f). Cadena: prisma 7.10.1 → @prisma/dev 0.24.17 → foreground-child 3.3.1 → cross-spawn. Se ejecutó npm audit fix sin --force; npm ls cross-spawn confirmó 7.1.2 y npm audit informó found 0 vulnerabilities. El frontend compiló y su npm audit también informó found 0 vulnerabilities. La actualización del lockfile backend fue publicada en develop mediante el commit 84ea389. Evidencia: salida de terminal compartida por el responsable. El lockfile frontend quedó sincronizado en c4b34ca, integrado en 72bdeb1. CI reproducible aprobado en 015e567. Pendiente verificar producción. Las migraciones 040 y 041 modificadas localmente no forman parte de este commit.
+
+## Evidencia de CI
+- [Ejecución #621](https://github.com/leortiz41/semilla-gestion-comunitaria/actions/runs/47641795518): commit 2181dce, corrección de prueba de arquitectura Auth y verificación HTTP adicional.
+- [Ejecución #622](https://github.com/leortiz41/semilla-gestion-comunitaria/actions/runs/47642043295): commit 015e567, instalación reproducible con npm ci en frontend y backend, compilación, pruebas y auditoría crítica aprobadas.
