@@ -71,7 +71,7 @@ function mostrarRutaInicio(): void {
   }
 }
 
-const SECCIONES_CON_RUTA = ['comunidades', 'familias', 'proyectos', 'pagos', 'donantes', 'usuarios'] as const;
+const SECCIONES_CON_RUTA = ['comunidades', 'familias', 'proyectos', 'pagos', 'donantes', 'usuarios', 'auditoria'] as const;
 function seccionDeRuta(): SeccionAdministrativa {
   const segmento = window.location.pathname.replace(/^\/+|\/+$/g, '');
   return SECCIONES_CON_RUTA.find(seccion => seccion === segmento) ?? 'dashboard';
@@ -88,6 +88,7 @@ function rutaPermitida(usuario: UsuarioSesion): SeccionAdministrativa {
     case 'pagos': return permisos.includes('pagos.ver') ? seccion : 'dashboard';
     case 'donantes': return usuario.roles.includes('ADMINISTRADOR') && ['usuarios.gestionar','proyectos.gestionar','evidencias.gestionar'].every(p => permisos.includes(p)) ? seccion : 'dashboard';
     case 'usuarios': return permisos.includes('usuarios.ver') ? seccion : 'dashboard';
+    case 'auditoria': return usuario.roles.some(rol => ['ADMINISTRADOR','COORDINADOR'].includes(rol)) && permisos.includes('auditoria.ver') ? seccion : 'dashboard';
     default: return 'dashboard';
   }
 }
