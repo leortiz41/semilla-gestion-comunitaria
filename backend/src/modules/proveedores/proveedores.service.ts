@@ -1,19 +1,51 @@
 import {randomUUID} from 'node:crypto';
-import {databasePool} from '../../config/database.js';
 import {tiposBase,type DatosProveedor} from './proveedores.domain.js';
-import * as repo from './proveedores.repository.js';
-export function baseDisponible(){return !!databasePool;}
-function pool(){if(!databasePool)throw Error('Base de datos no disponible.');return databasePool;}
-export async function tipoAutorizado(tipo:string,org:string){
- if(tiposBase.some(t=>t.codigo===tipo))return true;
- if(!databasePool)return false;
- return Boolean((await repo.tipoExiste(databasePool,tipo,org)).rowCount);
+
+export interface TipoProveedor {
+ codigo:string;
+ nombre:string;
+ descripcion:string|null;
 }
-export async function listarTipos(org:string){return [...tiposBase,...(await repo.listarTipos(pool(),org)).rows];}
-export async function crearTipo(org:string,nombre:string,descripcion:string){
- const codigo='TIPO_'+randomUUID().replaceAll('-','').slice(0,20).toUpperCase();
- return (await repo.insertarTipo(pool(),org,codigo,nombre,descripcion)).rows[0];
+export interface ProveedorResumen {
+ id:string;
+ nombre:string;
+ tipo:string;
+ categoria:string|null;
+ rtn:string|null;
+ propietario:string|null;
+ direccion:string|null;
+ telefono:string|null;
+ email:string|null;
+ observaciones:string|null;
+ activo:boolean;
+ creadoEn:Date|string;
 }
-export async function listar(org:string){return (await repo.listarProveedores(pool(),org)).rows;}
-export async function crear(org:string,d:DatosProveedor){return (await repo.insertarProveedor(pool(),org,d)).rows[0].id;}
-export async function editar(id:string,org:string,d:DatosProveedor,activo:boolean){return Boolean((await repo.actualizarProveedor(pool(),id,org,d,activo)).rowCount);}
+export interface RepositorioProveedores {
+ disponible():boolean;
+ tipoExiste(tipo:string,org:string):Promise<boolean>;
+ listarTipos(org:string):Promise<TipoProveedor[]>;
+ insertarTipo(org:string,codigo:string,nombre:string,descripcion:string):Promise<TipoProveedor>;
+ listarProveedores(org:string):Promise<ProveedorResumen[]>;
+ insertarProveedor(org:string,d:DatosProveedor):Promise<string>;
+ actualizarProveedor(id:string,org:string,d:DatosProveedor,activo:boolean):Promise<boolean>;
+}
+
+export function crearServicioProveedores(repo:RepositorioProveedores) {
+ return {
+  baseDisponible:()=>repo.disponible(),
+  async tipoAutorizado(tipo:string,org:string){
+   if(tiposBase.some(t=>t.codigo===tipo))return true;
+   if(!repo.disponible())return false;
+   return repo.tipoExiste(tipo,org);
+  },
+  async listarTipos(org:string){return [...tiposBase,...await repo.listarTipos(org)];},
+  async crearTipo(org:string,nombre:string,descripcion:string){
+   const codigo='TIPO_'+randomUUID().replaceAll('-','').slice(0,20).toUpperCase();
+   return repo.insertarTipo(org,codigo,nombre,descripcion);
+  },
+  async listar(org:string){return repo.listarProveedores(org);},
+  async crear(org:string,d:DatosProveedor){return repo.insertarProveedor(org,d);},
+  async editar(id:string,org:string,d:DatosProveedor,activo:boolean){return repo.actualizarProveedor(id,org,d,activo);},
+ };
+}
+export type ServicioProveedores=ReturnType<typeof crearServicioProveedores>;
