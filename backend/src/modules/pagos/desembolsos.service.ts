@@ -1,5 +1,5 @@
 import {validarEntrega,evidenciasRequeridas,puedeConfirmarEntrega,type DatosEntrega} from './confirmacion-pago.domain.js';
-import {verificarObjetoR2,r2Disponible} from '../../infrastructure/storage/r2-evidencias.service.js';
+import {almacenamientoPagosR2,type AlmacenamientoPagos} from './almacenamiento-pagos.port.js';
 import type {Pool,PoolClient} from 'pg';
 import {abonoDentroDelSaldo,solicitudTotalmentePagada} from '../../domain/controles-financieros.js';
 import * as repo from './desembolsos.repository.js';
@@ -18,7 +18,7 @@ export function registrarDesembolso(pool:Pool,actor:Actor,id:string,d:{monto:num
  return {id:pagoId,estado:'REGISTRADO'};
  });
 }
-export function confirmarDesembolso(pool:Pool,actor:Actor&{roles:readonly string[]},id:string,d:DatosEntrega){
+export function confirmarDesembolso(pool:Pool,actor:Actor&{roles:readonly string[]},id:string,d:DatosEntrega,almacenamiento:AlmacenamientoPagos=almacenamientoPagosR2){
  if(!validarEntrega(d))throw new ErrorDesembolso(400,'Fecha efectiva, receptor u observaciones inválidos.');
  return transaccion(pool,async db=>{
  const solicitudId=await repo.buscarSolicitudAbono(db,id,actor.organizacionId);
@@ -31,12 +31,12 @@ export function confirmarDesembolso(pool:Pool,actor:Actor&{roles:readonly string
  if(!requeridas)throw new ErrorDesembolso(409,'Método de pago sin política documental.');
  const docs=await repo.documentosConfirmacion(db,id);
  if(requeridas.some(tipo=>!docs.some(doc=>doc.tipo===tipo)))throw new ErrorDesembolso(409,'Falta evidencia obligatoria: '+requeridas.filter(tipo=>!docs.some(doc=>doc.tipo===tipo)).join(', '));
- if(!r2Disponible())throw new ErrorDesembolso(503,'Almacenamiento privado no disponible.');
+ if(!almacenamiento.disponible())throw new ErrorDesembolso(503,'Almacenamiento privado no disponible.');
  const respaldo:string[]=[];
  for(const tipo of requeridas){
  let encontrado=false;
  for(const doc of docs.filter(x=>x.tipo===tipo)){
- if(doc.clave===`organizaciones/${actor.organizacionId}/pagos/${id}/${doc.id}`&&await verificarObjetoR2(doc.clave,doc.mime)){respaldo.push(doc.id);encontrado=true;break;}
+ if(doc.clave===`organizaciones/${actor.organizacionId}/pagos/${id}/${doc.id}`&&await almacenamiento.verificar(doc.clave,doc.mime)){respaldo.push(doc.id);encontrado=true;break;}
  }
  if(!encontrado)throw new ErrorDesembolso(409,'No se pudo verificar la evidencia obligatoria: '+tipo);
  }
