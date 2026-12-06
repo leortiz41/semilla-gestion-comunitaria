@@ -49,9 +49,8 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      # Temporal: el lockfile frontend debe sincronizarse con Tiptap antes de usar npm ci.
-      - name: Instalar dependencias frontend (compatibilidad con CI existente)
-        run: npm install --no-audit --no-fund
+      - name: Instalar dependencias frontend reproducibles
+        run: npm ci
       - name: Auditar dependencias frontend (bloquear críticas)
         run: npm audit --audit-level=critical
       - name: Compilar TypeScript y Vite
