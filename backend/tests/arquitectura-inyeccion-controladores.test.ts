@@ -1,3 +1,8 @@
+import {crearControladoresSolicitudes} from '../src/modules/pagos/solicitudes.controller.js';
+import {crearControladoresDesembolsos} from '../src/modules/pagos/desembolsos.controller.js';
+import {crearControladoresEvidenciasPago} from '../src/modules/pagos/evidencias-pago.controller.js';
+import {ErrorSolicitudPago} from '../src/modules/pagos/solicitudes.service.js';
+import {ErrorDesembolso} from '../src/modules/pagos/desembolsos.service.js';
 import {crearControladoresFamilias} from '../src/modules/familias/familias.controller.js';
 import {crearControladoresAsignacionesFamilia} from '../src/modules/familias/asignaciones-familias.controller.js';
 import {crearControladoresPerfilesFamilia} from '../src/modules/familias/perfiles-familia.controller.js';
@@ -78,7 +83,7 @@ test('Inyección Auditoría: controlador delega tenant y filtros sin conexión r
 });
 
 test('Arquitectura: controladores intervenidos no importan configuración PostgreSQL',()=>{
- for(const nombre of ['auditoria/auditoria','donantes/accesos-donantes','donantes/administracion-donantes','donantes/brigadas','donantes/portal-donantes','familias/asignaciones-familias','familias/familias','familias/perfiles-familia']){
+ for(const nombre of ['auditoria/auditoria','donantes/accesos-donantes','donantes/administracion-donantes','donantes/brigadas','donantes/portal-donantes','familias/asignaciones-familias','familias/familias','familias/perfiles-familia','pagos/contrataciones','pagos/desembolsos','pagos/evidencias-pago','pagos/historial-pagos','pagos/pagos','pagos/solicitudes']){
   const codigo=readFileSync(new URL('../src/modules/'+nombre+'.controller.ts',import.meta.url),'utf8');
   assert.doesNotMatch(codigo,/config\/database|databasePool/,nombre);
  }
@@ -123,4 +128,75 @@ test('Inyección Familias: revisión no permite selección sin validación docum
  const r=await ejecutar(ctrl.revisarEvaluacionFamiliar,{params:{familiaId:actor,perfilId:proyecto},body:{estado:'SELECCIONADO'},auth:{sub:actor,organizacionId:org}});
  assert.equal(r.status,409);
  assert.equal(escrituras,0);
+});
+
+test('Inyección Pagos: solicitud rechaza importe inválido y delega identidad autenticada',async()=>{
+ const llamadas:unknown[]=[];
+ const ctrl=crearControladoresSolicitudes({
+  crearSolicitudPago:async(...args)=>{llamadas.push(args);return {id:proyecto};},
+  revisarSolicitudPago:async()=>({id:proyecto,estado:'APROBADA'}),
+ });
+ const auth={sub:actor,organizacionId:org,roles:['CAMPO']};
+ const datos={proyectoId:proyecto,destinatarioTipo:'PROVEEDOR',destinatarioId:actor,concepto:'Materiales',monto:100};
+ assert.equal((await ejecutar(ctrl.crearSolicitud,{auth,body:{...datos,monto:-1}})).status,400);
+ assert.equal(llamadas.length,0);
+ const r=await ejecutar(ctrl.crearSolicitud,{auth,body:datos});
+ assert.equal(r.status,201);
+ assert.deepEqual(llamadas,[[auth,datos]]);
+});
+
+test('Inyección Pagos: revisión conserva rechazo del caso de uso y valida motivo',async()=>{
+ let llamadas=0;
+ const ctrl=crearControladoresSolicitudes({
+  crearSolicitudPago:async()=>({id:proyecto}),
+  revisarSolicitudPago:async()=>{llamadas++;throw new ErrorSolicitudPago(409,'Presupuesto insuficiente');},
+ });
+ const auth={sub:actor,organizacionId:org,roles:['COORDINADOR']};
+ assert.equal((await ejecutar(ctrl.revisarSolicitud,{auth,params:{id:proyecto},body:{estado:'RECHAZADA',motivo:''}})).status,400);
+ assert.equal(llamadas,0);
+ const r=await ejecutar(ctrl.revisarSolicitud,{auth,params:{id:proyecto},body:{estado:'APROBADA'}});
+ assert.equal(r.status,409);
+ assert.deepEqual(r.body,{message:'Presupuesto insuficiente'});
+ assert.equal(llamadas,1);
+});
+
+test('Inyección Pagos: confirmación valida entrega y conserva conflicto por evidencia',async()=>{
+ let llamadas=0;
+ const ctrl=crearControladoresDesembolsos({
+  registrarDesembolso:async()=>({id:proyecto,estado:'REGISTRADO'}),
+  confirmarDesembolso:async()=>{llamadas++;throw new ErrorDesembolso(409,'Falta evidencia obligatoria');},
+ });
+ const auth={sub:actor,organizacionId:org,roles:['ADMINISTRADOR']};
+ assert.equal((await ejecutar(ctrl.confirmarAbono,{auth,params:{id:proyecto},body:{}})).status,400);
+ assert.equal(llamadas,0);
+ const r=await ejecutar(ctrl.confirmarAbono,{auth,params:{id:proyecto},body:{fechaEntrega:'2020-01-01',receptor:'Receptor de prueba',observaciones:''}});
+ assert.equal(r.status,409);
+ assert.deepEqual(r.body,{message:'Falta evidencia obligatoria'});
+ assert.equal(llamadas,1);
+});
+
+test('Inyección Pagos: evidencia privada conserva cabeceras de descarga y contexto',async()=>{
+ const llamadas:unknown[]=[];
+ const datos=Buffer.from('documento de prueba');
+ const ctrl=crearControladoresEvidenciasPago({
+  cargarEvidenciaPago:async()=>({id:actor,tipo:'RECIBO_FIRMADO',mime:'application/pdf',tamano:datos.length}),
+  consultarEvidenciasPago:async()=>({evidencias:[]}),
+  descargarEvidenciaPago:async(...args)=>{llamadas.push(args);return {mime:'application/pdf',datos};},
+  eliminarEvidenciaPago:async()=>({id:actor,limpiezaPendiente:false}),
+ });
+ const auth={sub:actor,organizacionId:org,roles:['ADMINISTRADOR']};
+ const r=await ejecutar(ctrl.descargarEvidencia,{auth,params:{id:proyecto,evidenciaId:actor}});
+ assert.deepEqual(llamadas,[[auth,proyecto,actor]]);
+ assert.equal(r.headers['Cache-Control'],'private, no-store');
+ assert.equal(r.headers['X-Content-Type-Options'],'nosniff');
+ assert.equal(r.headers['Content-Type'],'application/pdf');
+ assert.deepEqual(r.body,datos);
+});
+
+test('Arquitectura Pagos: routers conservan separación de composición y persistencia',()=>{
+ for(const nombre of ['pagos','pagos-operaciones']){
+  const codigo=readFileSync(new URL('../src/modules/pagos/'+nombre+'.routes.ts',import.meta.url),'utf8');
+  assert.doesNotMatch(codigo,/databasePool|config\/database|\.query\(/,nombre);
+  assert.ok(codigo.includes('./pagos.composition.js'));
+ }
 });
