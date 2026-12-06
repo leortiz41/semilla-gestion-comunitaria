@@ -58,3 +58,10 @@ La auditoría local del backend detectó una vulnerabilidad crítica en cross-sp
 ## Evidencia de CI
 - [Ejecución #621](https://github.com/leortiz41/semilla-gestion-comunitaria/actions/runs/47641795518): commit 2181dce, corrección de prueba de arquitectura Auth y verificación HTTP adicional.
 - [Ejecución #622](https://github.com/leortiz41/semilla-gestion-comunitaria/actions/runs/47642043295): commit 015e567, instalación reproducible con npm ci en frontend y backend, compilación, pruebas y auditoría crítica aprobadas.
+
+## Auditoría de secretos — 6 de diciembre de 2026
+- Gitleaks git: 1,508 commits, aproximadamente 3.80 MB, siete alertas generic-api-key. Se revisaron los siete archivos en sus commits originales, sin publicar valores.
+- Seis alertas corresponden a datos de prueba: flujos-restantes-semana8.test.ts (13d1868), arquitectura-inicializacion-plataforma.test.ts (4b65542), pagos-roles-solicitudes.test.ts (26a6de6), plataforma-aislamiento-multitenant-integration.test.ts (16abf81), autorizacion-regresion.test.ts (37eca3c) y avances-actividad.test.ts (33be9d6). Son candidatos justificados a falsos positivos por su uso en fixtures y pruebas aisladas.
+- La séptima alerta corresponde a una contraseña de ejemplo en backend/SECURITY.md (475bb7f); ya no está en develop. Pendiente confirmar con el responsable que nunca se utilizó como credencial real o que fue rotada. No se ha suprimido ninguna alerta ni reescrito el historial.
+- git check-ignore -v backend/.env confirma exclusión por .gitignore línea 19; git ls-files -- backend/.env y git log --all --oneline -- backend/.env no devolvieron resultados. Esto acredita el estado de los refs locales consultados, no una garantía de ausencia de secretos en cualquier ruta o copia remota.
+- Gitleaks dir detecta variables sensibles en el .env local ignorado; no confundir almacenamiento local con publicación. Proteger el archivo y no compartir su contenido. Pendiente confirmar no reutilización de ejemplos, revisar nombres sensibles rastreados en todo el repositorio y repetir escaneo final.
