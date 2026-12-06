@@ -14,12 +14,13 @@ import {AuthError,type QueryRunner,type UsuarioRow,type UsuarioAutenticado,type 
 export {AuthError} from './auth.domain.js';
 export type {UsuarioAutenticado,OrganizacionAutenticada,LoginResult} from './auth.domain.js';
 import * as repo from './auth.repository.js';
+export function crearServicioAuth(conexion:typeof databasePool){
 function getPool() {
-  if (!databasePool) {
+  if (!conexion) {
     throw new AuthError(503, 'La base de datos no está configurada.');
   }
 
-  return databasePool;
+  return conexion;
 }
 
 async function loadAuthorization(usuarioId: string, runner: QueryRunner): Promise<{
@@ -90,7 +91,7 @@ function buildAccessToken(usuario: UsuarioAutenticado): string {
   });
 }
 
-export async function login(
+async function login(
   email: string,
   password: string,
   metadata: { ipAddress: string | null; userAgent: string | null },
@@ -128,7 +129,7 @@ export async function login(
   };
 }
 
-export async function refreshSession(
+async function refreshSession(
   refreshToken: string,
   metadata: { ipAddress: string | null; userAgent: string | null },
 ): Promise<LoginResult> {
@@ -201,7 +202,7 @@ export async function refreshSession(
   }
 }
 
-export async function logout(refreshToken: string | undefined, usuarioId?: string): Promise<void> {
+async function logout(refreshToken: string | undefined, usuarioId?: string): Promise<void> {
   if (!refreshToken) {
     return;
   }
@@ -216,7 +217,7 @@ export async function logout(refreshToken: string | undefined, usuarioId?: strin
   }
 }
 
-export async function getCurrentUser(usuarioId: string): Promise<UsuarioAutenticado> {
+async function getCurrentUser(usuarioId: string): Promise<UsuarioAutenticado> {
   const pool = getPool();
   const result = await repo.buscarUsuarioActual(pool,usuarioId);
 
@@ -240,7 +241,7 @@ export async function getCurrentUser(usuarioId: string): Promise<UsuarioAutentic
   return toAuthenticatedUser(row, roles, permisos);
 }
 
-export async function changePassword(
+async function changePassword(
   usuarioId: string,
   currentPassword: string,
   newPassword: string,
@@ -271,3 +272,7 @@ export async function changePassword(
     client.release();
   }
 }
+
+return {login,refreshSession,logout,getCurrentUser,changePassword};
+}
+export const {login,refreshSession,logout,getCurrentUser,changePassword}=crearServicioAuth(databasePool);
