@@ -16,3 +16,8 @@ export function crearServicioFamilias(repo:RepositorioFamilias):CasosUsoFamilias
   actualizarFamilia:(id,datos,activo,org)=>repo.editarFamilia(id,datos,activo,org),
  };
 }
+
+export type CambiarEstadoFamilia=(id:string,activo:boolean,actor:string,org:string)=>Promise<boolean>;
+export function crearServicioEstadoFamilia(persistir:CambiarEstadoFamilia):CambiarEstadoFamilia {
+ return (id,activo,actor,org)=>persistir(id,activo,actor,org);
+}

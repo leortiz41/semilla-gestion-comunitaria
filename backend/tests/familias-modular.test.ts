@@ -62,3 +62,10 @@ test('ADR-006 Familias: rutas seguras, servicios y controladores sin SQL', () =>
   assert.equal(leer('familias.service.ts').includes('.query('), false);
   assert.match(leer('familias.repository.ts'), /SELECT.*familias/s);
 });
+
+test('Familias: cambio de estado tiene ruta protegida y edición no altera estado',()=>{
+ const leer=(n:string)=>readFileSync(new URL('../src/modules/familias/'+n,import.meta.url),'utf8');
+ assert.match(leer('familias.routes.ts'),/patch\('\/:familiaId\/estado', \.\.\.gestion, actualizarEstadoFamilia\)/);
+ assert.match(leer('familias.repository.ts'),/WHERE f.id=\$1 AND f.activo=\$6/);
+ assert.match(leer('familias.repository.ts'),/CAMBIAR_ESTADO_FAMILIA/);
+});
