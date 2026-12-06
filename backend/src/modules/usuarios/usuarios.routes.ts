@@ -1,11 +1,11 @@
 import { Router } from 'express';
 import { authenticateAccessToken, requirePermission, requireRole } from '../../middleware/auth.middleware.js';
-import { obtenerRolesUsuarios, obtenerCuentasUsuarios } from './usuarios.controller.js';
-import { registrarCuentaOrganizacion } from './cuentas.controller.js';
-import { actualizarRolesUsuario } from './roles.controller.js';
-import { editarNombreCuenta, editarEmailCuenta } from './edicion-cuentas.controller.js';
-import { retirarCuentaUsuario } from './retiro-cuentas.controller.js';
-import { reemitirCredencialCuenta } from './credenciales-cuentas.controller.js';
+import { obtenerRolesUsuarios, obtenerCuentasUsuarios } from './usuarios.composition.js';
+import { registrarCuentaOrganizacion } from './usuarios.composition.js';
+import { actualizarRolesUsuario } from './usuarios.composition.js';
+import { editarNombreCuenta, editarEmailCuenta } from './usuarios.composition.js';
+import { retirarCuentaUsuario } from './usuarios.composition.js';
+import { reemitirCredencialCuenta } from './usuarios.composition.js';
 
 export const usuariosRouter = Router();
 
