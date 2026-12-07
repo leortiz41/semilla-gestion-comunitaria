@@ -1,10 +1,12 @@
 import type { RequestHandler } from 'express';
 import { prepararNuevaOrganizacion, esUuidOrganizacion } from './organizaciones.domain.js';
-import { crearOrganizacion, cambiarEstadoOrganizacion } from './organizaciones.service.js';
+import type {crearServicioOrganizaciones} from './organizaciones.service.js';
 
 const errorHttp = (error: unknown) => error instanceof Error ? error.message : 'ErrorDesconocido';
 
-export const registrarOrganizacion: RequestHandler = async (req, res) => {
+export function crearControladoresOrganizaciones(casos:ReturnType<typeof crearServicioOrganizaciones>){
+const {crearOrganizacion,cambiarEstadoOrganizacion}=casos;
+const registrarOrganizacion: RequestHandler = async (req, res) => {
   const datos = prepararNuevaOrganizacion(req.body);
   if (!datos) {
     res.status(400).json({ message: 'Nombre, slug o correo de contacto inválidos.' }); return;
@@ -21,7 +23,7 @@ export const registrarOrganizacion: RequestHandler = async (req, res) => {
   }
 };
 
-export const modificarEstadoOrganizacion: RequestHandler = async (req, res) => {
+const modificarEstadoOrganizacion: RequestHandler = async (req, res) => {
   const organizacionId = req.params.organizacionId;
   const activo = req.body?.activo;
   if (!esUuidOrganizacion(organizacionId) || typeof activo !== 'boolean') {
@@ -42,3 +44,6 @@ export const modificarEstadoOrganizacion: RequestHandler = async (req, res) => {
     res.status(500).json({ message: 'No se pudo modificar el estado de la organización.' });
   }
 };
+
+return {registrarOrganizacion,modificarEstadoOrganizacion};
+}

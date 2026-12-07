@@ -72,3 +72,36 @@ test('ADR-006 Plataforma: rutas protegidas y SQL solo en repositorios nuevos', (
   assert.match(leer('plataforma.middleware.ts'),/debeCambiarContrasena/);
   assert.match(leer('plataforma.middleware.ts'),/SUPERADMINISTRADOR/);
 });
+
+test('ADR-006 Organizaciones: servicio usa únicamente el puerto de persistencia',async()=>{
+ const {crearServicioOrganizaciones}=await import('../src/modules/plataforma/organizaciones.service.js');
+ const datos={nombre:'Prueba',slug:'prueba',emailContacto:null};
+ const llamadas:unknown[][]=[];
+ const servicio=crearServicioOrganizaciones({
+  insertarOrganizacion:async(d,actor)=>{llamadas.push([d,actor]);return {id:'org',...d,activo:true};},
+  actualizarEstadoOrganizacion:async(org,activo,actor)=>{llamadas.push([org,activo,actor]);return {estado:'ACTUALIZADA',id:org,activo};},
+ });
+ assert.deepEqual(await servicio.crearOrganizacion(datos,'actor'),{id:'org',...datos,activo:true});
+ assert.deepEqual(await servicio.cambiarEstadoOrganizacion('org',false,'actor'),{estado:'ACTUALIZADA',id:'org',activo:false});
+ assert.deepEqual(llamadas,[[datos,'actor'],['org',false,'actor']]);
+ const fuente=readFileSync(new URL('../src/modules/plataforma/organizaciones.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|\.query\(/);
+});
+test('ADR-006 Organizaciones: alta y auditoría son atómicas mediante la composición',async()=>{
+ const {crearPersistenciaOrganizaciones}=await import('../src/modules/plataforma/organizaciones.composition.js');
+ const {crearServicioOrganizaciones}=await import('../src/modules/plataforma/organizaciones.service.js');
+ const llamadas:string[]=[];
+ let fallo=false;
+ const cliente={query:async(sql:string)=>{
+  llamadas.push(sql.trim().split(/\s+/)[0]);
+  if(fallo&&sql.includes('INSERT INTO bitacora_auditoria'))throw Error('auditoria');
+  return {rows:[{id:'org',nombre:'Prueba',slug:'prueba',activo:true,emailContacto:null}]};
+ },release:()=>llamadas.push('RELEASE')};
+ const servicio=crearServicioOrganizaciones(crearPersistenciaOrganizaciones({connect:async()=>cliente} as unknown as Pool));
+ const datos={nombre:'Prueba',slug:'prueba',emailContacto:null};
+ await servicio.crearOrganizacion(datos,'actor');
+ assert.deepEqual(llamadas,['BEGIN','INSERT','INSERT','COMMIT','RELEASE']);
+ llamadas.length=0;fallo=true;
+ await assert.rejects(servicio.crearOrganizacion(datos,'actor'),/auditoria/);
+ assert.deepEqual(llamadas,['BEGIN','INSERT','INSERT','ROLLBACK','RELEASE']);
+});
