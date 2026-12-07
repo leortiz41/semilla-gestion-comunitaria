@@ -1,4 +1,6 @@
 import type { Pool } from 'pg';
+import type {ResultadoRestriccionUsuario,ResultadoRestriccionRol,DatosRestriccionUsuario,DatosRestriccionRol} from './permisos-tenant.ports.js';
+export type {ResultadoRestriccionUsuario,ResultadoRestriccionRol} from './permisos-tenant.ports.js';
 
 const rolesAsignables = ['ADMINISTRADOR','COORDINADOR','FINANZAS','CAMPO','DONANTE'];
 
@@ -24,15 +26,8 @@ export async function consultarMatrizAccesos(pool: Pool, organizacionId: string)
   return {cuentas:cuentas.rows,permisos:permisos.rows,roles:roles.rows};
 }
 
-export type ResultadoRestriccionUsuario =
-  | 'NO_DISPONIBLE' | 'RETIRADA' | 'PROTEGIDA' | 'PERMISOS_INVALIDOS' | 'OK';
-export type ResultadoRestriccionRol =
-  | 'ORGANIZACION_INACTIVA' | 'ROL_INACTIVO' | 'PERMISOS_INVALIDOS' | 'OK';
-
 /** Restricciones individuales: únicamente se quitan permisos existentes en el rol efectivo. */
-export async function actualizarRestriccionesUsuario(pool: Pool, datos: {
-  organizacionId:string; usuarioId:string; permisos:string[]; operadorId:string;
-}): Promise<ResultadoRestriccionUsuario> {
+export async function actualizarRestriccionesUsuario(pool: Pool, datos: DatosRestriccionUsuario): Promise<ResultadoRestriccionUsuario> {
   const {organizacionId:org,usuarioId:id,permisos:permitidos,operadorId}=datos;
   const client=await pool.connect();
   try {
@@ -67,9 +62,7 @@ export async function actualizarRestriccionesUsuario(pool: Pool, datos: {
 }
 
 /** Restricciones de rol por tenant: no escribe en roles_permisos global. */
-export async function actualizarRestriccionesRol(pool: Pool, datos: {
-  organizacionId:string; nombre:string; permisos:string[]; operadorId:string;
-}): Promise<ResultadoRestriccionRol> {
+export async function actualizarRestriccionesRol(pool: Pool, datos: DatosRestriccionRol): Promise<ResultadoRestriccionRol> {
   const {organizacionId:org,nombre,permisos:permitidos,operadorId}=datos;
   const client=await pool.connect();
   try {

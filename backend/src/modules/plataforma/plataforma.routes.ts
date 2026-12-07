@@ -7,7 +7,7 @@ import { obtenerCuentasPlataforma, registrarCuentaPlataforma, modificarEstadoCue
 import { modificarRolesCuentaPlataforma } from './roles-cuentas.composition.js';
 import { editarNombreCuentaPlataforma, editarEmailCuentaPlataforma, retirarCuentaPlataformaController } from './edicion-cuentas.composition.js';
 import { reemitirCredencialCuentaPlataforma } from './credenciales-cuentas.controller.js';
-import { consultarAccesosTenant, actualizarPermisosCuentaTenant, actualizarPermisosRolTenant } from './permisos-tenant.controller.js';
+import { consultarAccesosTenant, actualizarPermisosCuentaTenant, actualizarPermisosRolTenant } from './permisos-tenant.composition.js';
 
 export const plataformaRouter = Router();
 plataformaRouter.use(authenticateAccessToken, superadminActual);
