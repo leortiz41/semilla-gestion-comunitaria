@@ -3,7 +3,7 @@ import { authenticateAccessToken } from '../../middleware/auth.middleware.js';
 import { superadminActual } from './plataforma.middleware.js';
 import { obtenerDashboardPlataforma, obtenerOrganizacionesPlataforma } from './plataforma.composition.js';
 import { registrarOrganizacion, modificarEstadoOrganizacion } from './organizaciones.composition.js';
-import { obtenerCuentasPlataforma, registrarCuentaPlataforma, modificarEstadoCuentaPlataforma } from './cuentas-plataforma.controller.js';
+import { obtenerCuentasPlataforma, registrarCuentaPlataforma, modificarEstadoCuentaPlataforma } from './cuentas-plataforma.composition.js';
 import { modificarRolesCuentaPlataforma } from './roles-cuentas.controller.js';
 import { editarNombreCuentaPlataforma, editarEmailCuentaPlataforma, retirarCuentaPlataformaController } from './edicion-cuentas.controller.js';
 import { reemitirCredencialCuentaPlataforma } from './credenciales-cuentas.controller.js';
