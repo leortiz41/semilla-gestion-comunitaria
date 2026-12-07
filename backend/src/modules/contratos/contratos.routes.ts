@@ -1,6 +1,6 @@
 import {Router} from 'express';
 import {authenticateAccessToken,requireRole,requirePermission} from '../../middleware/auth.middleware.js';
-import * as c from './contratos.controller.js';
+import {controladoresContratos as c} from './contratos.composition.js';
 export const gestorContratosRouter = Router();
 gestorContratosRouter.use(
   authenticateAccessToken,

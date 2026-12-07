@@ -40,3 +40,39 @@ test('Contratos: rutas y controladores delegan persistencia y conservan permisos
  assert.match(ruta,/requirePermission\('pagos.gestionar'\)/);
  for(const endpoint of ["post('/plantillas',...escribir","put('/plantillas/:id',...escribir","post('/documentos',...escribir","put('/documentos/:id',...escribir"])assert.ok(ruta.includes(endpoint));
 });
+
+test('Contratos: servicio no depende de infraestructura y conserva el control de versiones',async()=>{
+ const {crearServicioContratos,ErrorContrato}=await import('../src/modules/contratos/contratos.service.js');
+ const fuente=readFileSync(new URL('../src/modules/contratos/contratos.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|\.query\(/);
+ const {crearDependenciasContratos}=await import('../src/modules/contratos/contratos.composition.js');
+ const llamadas:{sql:string;args?:unknown[]}[]=[];
+ const cliente={query:async(sql:string,args?:unknown[])=>{llamadas.push({sql,args});return {rows:[],rowCount:0};},release:()=>llamadas.push({sql:'RELEASE'})};
+ const servicio=crearServicioContratos(crearDependenciasContratos({connect:async()=>cliente} as unknown as Pool));
+ await assert.rejects(servicio.editarDocumento('d','org','u',3,'Contrato',doc),(error:unknown)=>error instanceof ErrorContrato&&error.status===409);
+ assert.deepEqual(llamadas[1].args?.slice(0,3),['d','org',3]);
+ assert.deepEqual(llamadas.map(x=>x.sql.trim().split(/\s+/)[0]),['BEGIN','UPDATE','ROLLBACK','RELEASE']);
+});
+test('Contratos: borrador, versión y auditoría se confirman juntos o revierten',async()=>{
+ const {crearServicioContratos}=await import('../src/modules/contratos/contratos.service.js');
+ const {crearDependenciasContratos}=await import('../src/modules/contratos/contratos.composition.js');
+ const llamadas:{sql:string;args?:unknown[]}[]=[];
+ let fallar=false;
+ const cliente={query:async(sql:string,args?:unknown[])=>{
+  llamadas.push({sql,args});
+  if(fallar&&sql.includes('INSERT INTO bitacora_auditoria'))throw Error('auditoria');
+  return {rows:[{id:'d',version:1}],rowCount:1};
+ },release:()=>llamadas.push({sql:'RELEASE'})};
+ const servicio=crearServicioContratos(crearDependenciasContratos({connect:async()=>cliente} as unknown as Pool));
+ const datos={titulo:'Contrato',contenido:doc,proyectoId:'p',proveedorId:'v'};
+ assert.deepEqual(await servicio.crearDocumento('org','u',datos),{id:'d',version:1});
+ assert.deepEqual(llamadas[1].args,['p','org']);
+ assert.deepEqual(llamadas[2].args,['v','org']);
+ assert.match(llamadas[4].sql,/INSERT INTO contratos_documento_versiones/);
+ assert.match(llamadas[5].sql,/INSERT INTO bitacora_auditoria/);
+ assert.deepEqual(llamadas.slice(-2).map(x=>x.sql),['COMMIT','RELEASE']);
+ llamadas.length=0;fallar=true;
+ await assert.rejects(servicio.crearDocumento('org','u',datos),/auditoria/);
+ assert.deepEqual(llamadas.slice(-2).map(x=>x.sql),['ROLLBACK','RELEASE']);
+ assert.ok(!llamadas.some(x=>x.sql==='COMMIT'));
+});
