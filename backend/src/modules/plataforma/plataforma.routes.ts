@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authenticateAccessToken } from '../../middleware/auth.middleware.js';
 import { superadminActual } from './plataforma.middleware.js';
-import { obtenerDashboardPlataforma, obtenerOrganizacionesPlataforma } from './plataforma.controller.js';
+import { obtenerDashboardPlataforma, obtenerOrganizacionesPlataforma } from './plataforma.composition.js';
 import { registrarOrganizacion, modificarEstadoOrganizacion } from './organizaciones.composition.js';
 import { obtenerCuentasPlataforma, registrarCuentaPlataforma, modificarEstadoCuentaPlataforma } from './cuentas-plataforma.controller.js';
 import { modificarRolesCuentaPlataforma } from './roles-cuentas.controller.js';

@@ -4,8 +4,7 @@ import { readFileSync } from 'node:fs';
 import type { Pool } from 'pg';
 import { consultarSuperadministradorVigente, consultarDashboardPlataforma,
   consultarOrganizacionesPlataforma } from '../src/modules/plataforma/plataforma.repository.js';
-import { superadministradorVigente, obtenerResumenPlataforma,
-  listarOrganizacionesPlataforma } from '../src/modules/plataforma/plataforma.service.js';
+import {crearServicioPlataformaConPool} from '../src/modules/plataforma/plataforma.composition.js';
 
 const usuarioId = '0be79f99-5b88-4c8c-a85a-2ad5f47563ed';
 
@@ -14,13 +13,13 @@ test('ADR-006 Plataforma: privilegios SUPERADMINISTRADOR vigentes en base de dat
   const pool={ query:async(sql:string,args?:unknown[])=>{
     llamadas.push({sql,args});return {rows:[{id:1}]};
   }} as unknown as Pool;
-  assert.equal(await superadministradorVigente(usuarioId,pool),true);
+  assert.equal(await crearServicioPlataformaConPool(pool).superadministradorVigente(usuarioId),true);
   assert.deepEqual(llamadas[0].args,[usuarioId]);
   assert.match(llamadas[0].sql,/r.nombre='SUPERADMINISTRADOR' AND r.activo/);
   assert.match(llamadas[0].sql,/o.activo/);
   assert.match(llamadas[0].sql,/u.id=\$1 AND u.activo/);
   const revocado={query:async()=>({rows:[]})} as unknown as Pool;
-  assert.equal(await superadministradorVigente(usuarioId,revocado),false);
+  assert.equal(await crearServicioPlataformaConPool(revocado).superadministradorVigente(usuarioId),false);
 });
 
 test('ADR-006 Plataforma: métricas y organizaciones conservan SQL, exclusiones y límite', async () => {
@@ -46,7 +45,7 @@ test('ADR-006 Plataforma: agregados respetan números y cuentas suspendidas', as
       comunidades:0,proyectos:1,evidencias:0},
   ];
   const pool={query:async()=>({rows:organizaciones})} as unknown as Pool;
-  const resumen=await obtenerResumenPlataforma(pool);
+  const resumen=await crearServicioPlataformaConPool(pool).obtenerResumenPlataforma();
   assert.deepEqual(resumen.totales,{
     organizaciones:2,activas:1,suspendidas:1,usuariosVigentes:5,
     usuariosActivos:2,usuariosRetirados:3,comunidades:4,proyectos:6,evidencias:6,
@@ -57,7 +56,7 @@ test('ADR-006 Plataforma: agregados respetan números y cuentas suspendidas', as
 test('ADR-006 Plataforma: listado preserva la respuesta de organizaciones', async () => {
   const rows=[{id:'a',nombre:'Comunidad A'}];
   const pool={query:async()=>({rows})} as unknown as Pool;
-  assert.equal(await listarOrganizacionesPlataforma(pool),rows);
+  assert.equal(await crearServicioPlataformaConPool(pool).listarOrganizacionesPlataforma(),rows);
 });
 
 test('ADR-006 Plataforma: rutas protegidas y SQL solo en repositorios nuevos', () => {
@@ -104,4 +103,26 @@ test('ADR-006 Organizaciones: alta y auditoría son atómicas mediante la compos
  llamadas.length=0;fallo=true;
  await assert.rejects(servicio.crearOrganizacion(datos,'actor'),/auditoria/);
  assert.deepEqual(llamadas,['BEGIN','INSERT','INSERT','ROLLBACK','RELEASE']);
+});
+
+test('ADR-006 Plataforma: servicio depende solo del contrato y agrega métricas sin infraestructura',async()=>{
+ const {crearServicioPlataforma}=await import('../src/modules/plataforma/plataforma.service.js');
+ const filas=[{id:'a',activo:true,usuariosVigentes:'3',proyectos:2}];
+ const servicio=crearServicioPlataforma({
+  consultarSuperadministradorVigente:async()=>({rows:[]}),
+  consultarDashboardPlataforma:async()=>({rows:filas}),
+  consultarOrganizacionesPlataforma:async()=>({rows:filas}),
+ });
+ const resumen=await servicio.obtenerResumenPlataforma();
+ assert.equal(resumen.totales.organizaciones,1);
+ assert.equal(resumen.totales.usuariosVigentes,3);
+ assert.equal(resumen.totales.proyectos,2);
+ assert.equal(await servicio.listarOrganizacionesPlataforma(),filas);
+ const fuente=readFileSync(new URL('../src/modules/plataforma/plataforma.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|\.query\(/);
+});
+test('ADR-006 Plataforma: servicio sin persistencia falla de forma explícita',async()=>{
+ const {crearServicioPlataforma}=await import('../src/modules/plataforma/plataforma.service.js');
+ await assert.rejects(crearServicioPlataforma(null).obtenerResumenPlataforma(),/Gestión de plataforma no disponible/);
+ await assert.rejects(crearServicioPlataforma(null).listarOrganizacionesPlataforma(),/Gestión de plataforma no disponible/);
 });
