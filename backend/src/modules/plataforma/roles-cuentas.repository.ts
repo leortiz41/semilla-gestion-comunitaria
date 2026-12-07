@@ -1,16 +1,12 @@
 import type { Pool } from 'pg';
 
-export type ResultadoCambioRolesPlataforma =
-  | { estado: 'CUENTA_INACTIVA' }
-  | { estado: 'CUENTA_PROTEGIDA' }
-  | { estado: 'ULTIMO_ADMINISTRADOR' }
-  | { estado: 'ROLES_NO_DISPONIBLES' }
-  | { estado: 'ACTUALIZADO'; roles: string[] };
+import type {ResultadoCambioRolesPlataforma,DatosCambioRolesPlataforma} from './roles-cuentas.ports.js';
+export type {ResultadoCambioRolesPlataforma} from './roles-cuentas.ports.js';
 
 /** Bloquea la organización para serializar cambios de administradores y audita la operación. */
 export async function cambiarRolesDesdePlataforma(
   pool: Pool,
-  datos: { organizacionId: string; usuarioId: string; roles: string[]; operadorId: string },
+  datos: DatosCambioRolesPlataforma,
 ): Promise<ResultadoCambioRolesPlataforma> {
   const { organizacionId, usuarioId, roles, operadorId } = datos;
   const client = await pool.connect();

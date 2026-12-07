@@ -86,3 +86,26 @@ test('ADR-006 Plataforma roles y credenciales: rutas conservan middleware global
   assert.match(credenciales,/reemitirCredencialTemporalAdministrador/);
   assert.match(credenciales,/permitirOtrosRoles: true/);
 });
+
+test('ADR-006 Plataforma roles: servicio independiente de infraestructura conserva contexto y resultado',async()=>{
+ const {crearServicioRolesCuentasPlataforma}=await import('../src/modules/plataforma/roles-cuentas.service.js');
+ const llamadas:unknown[]=[];
+ const servicio=crearServicioRolesCuentasPlataforma({
+  cambiarRolesDesdePlataforma:async(d)=>{llamadas.push(d);return {estado:'ULTIMO_ADMINISTRADOR'};},
+ });
+ assert.deepEqual(await servicio.actualizarRolesDesdePlataforma(datos),{estado:'ULTIMO_ADMINISTRADOR'});
+ assert.deepEqual(llamadas,[datos]);
+ assert.throws(()=>crearServicioRolesCuentasPlataforma(null).actualizarRolesDesdePlataforma(datos),/Gestión de plataforma no disponible/);
+ const fuente=readFileSync(new URL('../src/modules/plataforma/roles-cuentas.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|\.query\(/);
+});
+test('ADR-006 Plataforma roles: composición mantiene transacciones y protección del último administrador',async()=>{
+ const {crearServicioRolesCuentasPlataforma}=await import('../src/modules/plataforma/roles-cuentas.service.js');
+ const {crearPersistenciaRolesCuentas}=await import('../src/modules/plataforma/roles-cuentas.composition.js');
+ const d=fakeDB({ultimo:true});
+ const servicio=crearServicioRolesCuentasPlataforma(crearPersistenciaRolesCuentas(d.pool));
+ assert.equal((await servicio.actualizarRolesDesdePlataforma(datos)).estado,'ULTIMO_ADMINISTRADOR');
+ assert.equal(d.llamadas.at(-1)?.sql,'ROLLBACK');
+ assert.equal(d.liberaciones(),1);
+ assert.equal(d.llamadas.some(c=>c.sql.includes('DELETE FROM usuarios_roles')),false);
+});

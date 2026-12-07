@@ -4,7 +4,7 @@ import { superadminActual } from './plataforma.middleware.js';
 import { obtenerDashboardPlataforma, obtenerOrganizacionesPlataforma } from './plataforma.composition.js';
 import { registrarOrganizacion, modificarEstadoOrganizacion } from './organizaciones.composition.js';
 import { obtenerCuentasPlataforma, registrarCuentaPlataforma, modificarEstadoCuentaPlataforma } from './cuentas-plataforma.composition.js';
-import { modificarRolesCuentaPlataforma } from './roles-cuentas.controller.js';
+import { modificarRolesCuentaPlataforma } from './roles-cuentas.composition.js';
 import { editarNombreCuentaPlataforma, editarEmailCuentaPlataforma, retirarCuentaPlataformaController } from './edicion-cuentas.composition.js';
 import { reemitirCredencialCuentaPlataforma } from './credenciales-cuentas.controller.js';
 import { consultarAccesosTenant, actualizarPermisosCuentaTenant, actualizarPermisosRolTenant } from './permisos-tenant.controller.js';
