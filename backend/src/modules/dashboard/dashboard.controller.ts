@@ -1,7 +1,10 @@
 import type {RequestHandler} from 'express';
-import {obtenerResumenDashboard,obtenerEstadisticasDashboard,obtenerFiltrosDashboard,obtenerPreferenciasDashboard,guardarPreferenciasDashboard,type SeleccionDashboard} from './dashboard.service.js';
+import type {crearServicioDashboard} from './dashboard.service.js';
+import type {SeleccionDashboard} from './dashboard.domain.js';
 import {validarConfiguracionDashboard} from './dashboard.domain.js';
-export const resumen:RequestHandler=async(req,res)=>{
+export function crearControladoresDashboard(casos:ReturnType<typeof crearServicioDashboard>){
+const {obtenerResumenDashboard,obtenerEstadisticasDashboard,obtenerFiltrosDashboard,obtenerPreferenciasDashboard,guardarPreferenciasDashboard}=casos;
+const resumen:RequestHandler=async(req,res)=>{
     try {
       if (!req.auth?.organizacionId) {
         res.status(401).json({ message: 'La sesión no contiene una organización válida.' });
@@ -17,7 +20,7 @@ export const resumen:RequestHandler=async(req,res)=>{
       });
     }
 };
-export const estadisticas:RequestHandler=async(req,res)=>{
+const estadisticas:RequestHandler=async(req,res)=>{
     try {
       if (!req.auth?.organizacionId || req.auth.roles.includes('DONANTE')) {
         res.status(403).json({ message: 'Las estadísticas institucionales requieren acceso administrativo.' });
@@ -49,7 +52,7 @@ export const estadisticas:RequestHandler=async(req,res)=>{
       res.status(500).json({ message: 'No fue posible obtener las estadísticas del Dashboard.' });
     }
 };
-export const filtros:RequestHandler=async(req,res)=>{
+const filtros:RequestHandler=async(req,res)=>{
     try {
       if (!req.auth?.organizacionId || req.auth.roles.includes('DONANTE')) {
         res.status(403).json({ message: 'El catálogo del Dashboard requiere acceso administrativo.' });
@@ -61,7 +64,7 @@ export const filtros:RequestHandler=async(req,res)=>{
       res.status(500).json({ message: 'No fue posible obtener los filtros del Dashboard.' });
     }
 };
-export const leerPreferencias:RequestHandler=async(req,res)=>{
+const leerPreferencias:RequestHandler=async(req,res)=>{
   try {
     if (!req.auth?.organizacionId || req.auth.roles.includes('DONANTE')) {
       res.status(403).json({ message: 'Acceso administrativo requerido.' }); return;
@@ -72,7 +75,7 @@ export const leerPreferencias:RequestHandler=async(req,res)=>{
     res.status(500).json({ message: 'No fue posible cargar las preferencias del Dashboard.' });
   }
 };
-export const guardarPreferencias:RequestHandler=async(req,res)=>{
+const guardarPreferencias:RequestHandler=async(req,res)=>{
   try {
     if (!req.auth?.organizacionId || req.auth.roles.includes('DONANTE')) {
       res.status(403).json({ message: 'Acceso administrativo requerido.' }); return;
@@ -88,3 +91,6 @@ export const guardarPreferencias:RequestHandler=async(req,res)=>{
     res.status(500).json({ message: 'No fue posible guardar las preferencias del Dashboard.' });
   }
 };
+
+return {resumen,estadisticas,filtros,leerPreferencias,guardarPreferencias};
+}
