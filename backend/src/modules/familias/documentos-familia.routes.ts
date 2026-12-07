@@ -1,6 +1,6 @@
 import {Router} from 'express';
 import {authenticateAccessToken,requirePermission,requireRole} from '../../middleware/auth.middleware.js';
-import {categorias,listar,descargar,revisar} from './documentos-familia.controller.js';
+import {categorias,listar,descargar,revisar} from './documentos-familia.composition.js';
 export {categoriasDocumentales} from './documentos-familia.domain.js';
 export const documentosFamiliaRouter = Router();
 documentosFamiliaRouter.use(
