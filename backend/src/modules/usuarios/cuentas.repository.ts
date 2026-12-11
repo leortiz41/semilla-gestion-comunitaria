@@ -1,4 +1,6 @@
 import type { Pool, PoolClient } from 'pg';
+import type {AltaCuenta} from './usuarios.ports.js';
+export type {AltaCuenta} from './usuarios.ports.js';
 
 export async function verificarAdministradorActual(
   pool: Pool, usuarioId: string, organizacionId: string,
@@ -21,14 +23,7 @@ export async function obtenerRolesActivos(roles: string[], client: PoolClient) {
   return rows as { id: string; nombre: string }[];
 }
 
-export interface AltaCuenta {
-  email: string;
-  roles: string[];
-  nombreVisible: string;
-  hash: string;
-  organizacionId: string;
-  administradorId: string;
-}
+
 
 /** Escritura atómica del usuario, sus roles, perfil y bitácora. */
 export async function insertarCuentaOrganizacion(pool: Pool, datos: AltaCuenta) {

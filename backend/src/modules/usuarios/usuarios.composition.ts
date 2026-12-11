@@ -2,7 +2,8 @@ import { databasePool } from '../../config/database.js';
 import { crearControladoresCredencialesCuentas } from './credenciales-cuentas.controller.js';
 import * as servicio0 from './credenciales-cuentas.service.js';
 import { crearControladoresCuentas } from './cuentas.controller.js';
-import * as servicio1 from './cuentas.service.js';
+import {crearServicioCuentas} from './cuentas.service.js';
+import {verificarAdministradorActual, insertarCuentaOrganizacion} from './cuentas.repository.js';
 import { crearControladoresEdicionCuentas } from './edicion-cuentas.controller.js';
 import * as servicio2 from './edicion-cuentas.service.js';
 import { crearControladoresRetiroCuentas } from './retiro-cuentas.controller.js';
@@ -21,13 +22,18 @@ export function componerServicioUsuarios(db: Pool) {
   });
 }
 
+export function componerServicioCuentas(db: Pool) {
+  return crearServicioCuentas({
+    verificarAdministradorActual: (usuarioId, organizacionId) => verificarAdministradorActual(db, usuarioId, organizacionId),
+    insertarCuentaOrganizacion: (datos) => insertarCuentaOrganizacion(db, datos),
+  });
+}
+
 const db=databasePool;
 export const { reemitirCredencialCuenta } = crearControladoresCredencialesCuentas(db ? {
   reemitirCredencialDeCuenta: (...args) => servicio0.reemitirCredencialDeCuenta(...args, db),
 } : null);
-export const { registrarCuentaOrganizacion } = crearControladoresCuentas(db ? {
-  crearCuentaOrganizacion: (...args) => servicio1.crearCuentaOrganizacion(...args, db),
-} : null);
+export const { registrarCuentaOrganizacion } = crearControladoresCuentas(db ? componerServicioCuentas(db) : null);
 export const { editarNombreCuenta, editarEmailCuenta } = crearControladoresEdicionCuentas(db ? {
   cambiarEmailCuenta: (...args) => servicio2.cambiarEmailCuenta(...args, db),
   cambiarNombreCuenta: (...args) => servicio2.cambiarNombreCuenta(...args, db),

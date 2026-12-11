@@ -4,8 +4,28 @@ type SinConexion<F> = F extends (...args:infer A)=>infer R ? Required<A> extends
 export interface CasosUsoCredencialesCuentas {
   reemitirCredencialDeCuenta: SinConexion<typeof import('./credenciales-cuentas.service.js').reemitirCredencialDeCuenta>;
 }
+export interface DatosCuentaOrganizacion {
+  email: string;
+  roles: string[];
+  nombreVisible: string;
+}
+
+export interface AltaCuenta extends DatosCuentaOrganizacion {
+  hash: string;
+  organizacionId: string;
+  administradorId: string;
+}
+
+export interface PersistenciaAltaCuenta {
+  verificarAdministradorActual(usuarioId: string, organizacionId: string): Promise<boolean>;
+  insertarCuentaOrganizacion(datos: AltaCuenta): Promise<Record<string, unknown>>;
+}
+
 export interface CasosUsoCuentas {
-  crearCuentaOrganizacion: SinConexion<typeof import('./cuentas.service.js').crearCuentaOrganizacion>;
+  crearCuentaOrganizacion(datos: DatosCuentaOrganizacion, administradorId: string, organizacionId: string): Promise<{
+    cuenta: Record<string, unknown>;
+    contrasenaTemporal: string;
+  }>;
 }
 export interface CasosUsoEdicionCuentas {
   cambiarEmailCuenta: SinConexion<typeof import('./edicion-cuentas.service.js').cambiarEmailCuenta>;

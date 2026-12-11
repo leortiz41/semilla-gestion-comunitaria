@@ -385,3 +385,29 @@ test('ADR-006 Usuarios: composición conserva consultas parametrizadas y exclusi
  const fuente=readFileSync(new URL('../src/modules/usuarios/usuarios.service.ts',import.meta.url),'utf8');
  assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|from ['"]pg['"]|\.query\(/);
 });
+
+test('ADR-006 Usuarios cuentas: administrador inactivo impide persistir una cuenta',async()=>{
+ const {crearServicioCuentas,AdministradorInactivoError}=await import('../src/modules/usuarios/cuentas.service.js');
+ const llamadas:unknown[][]=[];
+ const servicio=crearServicioCuentas({
+  verificarAdministradorActual:async(...args)=>{llamadas.push(args);return false;},
+  insertarCuentaOrganizacion:async()=>{assert.fail('No debe insertar cuentas');},
+ });
+ await assert.rejects(servicio.crearCuentaOrganizacion({email:'prueba@example.org',roles:['CAMPO'],nombreVisible:'Nombre Prueba'},actor,org),AdministradorInactivoError);
+ assert.deepEqual(llamadas,[[actor,org]]);
+ const fuente=readFileSync(new URL('../src/modules/usuarios/cuentas.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|from ['"]pg['"]|\.query\(/);
+});
+
+test('ADR-006 Usuarios cuentas: composición conserva verificación institucional del administrador',async()=>{
+ const {componerServicioCuentas}=await import('../src/modules/usuarios/usuarios.composition.js');
+ const {AdministradorInactivoError}=await import('../src/modules/usuarios/cuentas.service.js');
+ const llamadas:{sql:string;params?:unknown[]}[]=[];
+ const db={query:async(sql:string,params?:unknown[])=>{llamadas.push({sql,params});return {rows:[]};}};
+ const servicio=componerServicioCuentas(db as unknown as import('pg').Pool);
+ await assert.rejects(servicio.crearCuentaOrganizacion({email:'prueba@example.org',roles:['CAMPO'],nombreVisible:'Nombre Prueba'},actor,org),AdministradorInactivoError);
+ assert.equal(llamadas.length,1);
+ assert.deepEqual(llamadas[0].params,[actor,org]);
+ assert.match(llamadas[0].sql,/u\.organizacion_id=\$2/);
+ assert.match(llamadas[0].sql,/r\.nombre='ADMINISTRADOR'/);
+});
