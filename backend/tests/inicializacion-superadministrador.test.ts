@@ -4,12 +4,13 @@ import { test } from 'node:test';
 import { PGlite } from '@electric-sql/pglite';
 import {
   ErrorInicializacion,
-  crearSuperadministradorInicial,
   CORREO_SUPERADMINISTRADOR_INICIAL,
-  estadoInicializacionSuperadministrador,
   secretoDeInstalacionValido,
   type ConjuntoConexionesInicializacion,
 } from '../src/modules/plataforma/inicializacion.service.js';
+
+import {componerServicioInicializacion} from '../src/modules/plataforma/inicializacion.composition.js';
+const {crearSuperadministradorInicial,estadoInicializacionSuperadministrador}=componerServicioInicializacion(()=>({conexiones:null}));
 
 const secreto = 'secreto-de-instalacion-de-prueba-con-32-caracteres';
 
@@ -111,4 +112,16 @@ test('inicialización gráfica limita intentos fallidos y compara secretos sin e
   } finally {
     await db.close();
   }
+});
+
+test('ADR-006 Inicialización: sin conexión configurada el asistente no está disponible',async()=>{
+ const servicio=componerServicioInicializacion(()=>({conexiones:null}));
+ assert.deepEqual(await servicio.estadoInicializacionSuperadministrador(),{disponible:false});
+ await assert.rejects(servicio.crearSuperadministradorInicial(entrada()),(error:unknown)=>error instanceof ErrorInicializacion && error.codigoEstado===503);
+});
+test('ADR-006 Inicialización: servicio no importa configuración PostgreSQL ni repositorio concreto',async()=>{
+ const fuente=await readFile(new URL('../src/modules/plataforma/inicializacion.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|from ['"]pg['"]|\.repository\.js|process\.env/);
+ const rutas=await readFile(new URL('../src/modules/plataforma/inicializacion.routes.ts',import.meta.url),'utf8');
+ assert.match(rutas,/\.\/inicializacion\.composition\.js/);
 });

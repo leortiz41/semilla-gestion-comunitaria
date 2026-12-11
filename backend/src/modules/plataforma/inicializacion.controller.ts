@@ -1,9 +1,6 @@
 import type { Request, Response, RequestHandler } from 'express';
-import {
-  ErrorInicializacion,
-  crearSuperadministradorInicial,
-  estadoInicializacionSuperadministrador,
-} from './inicializacion.service.js';
+import {ErrorInicializacion} from './inicializacion.domain.js';
+import type {crearServicioInicializacion} from './inicializacion.service.js';
 
 function metadatosSolicitud(req: Request) {
   return {
@@ -27,12 +24,14 @@ function enviarError(res: Response, error: unknown): void {
   res.status(500).json({ message: 'No fue posible completar la configuración inicial.' });
 }
 
-export const estado:RequestHandler=async(_req,res)=>{
+export function crearControladoresInicializacion(casos:ReturnType<typeof crearServicioInicializacion>){
+const {estadoInicializacionSuperadministrador,crearSuperadministradorInicial}=casos;
+const estado:RequestHandler=async(_req,res)=>{
   const estado = await estadoInicializacionSuperadministrador();
   res.set('Cache-Control', 'no-store');
   res.json(estado);
 };
-export const crear:RequestHandler=async(req,res)=>{
+const crear:RequestHandler=async(req,res)=>{
   if (!esSolicitudSegura(req)) {
     res.status(400).json({ message: 'La configuración inicial requiere una conexión segura.' });
     return;
@@ -50,3 +49,6 @@ export const crear:RequestHandler=async(req,res)=>{
     enviarError(res, error);
   }
 };
+
+return {estado,crear};
+}
