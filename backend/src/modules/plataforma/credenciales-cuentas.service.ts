@@ -1,14 +1,14 @@
-import type { Pool } from 'pg';
-import { databasePool } from '../../config/database.js';
-import { reemitirCredencialTemporalAdministrador } from '../../shared/credenciales/credenciales.service.js';
+import type {EmisionCredencialesPlataforma} from './credenciales-cuentas.ports.js';
 
 /** Reutiliza la política transaccional existente: no expone contraseñas anteriores. */
-export function reemitirCredencialDesdePlataforma(
-  organizacionId: string, usuarioId: string, superadministradorId: string,
-  pool: Pool | null = databasePool,
-) {
-  if (!pool) throw new Error('Gestión de plataforma no disponible.');
-  return reemitirCredencialTemporalAdministrador(
-    { organizacionId, usuarioId, superadministradorId, permitirOtrosRoles: true }, pool,
-  );
+export function crearServicioCredencialesCuentasPlataforma(emision: EmisionCredencialesPlataforma | null) {
+  function reemitirCredencialDesdePlataforma(
+    organizacionId: string, usuarioId: string, superadministradorId: string,
+  ) {
+    if (!emision) throw new Error('Gestión de plataforma no disponible.');
+    return emision.reemitirCredencialTemporalAdministrador(
+      { organizacionId, usuarioId, superadministradorId, permitirOtrosRoles: true },
+    );
+  }
+  return {reemitirCredencialDesdePlataforma};
 }

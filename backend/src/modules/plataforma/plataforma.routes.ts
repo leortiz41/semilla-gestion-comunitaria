@@ -6,7 +6,7 @@ import { registrarOrganizacion, modificarEstadoOrganizacion } from './organizaci
 import { obtenerCuentasPlataforma, registrarCuentaPlataforma, modificarEstadoCuentaPlataforma } from './cuentas-plataforma.composition.js';
 import { modificarRolesCuentaPlataforma } from './roles-cuentas.composition.js';
 import { editarNombreCuentaPlataforma, editarEmailCuentaPlataforma, retirarCuentaPlataformaController } from './edicion-cuentas.composition.js';
-import { reemitirCredencialCuentaPlataforma } from './credenciales-cuentas.controller.js';
+import { reemitirCredencialCuentaPlataforma } from './credenciales-cuentas.composition.js';
 import { consultarAccesosTenant, actualizarPermisosCuentaTenant, actualizarPermisosRolTenant } from './permisos-tenant.composition.js';
 
 export const plataformaRouter = Router();

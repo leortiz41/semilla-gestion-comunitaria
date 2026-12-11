@@ -109,3 +109,20 @@ test('ADR-006 Plataforma roles: composición mantiene transacciones y protecció
  assert.equal(d.liberaciones(),1);
  assert.equal(d.llamadas.some(c=>c.sql.includes('DELETE FROM usuarios_roles')),false);
 });
+
+test('ADR-006 Plataforma credenciales: servicio conserva contexto y política sin infraestructura',async()=>{
+ const {crearServicioCredencialesCuentasPlataforma}=await import('../src/modules/plataforma/credenciales-cuentas.service.js');
+ const llamadas:unknown[]=[];
+ const respuesta={cuenta:{id:usuarioId,email:'prueba@example.org',activo:true,debeCambiarContrasena:true,roles:['CAMPO']},contrasenaTemporal:'solo-prueba'};
+ const servicio=crearServicioCredencialesCuentasPlataforma({
+  reemitirCredencialTemporalAdministrador:async(entrada)=>{llamadas.push(entrada);return respuesta;},
+ });
+ assert.equal(await servicio.reemitirCredencialDesdePlataforma(organizacionId,usuarioId,operadorId),respuesta);
+ assert.deepEqual(llamadas,[{organizacionId,usuarioId,superadministradorId:operadorId,permitirOtrosRoles:true}]);
+ const fuente=readFileSync(new URL('../src/modules/plataforma/credenciales-cuentas.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|from ['"]pg['"]|\.query\(/);
+});
+test('ADR-006 Plataforma credenciales: sin infraestructura disponible falla sin emitir credencial',async()=>{
+ const {crearServicioCredencialesCuentasPlataforma}=await import('../src/modules/plataforma/credenciales-cuentas.service.js');
+ assert.throws(()=>crearServicioCredencialesCuentasPlataforma(null).reemitirCredencialDesdePlataforma(organizacionId,usuarioId,operadorId),/Gestión de plataforma no disponible/);
+});
