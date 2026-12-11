@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "referencia": "62a9f5ef5722a822f20e31ea6191a8ba0be4eb0d",
+  "excepciones": {
+    "serviciosConPool": [
+      {
+        "archivo": "backend/src/modules/auth/auth.service.ts",
+        "detalle": "../../config/database.js",
+        "motivo": "Migración incremental de servicios",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      },
+      {
+        "archivo": "backend/src/modules/usuarios/edicion-cuentas.service.ts",
+        "detalle": "../../config/database.js",
+        "motivo": "Migración incremental de servicios",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      },
+      {
+        "archivo": "backend/src/modules/usuarios/retiro-cuentas.service.ts",
+        "detalle": "../../config/database.js",
+        "motivo": "Migración incremental de servicios",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      },
+      {
+        "archivo": "backend/src/modules/usuarios/roles.service.ts",
+        "detalle": "../../config/database.js",
+        "motivo": "Migración incremental de servicios",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      },
+      {
+        "archivo": "backend/src/modules/usuarios/accesos.service.ts",
+        "detalle": "../../config/database.js",
+        "motivo": "Migración incremental de servicios",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      },
+      {
+        "archivo": "backend/src/modules/usuarios/credenciales-cuentas.service.ts",
+        "detalle": "../../config/database.js",
+        "motivo": "Migración incremental de servicios",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      }
+    ],
+    "sqlFueraRepositorio": [
+      {
+        "archivo": "backend/src/scripts/create-admin.ts",
+        "detalle": "SELECT id FROM usuarios",
+        "motivo": "Script administrativo existente; evaluar encapsulación de persistencia",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      },
+      {
+        "archivo": "backend/src/scripts/create-admin.ts",
+        "detalle": "SELECT id FROM roles",
+        "motivo": "Script administrativo existente; evaluar encapsulación de persistencia",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      },
+      {
+        "archivo": "backend/src/scripts/create-admin.ts",
+        "detalle": "SELECT id FROM organizaciones",
+        "motivo": "Script administrativo existente; evaluar encapsulación de persistencia",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      },
+      {
+        "archivo": "backend/src/scripts/create-admin.ts",
+        "detalle": "SELECT 1 FROM usuarios",
+        "motivo": "Script administrativo existente; evaluar encapsulación de persistencia",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      },
+      {
+        "archivo": "backend/src/scripts/create-admin.ts",
+        "detalle": "INSERT INTO usuarios (email,",
+        "motivo": "Script administrativo existente; evaluar encapsulación de persistencia",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      },
+      {
+        "archivo": "backend/src/scripts/create-admin.ts",
+        "detalle": "INSERT INTO usuarios_roles (usuario_id,",
+        "motivo": "Script administrativo existente; evaluar encapsulación de persistencia",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      },
+      {
+        "archivo": "backend/src/scripts/test-database.ts",
+        "detalle": "SELECT current_database() AS database_name,",
+        "motivo": "Diagnóstico explícito de infraestructura",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      },
+      {
+        "archivo": "backend/src/config/database.ts",
+        "detalle": "SELECT 1",
+        "motivo": "Comprobación de salud de infraestructura",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      }
+    ],
+    "dependenciasEntreModulos": [
+      {
+        "archivo": "frontend/src/modulos/evidencias/PaginaEvidencias.tsx",
+        "detalle": "frontend/src/modulos/proyectos/FotografiasAvance.tsx",
+        "motivo": "Migrar a contrato público o componente compartido",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      },
+      {
+        "archivo": "frontend/src/modulos/proyectos/SeguimientoDonante.tsx",
+        "detalle": "frontend/src/modulos/mapa-impacto/PaginaMapaDonante.tsx",
+        "motivo": "Migrar a composición de aplicación o interfaz pública",
+        "responsable": "Mantenimiento SEMILLA",
+        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
+      }
+    ]
+  }
+}
