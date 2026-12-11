@@ -350,3 +350,38 @@ test('Familias: registro y asignaciones no importan infraestructura PostgreSQL',
   assert.doesNotMatch(fuente,/databasePool|config\/database|\.query\(|from ['"]pg['"]/);
  }
 });
+
+test('ADR-006 Usuarios: consultas mediante puertos preservan catálogo y tenant',async()=>{
+ const {crearServicioUsuarios}=await import('../src/modules/usuarios/usuarios.service.js');
+ const {crearControladoresUsuarios}=await import('../src/modules/usuarios/usuarios.controller.js');
+ const llamadas:string[]=[];
+ const roles=[{nombre:'CAMPO',activo:true,permisos:[]}];
+ const cuentas=[{id:actor,email:'prueba@example.org'}];
+ const servicio=crearServicioUsuarios({
+  consultarCatalogoRoles:async()=>({rows:roles}),
+  consultarCuentasOrganizacion:async(tenant)=>{llamadas.push(tenant);return {rows:cuentas};},
+ });
+ assert.deepEqual(await servicio.listarRolesDisponibles(),roles);
+ const ctrl=crearControladoresUsuarios(servicio);
+ const r=await ejecutar(ctrl.obtenerCuentasUsuarios,{auth:{organizacionId:org},body:{organizacionId:'otra'}});
+ assert.equal(r.status,200);
+ assert.deepEqual(r.body,{cuentas});
+ assert.equal(r.headers['Cache-Control'],'no-store');
+ assert.deepEqual(llamadas,[org]);
+ assert.equal((await ejecutar(crearControladoresUsuarios(null).obtenerCuentasUsuarios,{})).status,503);
+});
+
+test('ADR-006 Usuarios: composición conserva consultas parametrizadas y exclusión de cuentas globales',async()=>{
+ const {componerServicioUsuarios}=await import('../src/modules/usuarios/usuarios.composition.js');
+ const llamadas:{sql:string;params?:unknown[]}[]=[];
+ const db={query:async(sql:string,params?:unknown[])=>{llamadas.push({sql,params});return {rows:[]};}};
+ const servicio=componerServicioUsuarios(db as unknown as import('pg').Pool);
+ assert.deepEqual(await servicio.listarRolesDisponibles(),[]);
+ assert.deepEqual(await servicio.listarCuentasOrganizacion(org),[]);
+ assert.equal(llamadas.length,2);
+ assert.deepEqual(llamadas[1].params,[org]);
+ assert.match(llamadas[1].sql,/u\.organizacion_id=\$1/);
+ assert.match(llamadas[1].sql,/SUPERADMINISTRADOR/);
+ const fuente=readFileSync(new URL('../src/modules/usuarios/usuarios.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|from ['"]pg['"]|\.query\(/);
+});

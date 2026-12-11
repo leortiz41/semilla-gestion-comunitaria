@@ -17,7 +17,12 @@ export interface CasosUsoRetiroCuentas {
 export interface CasosUsoRoles {
   cambiarRolesUsuario: SinConexion<typeof import('./roles.service.js').cambiarRolesUsuario>;
 }
+export interface PersistenciaConsultasUsuarios {
+  consultarCatalogoRoles(): Promise<{rows: Record<string, unknown>[]}>;
+  consultarCuentasOrganizacion(organizacionId: string): Promise<{rows: Record<string, unknown>[]}>;
+}
+
 export interface CasosUsoUsuarios {
-  listarRolesDisponibles: SinConexion<typeof import('./usuarios.service.js').listarRolesDisponibles>;
-  listarCuentasOrganizacion: SinConexion<typeof import('./usuarios.service.js').listarCuentasOrganizacion>;
+  listarRolesDisponibles(): Promise<Record<string, unknown>[]>;
+  listarCuentasOrganizacion(organizacionId: string): Promise<Record<string, unknown>[]>;
 }

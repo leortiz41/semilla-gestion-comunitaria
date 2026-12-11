@@ -10,7 +10,16 @@ import * as servicio3 from './retiro-cuentas.service.js';
 import { crearControladoresRoles } from './roles.controller.js';
 import * as servicio4 from './roles.service.js';
 import { crearControladoresUsuarios } from './usuarios.controller.js';
-import * as servicio5 from './usuarios.service.js';
+import { crearServicioUsuarios } from './usuarios.service.js';
+import { consultarCatalogoRoles, consultarCuentasOrganizacion } from './usuarios.repository.js';
+import type { Pool } from 'pg';
+
+export function componerServicioUsuarios(db: Pool) {
+  return crearServicioUsuarios({
+    consultarCatalogoRoles: () => consultarCatalogoRoles(db),
+    consultarCuentasOrganizacion: (organizacionId) => consultarCuentasOrganizacion(db, organizacionId),
+  });
+}
 
 const db=databasePool;
 export const { reemitirCredencialCuenta } = crearControladoresCredencialesCuentas(db ? {
@@ -29,7 +38,4 @@ export const { retirarCuentaUsuario } = crearControladoresRetiroCuentas(db ? {
 export const { actualizarRolesUsuario } = crearControladoresRoles(db ? {
   cambiarRolesUsuario: (...args) => servicio4.cambiarRolesUsuario(...args, db),
 } : null);
-export const { obtenerRolesUsuarios, obtenerCuentasUsuarios } = crearControladoresUsuarios(db ? {
-  listarRolesDisponibles: (...args) => servicio5.listarRolesDisponibles(...args, db),
-  listarCuentasOrganizacion: (...args) => servicio5.listarCuentasOrganizacion(...args, db),
-} : null);
+export const { obtenerRolesUsuarios, obtenerCuentasUsuarios } = crearControladoresUsuarios(db ? componerServicioUsuarios(db) : null);
