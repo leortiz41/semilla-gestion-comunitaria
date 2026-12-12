@@ -39,3 +39,33 @@ test('Accesos: router exige rol administrador y permiso de gestión',()=>{
  assert.match(ruta,/requirePermission\('usuarios.gestionar'\)/);
  assert.doesNotMatch(ruta+controlador,/databasePool|\.query\(/);
 });
+
+test('ADR-006 Accesos: servicio sin infraestructura rechaza indisponibilidad',async()=>{
+ const {crearServicioAccesos,ErrorAcceso}=await import('../src/modules/usuarios/accesos.service.js');
+ const servicio=crearServicioAccesos(null);
+ await assert.rejects(servicio.configuracion('org','actor'),e=>e instanceof ErrorAcceso&&e.status===503);
+ const fuente=readFileSync(new URL('../src/modules/usuarios/accesos.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|['"]pg['"]|\.query\(/);
+});
+
+test('ADR-006 Accesos: composición conserva rechazo de administrador no autorizado y rollback',async()=>{
+ const {componerServicioAccesos}=await import('../src/modules/usuarios/accesos.composition.js');
+ const {ErrorAcceso}=await import('../src/modules/usuarios/accesos.service.js');
+ const llamadas:{sql:string;args?:unknown[]}[]=[];
+ let liberaciones=0;
+ const db={connect:async()=>({
+  query:async(sql:string,args?:unknown[])=>{
+   llamadas.push({sql,args});
+   const rows=sql.includes('FROM organizaciones')?[{id:'org'}]:[];
+   return {rows,rowCount:rows.length};
+  },
+  release:()=>{liberaciones++;},
+ })} as unknown as Pool;
+ await assert.rejects(componerServicioAccesos(db).estadoCuenta('org','actor','usuario',false),e=>e instanceof ErrorAcceso&&e.status===403);
+ assert.equal(llamadas[0].sql,'BEGIN');
+ assert.deepEqual(llamadas[1].args,['org']);
+ assert.deepEqual(llamadas[2].args,['actor','org']);
+ assert.equal(llamadas.at(-1)?.sql,'ROLLBACK');
+ assert.equal(llamadas.some(c=>/^\s*(INSERT|UPDATE|DELETE)\b/i.test(c.sql)),false);
+ assert.equal(liberaciones,1);
+});
