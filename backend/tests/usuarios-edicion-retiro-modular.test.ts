@@ -131,3 +131,29 @@ test('ADR-006 Usuarios: rutas sin SQL directo y permisos intactos', () => {
     assert.equal(s.includes('.query('),false,file);
   }
 });
+
+test('ADR-006 Retiro: servicio independiente conserva actor, organización y resultado',async()=>{
+ const {crearServicioRetiroCuentas}=await import('../src/modules/usuarios/retiro-cuentas.service.js');
+ const llamadas:unknown[][]=[];
+ const servicio=crearServicioRetiroCuentas({
+  retirarCuentaOrganizacion:async(...args)=>{llamadas.push(args);return {estado:'ULTIMO_ADMINISTRADOR'};},
+ });
+ assert.deepEqual(await servicio.retirarCuenta(user,admin,org),{estado:'ULTIMO_ADMINISTRADOR'});
+ assert.deepEqual(llamadas,[[user,admin,org]]);
+ const fuente=readFileSync(new URL('../src/modules/usuarios/retiro-cuentas.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|from ['"]pg['"]|\.query\(/);
+});
+
+test('ADR-006 Retiro: composición conserva protección del último administrador y rollback',async()=>{
+ const {componerServicioRetiroCuentas}=await import('../src/modules/usuarios/usuarios.composition.js');
+ const d=fakeDb({roles:['ADMINISTRADOR'],otrosAdmins:0});
+ const servicio=componerServicioRetiroCuentas(d.pool);
+ assert.deepEqual(await servicio.retirarCuenta(user,admin,org),{estado:'ULTIMO_ADMINISTRADOR'});
+ assert.equal(d.consultas[0].sql,'BEGIN');
+ assert.deepEqual(d.consultas[1].valores,[org]);
+ assert.deepEqual(d.consultas[2].valores,[admin,org]);
+ assert.deepEqual(d.consultas[3].valores,[user,org]);
+ assert.equal(d.consultas.at(-1)?.sql,'ROLLBACK');
+ assert.equal(d.consultas.some(c=>/^\s*(INSERT|UPDATE|DELETE)\b/i.test(c.sql)),false);
+ assert.equal(d.liberaciones(),1);
+});

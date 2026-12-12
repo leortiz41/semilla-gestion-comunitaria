@@ -42,8 +42,20 @@ export interface CasosUsoEdicionCuentas {
   cambiarNombreCuenta(usuarioId: string, nombreVisible: string, administradorId: string, organizacionId: string): Promise<ResultadoEdicionCuenta>;
   cambiarEmailCuenta(usuarioId: string, email: string, administradorId: string, organizacionId: string): Promise<ResultadoEdicionCuenta>;
 }
+export type ResultadoRetiroCuenta =
+  | { estado: 'ADMINISTRACION_NO_AUTORIZADA' }
+  | { estado: 'NO_ENCONTRADO' }
+  | { estado: 'CUENTA_PROTEGIDA' }
+  | { estado: 'YA_RETIRADA' }
+  | { estado: 'ULTIMO_ADMINISTRADOR' }
+  | { estado: 'RETIRADA'; id: string };
+
+export interface PersistenciaRetiroCuentas {
+  retirarCuentaOrganizacion(usuarioId: string, administradorId: string, organizacionId: string): Promise<ResultadoRetiroCuenta>;
+}
+
 export interface CasosUsoRetiroCuentas {
-  retirarCuenta: SinConexion<typeof import('./retiro-cuentas.service.js').retirarCuenta>;
+  retirarCuenta(usuarioId: string, administradorId: string, organizacionId: string): Promise<ResultadoRetiroCuenta>;
 }
 export interface CasosUsoRoles {
   cambiarRolesUsuario: SinConexion<typeof import('./roles.service.js').cambiarRolesUsuario>;
