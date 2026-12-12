@@ -9,13 +9,6 @@
         "motivo": "Migración incremental de servicios",
         "responsable": "Mantenimiento SEMILLA",
         "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
-      },
-      {
-        "archivo": "backend/src/modules/usuarios/credenciales-cuentas.service.ts",
-        "detalle": "../../config/database.js",
-        "motivo": "Migración incremental de servicios",
-        "responsable": "Mantenimiento SEMILLA",
-        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
       }
     ],
     "sqlFueraRepositorio": [

@@ -1,6 +1,7 @@
 import { databasePool } from '../../config/database.js';
 import { crearControladoresCredencialesCuentas } from './credenciales-cuentas.controller.js';
-import * as servicio0 from './credenciales-cuentas.service.js';
+import {crearServicioCredencialesCuentas} from './credenciales-cuentas.service.js';
+import {reemitirCredencialTemporalAdministrador} from '../../shared/credenciales/credenciales.service.js';
 import { crearControladoresCuentas } from './cuentas.controller.js';
 import {crearServicioCuentas} from './cuentas.service.js';
 import {verificarAdministradorActual, insertarCuentaOrganizacion} from './cuentas.repository.js';
@@ -51,10 +52,15 @@ export function componerServicioRolesUsuarios(db: Pool) {
   });
 }
 
+export function componerServicioCredencialesCuentas(db: Pool) {
+  return crearServicioCredencialesCuentas({
+    verificarAdministradorActual: (usuarioId, organizacionId) => verificarAdministradorActual(db, usuarioId, organizacionId),
+    reemitirCredencialTemporalAdministrador: entrada => reemitirCredencialTemporalAdministrador(entrada, db),
+  });
+}
+
 const db=databasePool;
-export const { reemitirCredencialCuenta } = crearControladoresCredencialesCuentas(db ? {
-  reemitirCredencialDeCuenta: (...args) => servicio0.reemitirCredencialDeCuenta(...args, db),
-} : null);
+export const { reemitirCredencialCuenta } = crearControladoresCredencialesCuentas(db ? componerServicioCredencialesCuentas(db) : null);
 export const { registrarCuentaOrganizacion } = crearControladoresCuentas(db ? componerServicioCuentas(db) : null);
 export const { editarNombreCuenta, editarEmailCuenta } = crearControladoresEdicionCuentas(db ? componerServicioEdicionCuentas(db) : null);
 export const { retirarCuentaUsuario } = crearControladoresRetiroCuentas(db ? componerServicioRetiroCuentas(db) : null);

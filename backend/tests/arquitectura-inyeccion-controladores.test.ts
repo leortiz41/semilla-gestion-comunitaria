@@ -450,3 +450,30 @@ test('ADR-006 Usuarios edición: composición conserva rechazo institucional y r
  }
  assert.equal(liberaciones,2);
 });
+
+test('ADR-006 Usuarios credenciales: servicio independiente rechaza administrador no autorizado sin emitir',async()=>{
+ const {crearServicioCredencialesCuentas}=await import('../src/modules/usuarios/credenciales-cuentas.service.js');
+ const llamadas:unknown[][]=[];
+ const servicio=crearServicioCredencialesCuentas({
+  verificarAdministradorActual:async(...args)=>{llamadas.push(args);return false;},
+  reemitirCredencialTemporalAdministrador:async()=>{assert.fail('No debe emitir credenciales');},
+ });
+ assert.equal(await servicio.reemitirCredencialDeCuenta(org,proyecto,actor),null);
+ assert.deepEqual(llamadas,[[actor,org]]);
+ const fuente=readFileSync(new URL('../src/modules/usuarios/credenciales-cuentas.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|from ['"]pg['"]|\.query\(/);
+});
+
+test('ADR-006 Usuarios credenciales: composición verifica administrador y tenant antes de abrir transacción',async()=>{
+ const {componerServicioCredencialesCuentas}=await import('../src/modules/usuarios/usuarios.composition.js');
+ const llamadas:{sql:string;params?:unknown[]}[]=[];
+ const db={
+  query:async(sql:string,params?:unknown[])=>{llamadas.push({sql,params});return {rows:[]};},
+  connect:async()=>{assert.fail('No debe abrir transacción');},
+ } as unknown as import('pg').Pool;
+ assert.equal(await componerServicioCredencialesCuentas(db).reemitirCredencialDeCuenta(org,proyecto,actor),null);
+ assert.equal(llamadas.length,1);
+ assert.deepEqual(llamadas[0].params,[actor,org]);
+ assert.match(llamadas[0].sql,/u\.organizacion_id=\$2/);
+ assert.match(llamadas[0].sql,/r\.nombre='ADMINISTRADOR'/);
+});

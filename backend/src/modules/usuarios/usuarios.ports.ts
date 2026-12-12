@@ -1,8 +1,22 @@
-// Contratos de casos de uso sin conexión de persistencia.
-// El último parámetro de los servicios existentes es la conexión opcional.
-type SinConexion<F> = F extends (...args:infer A)=>infer R ? Required<A> extends [...infer P,unknown] ? (...args:P)=>R : never : never;
+import type {CuentaConCredencialTemporal} from '../../shared/credenciales/credenciales.domain.js';
+
+export interface ResultadoCredencialCuenta {
+  cuenta: CuentaConCredencialTemporal;
+  contrasenaTemporal: string;
+}
+
+export interface DependenciasCredencialesCuentas {
+  verificarAdministradorActual(usuarioId: string, organizacionId: string): Promise<boolean>;
+  reemitirCredencialTemporalAdministrador(entrada: {
+    organizacionId: string;
+    usuarioId: string;
+    superadministradorId: string;
+    permitirOtrosRoles: boolean;
+  }): Promise<ResultadoCredencialCuenta>;
+}
+
 export interface CasosUsoCredencialesCuentas {
-  reemitirCredencialDeCuenta: SinConexion<typeof import('./credenciales-cuentas.service.js').reemitirCredencialDeCuenta>;
+  reemitirCredencialDeCuenta(organizacionId: string, usuarioId: string, administradorId: string): Promise<ResultadoCredencialCuenta | null>;
 }
 export interface DatosCuentaOrganizacion {
   email: string;
