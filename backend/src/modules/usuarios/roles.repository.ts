@@ -1,12 +1,8 @@
 import type { Pool } from 'pg';
 import { obtenerRolesActivos, verificarAdministradorActual } from './cuentas.repository.js';
 
-export type ResultadoCambioRoles =
-  | { estado: 'NO_ENCONTRADO' }
-  | { estado: 'CUENTA_PROTEGIDA' }
-  | { estado: 'ADMINISTRACION_NO_AUTORIZADA' }
-  | { estado: 'ULTIMO_ADMINISTRADOR' }
-  | { estado: 'ACTUALIZADO'; roles: string[] };
+import type {ResultadoCambioRoles} from './usuarios.ports.js';
+export type {ResultadoCambioRoles} from './usuarios.ports.js';
 
 /** Conserva el bloqueo de la organización y las restricciones de roles originales. */
 export async function actualizarRolesCuenta(

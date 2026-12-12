@@ -93,3 +93,28 @@ test('ADR-006 Usuarios: las rutas de escritura delegan a controladores sin SQL',
     assert.equal(source.includes('.query('),false,p);
   }
 });
+
+test('ADR-006 Roles: servicio independiente conserva actor, tenant, roles y resultado',async()=>{
+ const {crearServicioRolesUsuarios}=await import('../src/modules/usuarios/roles.service.js');
+ const llamadas:unknown[][]=[];
+ const servicio=crearServicioRolesUsuarios({
+  actualizarRolesCuenta:async(...args)=>{llamadas.push(args);return {estado:'ULTIMO_ADMINISTRADOR'};},
+ });
+ assert.deepEqual(await servicio.cambiarRolesUsuario(usuario,['COORDINADOR'],admin,org),{estado:'ULTIMO_ADMINISTRADOR'});
+ assert.deepEqual(llamadas,[[usuario,['COORDINADOR'],admin,org]]);
+ const fuente=readFileSync(new URL('../src/modules/usuarios/roles.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|from ['"]pg['"]|\.query\(/);
+});
+
+test('ADR-006 Roles: composición conserva bloqueo institucional y protección del último administrador',async()=>{
+ const {componerServicioRolesUsuarios}=await import('../src/modules/usuarios/usuarios.composition.js');
+ const d=simular({ultimo:true});
+ const servicio=componerServicioRolesUsuarios(d.pool);
+ assert.deepEqual(await servicio.cambiarRolesUsuario(usuario,['COORDINADOR'],admin,org),{estado:'ULTIMO_ADMINISTRADOR'});
+ assert.equal(d.consultas[0].sql,'BEGIN');
+ assert.deepEqual(d.consultas[1].args,[org]);
+ assert.deepEqual(d.consultas[2].args,[usuario,org]);
+ assert.equal(d.consultas.at(-1)?.sql,'ROLLBACK');
+ assert.equal(d.consultas.some(c=>/^\s*(INSERT|UPDATE|DELETE)\b/i.test(c.sql)),false);
+ assert.equal(d.liberaciones(),1);
+});

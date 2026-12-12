@@ -11,7 +11,8 @@ import { crearControladoresRetiroCuentas } from './retiro-cuentas.controller.js'
 import {crearServicioRetiroCuentas} from './retiro-cuentas.service.js';
 import {retirarCuentaOrganizacion} from './retiro-cuentas.repository.js';
 import { crearControladoresRoles } from './roles.controller.js';
-import * as servicio4 from './roles.service.js';
+import {crearServicioRolesUsuarios} from './roles.service.js';
+import {actualizarRolesCuenta} from './roles.repository.js';
 import { crearControladoresUsuarios } from './usuarios.controller.js';
 import { crearServicioUsuarios } from './usuarios.service.js';
 import { consultarCatalogoRoles, consultarCuentasOrganizacion } from './usuarios.repository.js';
@@ -44,6 +45,12 @@ export function componerServicioRetiroCuentas(db: Pool) {
   });
 }
 
+export function componerServicioRolesUsuarios(db: Pool) {
+  return crearServicioRolesUsuarios({
+    actualizarRolesCuenta: (...args) => actualizarRolesCuenta(db, ...args),
+  });
+}
+
 const db=databasePool;
 export const { reemitirCredencialCuenta } = crearControladoresCredencialesCuentas(db ? {
   reemitirCredencialDeCuenta: (...args) => servicio0.reemitirCredencialDeCuenta(...args, db),
@@ -51,7 +58,5 @@ export const { reemitirCredencialCuenta } = crearControladoresCredencialesCuenta
 export const { registrarCuentaOrganizacion } = crearControladoresCuentas(db ? componerServicioCuentas(db) : null);
 export const { editarNombreCuenta, editarEmailCuenta } = crearControladoresEdicionCuentas(db ? componerServicioEdicionCuentas(db) : null);
 export const { retirarCuentaUsuario } = crearControladoresRetiroCuentas(db ? componerServicioRetiroCuentas(db) : null);
-export const { actualizarRolesUsuario } = crearControladoresRoles(db ? {
-  cambiarRolesUsuario: (...args) => servicio4.cambiarRolesUsuario(...args, db),
-} : null);
+export const { actualizarRolesUsuario } = crearControladoresRoles(db ? componerServicioRolesUsuarios(db) : null);
 export const { obtenerRolesUsuarios, obtenerCuentasUsuarios } = crearControladoresUsuarios(db ? componerServicioUsuarios(db) : null);

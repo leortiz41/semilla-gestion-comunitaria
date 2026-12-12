@@ -57,8 +57,19 @@ export interface PersistenciaRetiroCuentas {
 export interface CasosUsoRetiroCuentas {
   retirarCuenta(usuarioId: string, administradorId: string, organizacionId: string): Promise<ResultadoRetiroCuenta>;
 }
+export type ResultadoCambioRoles =
+  | { estado: 'NO_ENCONTRADO' }
+  | { estado: 'CUENTA_PROTEGIDA' }
+  | { estado: 'ADMINISTRACION_NO_AUTORIZADA' }
+  | { estado: 'ULTIMO_ADMINISTRADOR' }
+  | { estado: 'ACTUALIZADO'; roles: string[] };
+
+export interface PersistenciaRolesUsuarios {
+  actualizarRolesCuenta(usuarioId: string, roles: string[], administradorId: string, organizacionId: string): Promise<ResultadoCambioRoles>;
+}
+
 export interface CasosUsoRoles {
-  cambiarRolesUsuario: SinConexion<typeof import('./roles.service.js').cambiarRolesUsuario>;
+  cambiarRolesUsuario(usuarioId: string, roles: string[], administradorId: string, organizacionId: string): Promise<ResultadoCambioRoles>;
 }
 export interface PersistenciaConsultasUsuarios {
   consultarCatalogoRoles(): Promise<{rows: Record<string, unknown>[]}>;
