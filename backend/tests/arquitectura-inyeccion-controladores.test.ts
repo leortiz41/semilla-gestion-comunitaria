@@ -411,3 +411,42 @@ test('ADR-006 Usuarios cuentas: composición conserva verificación instituciona
  assert.match(llamadas[0].sql,/u\.organizacion_id=\$2/);
  assert.match(llamadas[0].sql,/r\.nombre='ADMINISTRADOR'/);
 });
+
+test('ADR-006 Usuarios edición: servicio conserva actor, tenant y resultados sin infraestructura',async()=>{
+ const {crearServicioEdicionCuentas}=await import('../src/modules/usuarios/edicion-cuentas.service.js');
+ const llamadas:unknown[][]=[];
+ const servicio=crearServicioEdicionCuentas({
+  actualizarNombreCuenta:async(...args)=>{llamadas.push(args);return {estado:'CUENTA_PROTEGIDA'};},
+  actualizarEmailCuenta:async(...args)=>{llamadas.push(args);return {estado:'NO_ENCONTRADO'};},
+ });
+ assert.deepEqual(await servicio.cambiarNombreCuenta(proyecto,'Nombre Prueba',actor,org),{estado:'CUENTA_PROTEGIDA'});
+ assert.deepEqual(await servicio.cambiarEmailCuenta(proyecto,'prueba@example.org',actor,org),{estado:'NO_ENCONTRADO'});
+ assert.deepEqual(llamadas,[[proyecto,'Nombre Prueba',actor,org],[proyecto,'prueba@example.org',actor,org]]);
+ const fuente=readFileSync(new URL('../src/modules/usuarios/edicion-cuentas.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|from ['"]pg['"]|\.query\(/);
+});
+
+test('ADR-006 Usuarios edición: composición conserva rechazo institucional y rollback',async()=>{
+ const {componerServicioEdicionCuentas}=await import('../src/modules/usuarios/usuarios.composition.js');
+ const llamadas:{sql:string;params?:unknown[]}[]=[];
+ let liberaciones=0;
+ const db={connect:async()=>({
+  query:async(sql:string,params?:unknown[])=>{
+   llamadas.push({sql,params});
+   const rows=sql.includes('FROM organizaciones')?[{id:org}]:[];
+   return {rows,rowCount:rows.length};
+  },
+  release:()=>{liberaciones++;},
+ })};
+ const servicio=componerServicioEdicionCuentas(db as unknown as import('pg').Pool);
+ for(const ejecutar of [()=>servicio.cambiarNombreCuenta(proyecto,'Nombre Prueba',actor,org),()=>servicio.cambiarEmailCuenta(proyecto,'prueba@example.org',actor,org)]){
+  llamadas.length=0;
+  assert.deepEqual(await ejecutar(),{estado:'ADMINISTRACION_NO_AUTORIZADA'});
+  assert.equal(llamadas[0].sql,'BEGIN');
+  assert.deepEqual(llamadas[1].params,[org]);
+  assert.deepEqual(llamadas[2].params,[actor,org]);
+  assert.equal(llamadas.at(-1)?.sql,'ROLLBACK');
+  assert.equal(llamadas.some(c=>/^\s*(INSERT|UPDATE|DELETE)\b/i.test(c.sql)),false);
+ }
+ assert.equal(liberaciones,2);
+});

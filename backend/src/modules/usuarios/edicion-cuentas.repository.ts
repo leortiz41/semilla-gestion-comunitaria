@@ -1,10 +1,7 @@
 import type { Pool } from 'pg';
 
-export type ResultadoEdicionCuenta =
-  | { estado: 'ADMINISTRACION_NO_AUTORIZADA' }
-  | { estado: 'NO_ENCONTRADO' }
-  | { estado: 'CUENTA_PROTEGIDA' }
-  | { estado: 'ACTUALIZADO' };
+import type {ResultadoEdicionCuenta} from './usuarios.ports.js';
+export type {ResultadoEdicionCuenta} from './usuarios.ports.js';
 
 /** Conserva la transacción y la auditoría de la actualización del nombre visible. */
 export async function actualizarNombreCuenta(

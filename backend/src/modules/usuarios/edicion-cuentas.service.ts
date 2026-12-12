@@ -1,19 +1,12 @@
-import type { Pool } from 'pg';
-import { databasePool } from '../../config/database.js';
-import { actualizarEmailCuenta, actualizarNombreCuenta } from './edicion-cuentas.repository.js';
+import type {CasosUsoEdicionCuentas, PersistenciaEdicionCuentas} from './usuarios.ports.js';
 
-export function cambiarNombreCuenta(
-  usuarioId: string, nombreVisible: string, administradorId: string, organizacionId: string,
-  pool: Pool | null = databasePool,
-) {
-  if (!pool) throw new Error('Base de datos no disponible.');
-  return actualizarNombreCuenta(pool, usuarioId, nombreVisible, administradorId, organizacionId);
-}
-
-export function cambiarEmailCuenta(
-  usuarioId: string, email: string, administradorId: string, organizacionId: string,
-  pool: Pool | null = databasePool,
-) {
-  if (!pool) throw new Error('Base de datos no disponible.');
-  return actualizarEmailCuenta(pool, usuarioId, email, administradorId, organizacionId);
+export function crearServicioEdicionCuentas(persistencia: PersistenciaEdicionCuentas): CasosUsoEdicionCuentas {
+  return {
+    cambiarNombreCuenta(usuarioId, nombreVisible, administradorId, organizacionId) {
+      return persistencia.actualizarNombreCuenta(usuarioId, nombreVisible, administradorId, organizacionId);
+    },
+    cambiarEmailCuenta(usuarioId, email, administradorId, organizacionId) {
+      return persistencia.actualizarEmailCuenta(usuarioId, email, administradorId, organizacionId);
+    },
+  };
 }

@@ -27,9 +27,20 @@ export interface CasosUsoCuentas {
     contrasenaTemporal: string;
   }>;
 }
+export type ResultadoEdicionCuenta =
+  | { estado: 'ADMINISTRACION_NO_AUTORIZADA' }
+  | { estado: 'NO_ENCONTRADO' }
+  | { estado: 'CUENTA_PROTEGIDA' }
+  | { estado: 'ACTUALIZADO' };
+
+export interface PersistenciaEdicionCuentas {
+  actualizarNombreCuenta(usuarioId: string, nombreVisible: string, administradorId: string, organizacionId: string): Promise<ResultadoEdicionCuenta>;
+  actualizarEmailCuenta(usuarioId: string, email: string, administradorId: string, organizacionId: string): Promise<ResultadoEdicionCuenta>;
+}
+
 export interface CasosUsoEdicionCuentas {
-  cambiarEmailCuenta: SinConexion<typeof import('./edicion-cuentas.service.js').cambiarEmailCuenta>;
-  cambiarNombreCuenta: SinConexion<typeof import('./edicion-cuentas.service.js').cambiarNombreCuenta>;
+  cambiarNombreCuenta(usuarioId: string, nombreVisible: string, administradorId: string, organizacionId: string): Promise<ResultadoEdicionCuenta>;
+  cambiarEmailCuenta(usuarioId: string, email: string, administradorId: string, organizacionId: string): Promise<ResultadoEdicionCuenta>;
 }
 export interface CasosUsoRetiroCuentas {
   retirarCuenta: SinConexion<typeof import('./retiro-cuentas.service.js').retirarCuenta>;
