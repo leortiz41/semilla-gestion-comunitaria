@@ -4,6 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { origenesPermitidos, origenPermitido } from './security/origenes.js';
 import { checkDatabaseConnection } from './config/database.js';
+import { crearHealthRouter } from './health.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { perfilRouter } from './modules/perfil/perfil.routes.js';
 import { comunidadesRouter } from './modules/comunidades/comunidades.routes.js';
@@ -76,21 +77,7 @@ app.use('/api/pagos', pagosOperacionesRouter);
 app.use('/api/pagos', pagosRouter);
 app.use('/api/mapa-impacto', mapaImpactoRouter);
 
-app.get('/api/health', async (_req, res) => {
-  const database = await checkDatabaseConnection();
-  const databaseAvailable = database.status === 'connected';
-  const status = databaseAvailable ? 'ok' : 'degraded';
-  const httpStatus = databaseAvailable ? 200 : 503;
-
-  res.set('Cache-Control', 'no-store');
-  res.status(httpStatus).json({
-    status,
-    app: 'Semilla',
-    environment: process.env.NODE_ENV ?? 'development',
-    database,
-    timestamp: new Date().toISOString(),
-  });
-});
+app.use(crearHealthRouter(checkDatabaseConnection));
 
 app.get('/', (_req, res) => {
   res.json({
