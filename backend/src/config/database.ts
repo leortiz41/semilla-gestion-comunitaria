@@ -32,8 +32,8 @@ export async function checkDatabaseConnection(): Promise<{
   const startedAt = Date.now();
 
   try {
-    const consulta = { text: 'SELECT 1', query_timeout: 5_000 };
-    await databasePool.query(consulta);
+    // Limitar solo la comprobación de salud, sin cambiar las consultas del negocio.
+    await databasePool.query('SELECT 1');
 
     return {
       status: 'connected',
