@@ -4,7 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { origenesPermitidos, origenPermitido } from './security/origenes.js';
 import { checkDatabaseConnection } from './config/database.js';
-import { crearHealthRouter } from './health.routes.js';
+import { crearHealthRouter } from './modules/health/health.routes.js';
 import { authRouter } from './modules/auth/auth.routes.js';
 import { perfilRouter } from './modules/perfil/perfil.routes.js';
 import { comunidadesRouter } from './modules/comunidades/comunidades.routes.js';

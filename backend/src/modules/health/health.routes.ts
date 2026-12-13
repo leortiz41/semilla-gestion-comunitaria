@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import type { DatabaseHealthStatus } from './config/database.js';
+import type { DatabaseHealthStatus } from '../../config/database.js';
 
 type DatabaseHealth = { status: DatabaseHealthStatus; latencyMs?: number };
 type CheckDatabase = () => Promise<DatabaseHealth>;

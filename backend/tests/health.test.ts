@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import express from 'express';
 import { once } from 'node:events';
 import type { AddressInfo } from 'node:net';
-import { crearHealthRouter } from '../src/health.routes.js';
+import { crearHealthRouter } from '../src/modules/health/health.routes.js';
 import type { DatabaseHealthStatus } from '../src/config/database.js';
 
 type Resultado = { status: DatabaseHealthStatus; latencyMs?: number };
