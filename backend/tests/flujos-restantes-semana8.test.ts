@@ -17,8 +17,7 @@ import {crearRouterFamilias} from '../src/modules/familias/familias.routes.js';
 import {crearRouterPerfilesFamilia} from '../src/modules/familias/perfiles-familia.routes.js';
 import {crearRouterAsignacionesFamilia} from '../src/modules/familias/asignaciones-familias.routes.js';
 import {crearRouterIntegrantesFamilia} from '../src/modules/familias/integrantes-familia.routes.js';
-import {crearControladoresIntegrantes} from '../src/modules/familias/integrantes-familia.controller.js';
-import {crearServicioIntegrantes} from '../src/modules/familias/integrantes-familia.service.js';
+import {componerIntegrantes} from '../src/modules/familias/integrantes-familia.composition.js';
 import {componerDonantes} from '../src/modules/donantes/donantes.composition.js';
 import {crearRouterDonantes} from '../src/modules/donantes/donantes.routes.js';
 import {actualizarRestriccionesUsuario} from '../src/modules/plataforma/permisos-tenant.repository.js';
@@ -57,7 +56,7 @@ test('Semana 8: recorridos HTTP de usuarios, familias y donantes',async t=>{
   app.use('/api/auth',crearRouterAuth(auth,crearControladoresAuth(crearServicioAuth(pool))));
   app.use('/api/donantes',crearRouterDonantes(auth,componerDonantes(pool)));
   app.use('/api/familias',crearRouterAsignacionesFamilia(auth,familias));
-  app.use('/api/familias',crearRouterIntegrantesFamilia(auth,crearControladoresIntegrantes(crearServicioIntegrantes(pool))));
+  app.use('/api/familias',crearRouterIntegrantesFamilia(auth,componerIntegrantes(pool)));
   app.use('/api/familias',crearRouterPerfilesFamilia(auth,familias));
   app.use('/api/familias',crearRouterFamilias(auth,familias));
   server.on('request',app);

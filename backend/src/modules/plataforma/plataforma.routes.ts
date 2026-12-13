@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import { authenticateAccessToken } from '../../middleware/auth.middleware.js';
 import { superadminActual } from './plataforma.middleware.js';
-import { obtenerDashboardPlataforma, obtenerOrganizacionesPlataforma } from './plataforma.controller.js';
-import { registrarOrganizacion, modificarEstadoOrganizacion } from './organizaciones.controller.js';
-import { obtenerCuentasPlataforma, registrarCuentaPlataforma, modificarEstadoCuentaPlataforma } from './cuentas-plataforma.controller.js';
-import { modificarRolesCuentaPlataforma } from './roles-cuentas.controller.js';
-import { editarNombreCuentaPlataforma, editarEmailCuentaPlataforma, retirarCuentaPlataformaController } from './edicion-cuentas.controller.js';
-import { reemitirCredencialCuentaPlataforma } from './credenciales-cuentas.controller.js';
-import { consultarAccesosTenant, actualizarPermisosCuentaTenant, actualizarPermisosRolTenant } from './permisos-tenant.controller.js';
+import { obtenerDashboardPlataforma, obtenerOrganizacionesPlataforma } from './plataforma.composition.js';
+import { registrarOrganizacion, modificarEstadoOrganizacion } from './organizaciones.composition.js';
+import { obtenerCuentasPlataforma, registrarCuentaPlataforma, modificarEstadoCuentaPlataforma } from './cuentas-plataforma.composition.js';
+import { modificarRolesCuentaPlataforma } from './roles-cuentas.composition.js';
+import { editarNombreCuentaPlataforma, editarEmailCuentaPlataforma, retirarCuentaPlataformaController } from './edicion-cuentas.composition.js';
+import { reemitirCredencialCuentaPlataforma } from './credenciales-cuentas.composition.js';
+import { consultarAccesosTenant, actualizarPermisosCuentaTenant, actualizarPermisosRolTenant } from './permisos-tenant.composition.js';
 
 export const plataformaRouter = Router();
 plataformaRouter.use(authenticateAccessToken, superadminActual);

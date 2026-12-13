@@ -1,9 +1,10 @@
 import {Router} from 'express';
 import {authenticateAccessToken,requirePermission,requireRole} from '../../middleware/auth.middleware.js';
-import * as controladoresIntegrantes from './integrantes-familia.controller.js';
+import {controladoresIntegrantes} from './integrantes-familia.composition.js';
+import type {crearControladoresIntegrantes} from './integrantes-familia.controller.js';
 export {datosIntegrante,validarIntegrante} from './integrantes-familia.domain.js';
 import type {RequestHandler} from 'express';
-export function crearRouterIntegrantesFamilia(autenticacion:RequestHandler=authenticateAccessToken,controladores:ReturnType<typeof controladoresIntegrantes.crearControladoresIntegrantes>=controladoresIntegrantes){
+export function crearRouterIntegrantesFamilia(autenticacion:RequestHandler=authenticateAccessToken,controladores:ReturnType<typeof crearControladoresIntegrantes>=controladoresIntegrantes){
 const {listar,parentescos,grados,crearGrado,registrar,editar,salida}=controladores;
 const integrantesFamiliaRouter = Router();
 integrantesFamiliaRouter.use(

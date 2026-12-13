@@ -73,7 +73,7 @@ export function crearControladoresFamilias(casos:CasosUsoFamilias|null){
     try {
       if (!casos) { res.status(503).json({ message: 'Base de datos no disponible.' }); return; }
       const rowCount = await casos.actualizarFamilia(req.params.familiaId, datos, activo, req.auth!.organizacionId);
-      if (!rowCount) { res.status(404).json({ message: 'Familia o comunidad no disponible.' }); return; }
+      if (!rowCount) { res.status(404).json({ message: 'Familia o comunidad no disponible, o el estado cambió. Recarga el expediente.' }); return; }
       res.sendStatus(204);
     } catch (error) {
       console.error('Error actualizando familia:', error);
@@ -81,4 +81,17 @@ export function crearControladoresFamilias(casos:CasosUsoFamilias|null){
     }
   };
   return {listarComunidadesPermitidas,listarExpedientesFamiliares,consultarExpedienteFamiliar,registrarFamilia,modificarFamilia};
+}
+
+export function crearControladorEstadoFamilia(cambiar:import('./familias.service.js').CambiarEstadoFamilia|null):RequestHandler {
+ return async(req,res)=>{
+  const id=req.params.familiaId,activo=req.body?.activo;
+  if(!esUuid(id)||typeof activo!=='boolean'){res.status(400).json({message:'Familia o estado no válido.'});return;}
+  if(!req.auth?.organizacionId||!req.auth.sub){res.status(401).json({message:'Sesión sin organización.'});return;}
+  if(!cambiar){res.status(503).json({message:'Base de datos no disponible.'});return;}
+  try{
+   if(!await cambiar(id,activo,req.auth.sub,req.auth.organizacionId)){res.status(404).json({message:'Familia no encontrada.'});return;}
+   res.sendStatus(204);
+  }catch(error){console.error('Error cambiando estado familiar:',error);res.status(500).json({message:'No fue posible cambiar el estado.'});}
+ };
 }

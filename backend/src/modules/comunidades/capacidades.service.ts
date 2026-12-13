@@ -1,6 +1,3 @@
-import type { Pool } from 'pg';
-import { databasePool } from '../../config/database.js';
-import { consultarCapacidadesEnRepositorio, guardarCapacidadesEnRepositorio } from './capacidades.repository.js';
 import { ErrorExpediente } from '../../domain/expediente.js';
 
 export interface CapacidadesComunidad {
@@ -51,15 +48,13 @@ export function validarCapacidades(valor: unknown): CapacidadesComunidad {
     potencialProductivo: texto('potencialProductivo'),
   };
 }
-export function obtenerCapacidades(
-  org: string, id: string, pool: Pool | null = databasePool,
-): Promise<CapacidadesComunidad | null> {
-  return consultarCapacidadesEnRepositorio(org, id, pool);
+export interface RepositorioCapacidades {
+ consultar(org:string,id:string):Promise<CapacidadesComunidad|null>;
+ guardar(org:string,id:string,usuario:string,datos:CapacidadesComunidad):Promise<CapacidadesComunidad>;
 }
-
-export function guardarCapacidades(
-  org: string, id: string, usuario: string, datos: CapacidadesComunidad,
-  pool: Pool | null = databasePool,
-): Promise<CapacidadesComunidad> {
-  return guardarCapacidadesEnRepositorio(org, id, usuario, datos, pool);
+export function crearServicioCapacidades(repo:RepositorioCapacidades) {
+ return {
+  obtenerCapacidades:(org:string,id:string)=>repo.consultar(org,id),
+  guardarCapacidades:(org:string,id:string,usuario:string,datos:CapacidadesComunidad)=>repo.guardar(org,id,usuario,datos),
+ };
 }

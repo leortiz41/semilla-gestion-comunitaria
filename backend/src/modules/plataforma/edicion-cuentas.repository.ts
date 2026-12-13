@@ -1,9 +1,7 @@
 import type { Pool, PoolClient } from 'pg';
 
-export type ResultadoOperacionCuenta =
-  | 'NO_DISPONIBLE' | 'PROTEGIDA' | 'RETIRADA' | 'ULTIMO_ADMINISTRADOR' | 'OK';
-
-type Contexto = { organizacionId: string; usuarioId: string; operadorId: string };
+import type {ResultadoOperacionCuenta,ContextoEdicionCuenta as Contexto} from './edicion-cuentas.ports.js';
+export type {ResultadoOperacionCuenta} from './edicion-cuentas.ports.js';
 
 async function transaccion(
   pool: Pool, operacion: (client: PoolClient) => Promise<ResultadoOperacionCuenta>,

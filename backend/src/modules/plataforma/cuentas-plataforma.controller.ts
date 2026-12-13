@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import { listarCuentasPlataforma, crearCuentaPlataforma, actualizarEstadoCuentaPlataforma } from './cuentas-plataforma.service.js';
+import type {crearServicioCuentasPlataforma} from './cuentas-plataforma.service.js';
 
 const esUuid = (valor: unknown): valor is string => typeof valor === 'string' &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(valor);
@@ -12,7 +12,9 @@ const rolesValidos=(roles:unknown):roles is string[]=>Array.isArray(roles)&&role
 const nombreError=(error:unknown)=>(error as {code?:string}).code==='23505';
 const errorHttp=(error:unknown)=>error instanceof Error?error.message:'ErrorDesconocido';
 
-export const obtenerCuentasPlataforma: RequestHandler=async(req,res)=>{
+export function crearControladoresCuentasPlataforma(casos:ReturnType<typeof crearServicioCuentasPlataforma>){
+const {listarCuentasPlataforma,crearCuentaPlataforma,actualizarEstadoCuentaPlataforma}=casos;
+const obtenerCuentasPlataforma: RequestHandler=async(req,res)=>{
   const organizacionId=req.params.organizacionId;
   if(!esUuid(organizacionId)){res.status(400).json({message:'Organización inválida.'});return;}
   try {
@@ -25,7 +27,7 @@ export const obtenerCuentasPlataforma: RequestHandler=async(req,res)=>{
   }
 };
 
-export const registrarCuentaPlataforma: RequestHandler=async(req,res)=>{
+const registrarCuentaPlataforma: RequestHandler=async(req,res)=>{
   const organizacionId=req.params.organizacionId;
   const email=typeof req.body?.email==='string'?req.body.email.trim().toLowerCase():'';
   const nombre=typeof req.body?.nombre==='string'?req.body.nombre.trim().replace(/\s+/g,' '):'';
@@ -54,7 +56,7 @@ export const registrarCuentaPlataforma: RequestHandler=async(req,res)=>{
   }
 };
 
-export const modificarEstadoCuentaPlataforma: RequestHandler=async(req,res)=>{
+const modificarEstadoCuentaPlataforma: RequestHandler=async(req,res)=>{
   const {organizacionId,usuarioId}=req.params;
   const activo=req.body?.activo;
   if(!esUuid(organizacionId)||!esUuid(usuarioId)||typeof activo!=='boolean'){
@@ -80,3 +82,6 @@ export const modificarEstadoCuentaPlataforma: RequestHandler=async(req,res)=>{
     res.status(500).json({message:'No se pudo modificar el estado de la cuenta.'});
   }
 };
+
+return {obtenerCuentasPlataforma,registrarCuentaPlataforma,modificarEstadoCuentaPlataforma};
+}

@@ -3,13 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { Pool } from 'pg';
 import { consultarCuentasPlataforma, insertarCuentaPlataforma } from '../src/modules/plataforma/cuentas-plataforma.repository.js';
-import { actualizarEstadoCuentaPlataforma } from '../src/modules/plataforma/cuentas-plataforma.service.js';
+import {crearServicioCuentasPlataformaConPool} from '../src/modules/plataforma/cuentas-plataforma.composition.js';
 import type { ResultadoEstadoCuenta } from '../src/modules/plataforma/cuentas-plataforma.repository.js';
 
 const cambiarEstadoCuentaPlataforma = (
   pool: Pool,
   datos: {organizacionId:string;usuarioId:string;activo:boolean;operadorId:string},
-): Promise<ResultadoEstadoCuenta> => actualizarEstadoCuentaPlataforma(datos,pool);
+): Promise<ResultadoEstadoCuenta> => crearServicioCuentasPlataformaConPool(pool).actualizarEstadoCuentaPlataforma(datos);
 
 const org='1f260c3c-7155-4aa1-a6b7-e3c6cc9e2b4b';
 const usuario='8e0b8753-897b-458b-b59f-603b1b5b79c6';
@@ -168,4 +168,24 @@ test('ADR-006 Plataforma cuentas: rutas y autorización global conservadas',()=>
   const base=new URL('../src/modules/plataforma/',import.meta.url);
   for(const file of ['cuentas-plataforma.controller.ts','cuentas-plataforma.service.ts'])
     assert.equal(readFileSync(new URL(file,base),'utf8').includes('.query('),false);
+});
+
+test('ADR-006 Plataforma cuentas: listado mediante puerto sin infraestructura',async()=>{
+ const {crearServicioCuentasPlataforma}=await import('../src/modules/plataforma/cuentas-plataforma.service.js');
+ const filas=[{id:usuario}];
+ const llamadas:string[]=[];
+ const servicio=crearServicioCuentasPlataforma({
+  consultarCuentasPlataforma:async(id)=>{llamadas.push(id);return filas;},
+  insertarCuentaPlataforma:async()=>{throw Error('no esperado');},
+  ejecutarCambioEstadoCuentaTransaccional:async()=>{throw Error('no esperado');},
+ });
+ assert.equal(await servicio.listarCuentasPlataforma(org),filas);
+ assert.deepEqual(llamadas,[org]);
+ const fuente=readFileSync(new URL('../src/modules/plataforma/cuentas-plataforma.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|\.query\(/);
+});
+test('ADR-006 Plataforma cuentas: composición conserva el listado por tenant',async()=>{
+ const db=crearMock();
+ await crearServicioCuentasPlataformaConPool(db.pool).listarCuentasPlataforma(org);
+ assert.ok(db.llamadas.some(x=>x.sql.includes('WHERE u.organizacion_id=$1')&&x.params?.[0]===org));
 });

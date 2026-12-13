@@ -1,21 +1,22 @@
-import type {Pool} from 'pg';
-import {databasePool} from '../../config/database.js';
 import {hashPassword,validateNewPassword} from '../../security/password.js';
 import {CORREO_SUPERADMINISTRADOR_INICIAL,MAX_INTENTOS,VENTANA_INTENTOS_MS,BLOQUEO_MS,ErrorInicializacion,secretoDeInstalacionValido,aFecha,segundosHasta,type DependenciasInicializacion,type ConjuntoConexionesInicializacion,type ClienteInicializacion,type EstadoInicializacion} from './inicializacion.domain.js';
 export {CORREO_SUPERADMINISTRADOR_INICIAL,ErrorInicializacion,secretoDeInstalacionValido} from './inicializacion.domain.js';
 export type {DependenciasInicializacion,ConjuntoConexionesInicializacion,ClienteInicializacion} from './inicializacion.domain.js';
-import * as repo from './inicializacion.repository.js';
+import type {PersistenciaInicializacion,ConfiguracionInicializacion} from './inicializacion.ports.js';
+
+export function crearServicioInicializacion(repo:PersistenciaInicializacion,config:()=>ConfiguracionInicializacion){
 function secretoConfigurado(secreto: string | undefined): string | null {
   return secreto && secreto.length >= 32 ? secreto : null;
 }
 
 function resolverDependencias(dependencias: DependenciasInicializacion) {
-  const conexiones = dependencias.conexiones ?? (databasePool as Pool | null);
+  const base=config();
+  const conexiones = dependencias.conexiones ?? base.conexiones;
   const secretoInstalacion = secretoConfigurado(
-    dependencias.secretoInstalacion ?? process.env.SEMILLA_SECRETO_INICIALIZACION,
+    dependencias.secretoInstalacion ?? base.secretoInstalacion,
   );
   const identificadorOrganizacion = (
-    dependencias.identificadorOrganizacion ?? process.env.SEMILLA_IDENTIFICADOR_ORGANIZACION_INICIALIZACION ?? 'ministerio-sal-y-luz'
+    dependencias.identificadorOrganizacion ?? base.identificadorOrganizacion ?? 'ministerio-sal-y-luz'
   ).trim().toLowerCase();
 
   if (!conexiones || !secretoInstalacion || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(identificadorOrganizacion)) {
@@ -69,7 +70,7 @@ async function registrarIntentoFallido(
   return bloqueadoHasta ? segundosHasta(bloqueadoHasta) : undefined;
 }
 
-export async function estadoInicializacionSuperadministrador(
+async function estadoInicializacionSuperadministrador(
   dependencias: DependenciasInicializacion = {},
 ): Promise<{ disponible: boolean }> {
   let configuracion: ReturnType<typeof resolverDependencias>;
@@ -90,7 +91,7 @@ export async function estadoInicializacionSuperadministrador(
   }
 }
 
-export async function crearSuperadministradorInicial(
+async function crearSuperadministradorInicial(
   entrada: { secretoInstalacion: string; contrasena: string; direccionIp: string | null; agenteUsuario: string | null },
   dependencias: DependenciasInicializacion = {},
 ): Promise<{ email: string }> {
@@ -166,4 +167,7 @@ export async function crearSuperadministradorInicial(
   } finally {
     cliente.release();
   }
+}
+
+return {estadoInicializacionSuperadministrador,crearSuperadministradorInicial};
 }

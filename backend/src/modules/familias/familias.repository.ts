@@ -56,8 +56,8 @@ export async function editarFamilia(pool: Pool, familiaId: string, datos: DatosF
   return pool.query(
       `UPDATE familias f
        SET comunidad_id=$2, nombre_referencia=$3, numero_casa=NULLIF($4, ''),
-           direccion_referencia=NULLIF($5, ''), activo=$6, actualizado_en=NOW()
-       WHERE f.id=$1
+           direccion_referencia=NULLIF($5, ''), actualizado_en=NOW()
+       WHERE f.id=$1 AND f.activo=$6
          AND EXISTS (SELECT 1 FROM comunidades origen
                      WHERE origen.id=f.comunidad_id AND origen.organizacion_id=$7)
          AND EXISTS (SELECT 1 FROM comunidades destino
@@ -65,4 +65,24 @@ export async function editarFamilia(pool: Pool, familiaId: string, datos: DatosF
       [familiaId, datos.comunidadId, datos.nombreReferencia, datos.numeroCasa,
         datos.direccionReferencia, activo, organizacionId],
     );
+}
+
+/** Cambia solo el estado y registra auditoría en la misma transacción. */
+export async function cambiarEstadoFamilia(pool:Pool,id:string,activo:boolean,actor:string,org:string):Promise<boolean>{
+ const cliente=await pool.connect();
+ try{
+  await cliente.query('BEGIN');
+  const anterior=await cliente.query<{activo:boolean}>(`SELECT f.activo FROM familias f
+   JOIN comunidades c ON c.id=f.comunidad_id AND c.organizacion_id=$2
+   WHERE f.id=$1 FOR UPDATE OF f`,[id,org]);
+  if(!anterior.rowCount){await cliente.query('ROLLBACK');return false;}
+  if(anterior.rows[0].activo!==activo){
+   await cliente.query(`UPDATE familias f SET activo=$3,actualizado_en=NOW()
+    WHERE f.id=$1 AND EXISTS (SELECT 1 FROM comunidades c WHERE c.id=f.comunidad_id AND c.organizacion_id=$2)`,[id,org,activo]);
+   await cliente.query(`INSERT INTO bitacora_auditoria(usuario_id,accion,nombre_entidad,entidad_id,valores_anteriores,valores_nuevos)
+    VALUES($1,'CAMBIAR_ESTADO_FAMILIA','familias',$2,$3::jsonb,$4::jsonb)`,
+    [actor,id,JSON.stringify({activo:anterior.rows[0].activo}),JSON.stringify({activo})]);
+  }
+  await cliente.query('COMMIT');return true;
+ }catch(error){await cliente.query('ROLLBACK');throw error;}finally{cliente.release();}
 }

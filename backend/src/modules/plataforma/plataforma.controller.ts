@@ -1,9 +1,11 @@
 import type { RequestHandler } from 'express';
-import { listarOrganizacionesPlataforma, obtenerResumenPlataforma } from './plataforma.service.js';
+import type {crearServicioPlataforma} from './plataforma.service.js';
 
 const errorHttp = (error: unknown) => error instanceof Error ? error.message : 'ErrorDesconocido';
 
-export const obtenerDashboardPlataforma: RequestHandler = async (_req, res) => {
+export function crearControladoresPlataforma(casos:ReturnType<typeof crearServicioPlataforma>){
+const {listarOrganizacionesPlataforma,obtenerResumenPlataforma}=casos;
+const obtenerDashboardPlataforma: RequestHandler = async (_req, res) => {
   try {
     const { totales, organizaciones } = await obtenerResumenPlataforma();
     res.set('Cache-Control','no-store');
@@ -14,7 +16,7 @@ export const obtenerDashboardPlataforma: RequestHandler = async (_req, res) => {
   }
 };
 
-export const obtenerOrganizacionesPlataforma: RequestHandler = async (_req, res) => {
+const obtenerOrganizacionesPlataforma: RequestHandler = async (_req, res) => {
   try {
     const rows = await listarOrganizacionesPlataforma();
     res.set('Cache-Control','no-store');
@@ -24,3 +26,6 @@ export const obtenerOrganizacionesPlataforma: RequestHandler = async (_req, res)
     res.status(500).json({ message: 'No se pudieron consultar las organizaciones.' });
   }
 };
+
+return {obtenerDashboardPlataforma,obtenerOrganizacionesPlataforma};
+}

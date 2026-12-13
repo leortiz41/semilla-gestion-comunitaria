@@ -5,14 +5,20 @@ import type { Pool } from 'pg';
 import { comunidadesRouter as routerModular } from '../src/modules/comunidades/comunidades.routes.js';
 import { capacidadesRouter as capacidadesModular } from '../src/modules/comunidades/capacidades.routes.js';
 import { necesidadesRouter as necesidadesModular } from '../src/modules/comunidades/necesidades.routes.js';
-import { listarComunidadesPorOrganizacion as listarModular } from '../src/modules/comunidades/comunidades.service.js';
+import { crearServicioComunidades } from '../src/modules/comunidades/comunidades.service.js';
+import { servicioComunidades } from '../src/modules/comunidades/comunidades.composition.js';
+const listarModular = servicioComunidades.listarComunidadesPorOrganizacion;
 import { consultarComunidadesPorOrganizacion } from '../src/modules/comunidades/comunidades.repository.js';
 import { validarMetasVision as validarMetasAnterior } from '../src/domain/metas-vision.js';
 import { validarMetasVision as validarMetasModular } from '../src/modules/comunidades/metas-vision.domain.js';
 import { validarNecesidad as validarNecesidadAnterior } from '../src/domain/necesidades.js';
 import { validarNecesidad as validarNecesidadModular } from '../src/modules/comunidades/necesidades.domain.js';
-import { validarCapacidades as validarCapacidadesModular, guardarCapacidades as guardarCapacidadesModular } from '../src/modules/comunidades/capacidades.service.js';
-import { registrarNecesidad as registrarNecesidadModular, listarNecesidades as listarNecesidadesModular } from '../src/modules/comunidades/necesidades.service.js';
+import { validarCapacidades as validarCapacidadesModular, crearServicioCapacidades } from '../src/modules/comunidades/capacidades.service.js';
+import { crearServicioExpedientes } from '../src/modules/comunidades/expedientes.service.js';
+import { servicioCapacidades, servicioNecesidades } from '../src/modules/comunidades/comunidades.composition.js';
+const guardarCapacidadesModular=servicioCapacidades.guardarCapacidades;
+import { crearServicioNecesidades } from '../src/modules/comunidades/necesidades.service.js';
+const {registrarNecesidad:registrarNecesidadModular,listarNecesidades:listarNecesidadesModular}=servicioNecesidades;
 
 test('Módulo comunidades: rutas y servicios modulares exponen sus contratos', () => {
   assert.equal(typeof routerModular, 'function');
@@ -144,4 +150,62 @@ test('ADR-006 Comunidades: expedientes, necesidades y capacidades separan ruta, 
     assert.match(routes, /requirePermission\('comunidades\.ver'\)/);
     assert.match(routes, /requirePermission\('comunidades\.gestionar'\)/);
   }
+});
+
+test('Comunidades: servicio inyectado preserva mapeo y diferencia entre diagnóstico ausente y comunidad ajena',async()=>{
+ const llamadas:string[][]=[];
+ const fila={id:'c1',zona_id:'z1',nombre:'Comunidad',barrio_colonia:null,localidad:null,municipio:'Municipio',departamento:'Cortés',activo:true,nombre_zona:'Zona',zona_activa:true};
+ const vacio={poblacion_aproximada:null,viviendas_aproximadas:null,viviendas_intervencion:null,tipos_vivienda:null};
+ const servicio=crearServicioComunidades({
+  consultarComunidadesPorOrganizacion:async(org)=>{llamadas.push([org]);return [fila];},
+  insertarComunidadBasica:async(org)=>{llamadas.push([org]);return null;},
+  actualizarComunidadBasica:async()=>null,
+  actualizarEstadoComunidad:async()=>null,
+  consultarDiagnosticoPoblacion:async(org,id)=>{llamadas.push([org,id]);return org==='a'?vacio:undefined;},
+  actualizarDiagnosticoPoblacion:async()=>null,
+  consultarVisionesDesarrollo:async()=>undefined,
+  persistirVisionDesarrollo:async()=>null,
+ });
+ assert.equal((await servicio.listarComunidadesPorOrganizacion('a'))[0].zonaId,'z1');
+ assert.equal(await servicio.crearComunidadBasica('b',{zonaId:'z1',nombre:'X',municipio:'M',departamento:'D'}),null);
+ assert.equal(await servicio.obtenerDiagnosticoPoblacionVivienda('a','c1'),null);
+ assert.equal(await servicio.obtenerDiagnosticoPoblacionVivienda('b','c1'),undefined);
+ assert.deepEqual(llamadas,[['a'],['b'],['a','c1'],['b','c1']]);
+});
+test('Comunidades: servicio principal no importa pool ni ejecuta SQL',()=>{
+ const servicio=readFileSync(new URL('../src/modules/comunidades/comunidades.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(servicio,/databasePool|config\/database|\.query\(|from ['"]pg['"]/);
+});
+
+test('Comunidades: expedientes, capacidades y necesidades no dependen del pool',()=>{
+ for(const nombre of ['expedientes','capacidades','necesidades']){
+  const fuente=readFileSync(new URL('../src/modules/comunidades/'+nombre+'.service.ts',import.meta.url),'utf8');
+  assert.doesNotMatch(fuente,/databasePool|config\/database|\.query\(|from ['"]pg['"]/);
+ }
+});
+test('Comunidades: expedientes y capacidades conservan contexto de organización, usuario y revisión',async()=>{
+ const llamadas:unknown[][]=[];
+ const expedientes=crearServicioExpedientes({
+  guardar:async(...args)=>{llamadas.push(args);return {id:'c1'};},
+  obtener:async(...args)=>{llamadas.push(args);return null;},
+ });
+ assert.equal(await expedientes.obtenerExpediente('org-b','c1'),null);
+ const capacidades=crearServicioCapacidades({
+  consultar:async(...args)=>{llamadas.push(args);return null;},
+  guardar:async(...args)=>{llamadas.push(args);return args[3];},
+ });
+ const datos={revision:2,organizaciones:['Patronato'],actividadesProductivas:[],productosServicios:[],observacionesOrganizaciones:'',potencialProductivo:''};
+ assert.deepEqual(await capacidades.guardarCapacidades('org-a','c1','u1',datos),datos);
+ assert.equal(await capacidades.obtenerCapacidades('org-b','c1'),null);
+ assert.deepEqual(llamadas,[['org-b','c1'],['org-a','c1','u1',datos],['org-b','c1']]);
+});
+test('Comunidades: necesidades rechaza entradas inválidas antes de persistir y conserva organización',async()=>{
+ let llamadas=0;
+ const servicio=crearServicioNecesidades({
+  consultar:async(org,id)=>{assert.equal(org,'org-b');assert.equal(id,'c1');return null;},
+  insertar:async()=>{llamadas++;throw Error('No debe persistir');},
+ });
+ assert.equal(await servicio.listarNecesidades('org-b','c1'),null);
+ await assert.rejects(servicio.registrarNecesidad('org-a','c1','u1',{} as Parameters<typeof servicio.registrarNecesidad>[3]));
+ assert.equal(llamadas,0);
 });

@@ -1,33 +1,27 @@
 import { randomBytes } from 'node:crypto';
-import type { Pool } from 'pg';
-import { databasePool } from '../../config/database.js';
+import type {DependenciasCuentasPlataforma} from './cuentas-plataforma.ports.js';
 import { hashPassword } from '../../security/password.js';
 import {
   validarProteccionCuenta, requiereValidarUltimoAdministrador,
   esUltimoAdministradorActivo, requiereActualizarEstado,
 } from './estado-cuentas.domain.js';
-import {
-  consultarCuentasPlataforma, insertarCuentaPlataforma, ejecutarCambioEstadoCuentaTransaccional,
-} from './cuentas-plataforma.repository.js';
+export function crearServicioCuentasPlataforma(deps:DependenciasCuentasPlataforma|null){
 
-function poolDisponible(pool: Pool | null): Pool {
-  if (!pool) throw new Error('Gestión de plataforma no disponible.');
-  return pool;
-}
+function persistenciaDisponible(){if(!deps)throw new Error('Gestión de plataforma no disponible.');return deps;}
 
-export function listarCuentasPlataforma(
-  organizacionId: string, pool: Pool | null = databasePool,
+function listarCuentasPlataforma(
+  organizacionId: string,
 ) {
-  return consultarCuentasPlataforma(poolDisponible(pool), organizacionId);
+  return persistenciaDisponible().consultarCuentasPlataforma(organizacionId);
 }
 
-export async function crearCuentaPlataforma(
+async function crearCuentaPlataforma(
   datos: {organizacionId:string;email:string;nombreVisible:string;roles:string[]},
-  operadorId: string, pool: Pool | null = databasePool,
+  operadorId: string,
 ) {
   const temporal='Aa1-'+randomBytes(18).toString('base64url');
   const hash=await hashPassword(temporal);
-  const resultado=await insertarCuentaPlataforma(poolDisponible(pool),{...datos,hash,operadorId});
+  const resultado=await persistenciaDisponible().insertarCuentaPlataforma({...datos,hash,operadorId});
   return resultado.estado==='CREADA'
     ? {...resultado,contrasenaTemporal:temporal}
     : resultado;
@@ -38,11 +32,10 @@ export async function crearCuentaPlataforma(
  * Todas las consultas de estado y escrituras ocurren dentro de una transacción,
  * no se introduce una lectura previa susceptible a carreras (TOCTOU).
  */
-export function actualizarEstadoCuentaPlataforma(
+function actualizarEstadoCuentaPlataforma(
   datos: {organizacionId:string;usuarioId:string;activo:boolean;operadorId:string},
-  pool: Pool | null = databasePool,
 ) {
-  return ejecutarCambioEstadoCuentaTransaccional(poolDisponible(pool), async persistencia => {
+  return persistenciaDisponible().ejecutarCambioEstadoCuentaTransaccional( async persistencia => {
     const cuenta = await persistencia.obtenerCuentaBloqueada(datos.organizacionId, datos.usuarioId);
     if (!cuenta) return { estado: 'NO_ENCONTRADA' };
 
@@ -76,4 +69,7 @@ export function actualizarEstadoCuentaPlataforma(
     }
     return { estado: 'ACTUALIZADA', id: datos.usuarioId, activo: datos.activo };
   });
+}
+
+return {listarCuentasPlataforma,crearCuentaPlataforma,actualizarEstadoCuentaPlataforma};
 }

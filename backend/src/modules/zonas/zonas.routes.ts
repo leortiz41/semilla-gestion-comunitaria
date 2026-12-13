@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { authenticateAccessToken, requirePermission } from '../../middleware/auth.middleware.js';
-import { listar, crear, editar, cambiarEstado } from './zonas.controller.js';
+import { controladoresZonas } from './zonas.composition.js';
 export const zonasRouter = Router();
-zonasRouter.get('/', authenticateAccessToken, requirePermission('comunidades.ver'), listar);
-zonasRouter.post('/', authenticateAccessToken, requirePermission('comunidades.gestionar'), crear);
-zonasRouter.patch('/:id', authenticateAccessToken, requirePermission('comunidades.gestionar'), editar);
-zonasRouter.patch('/:id/estado', authenticateAccessToken, requirePermission('comunidades.gestionar'), cambiarEstado);
+zonasRouter.get('/', authenticateAccessToken, requirePermission('comunidades.ver'), controladoresZonas.listar);
+zonasRouter.post('/', authenticateAccessToken, requirePermission('comunidades.gestionar'), controladoresZonas.crear);
+zonasRouter.patch('/:id', authenticateAccessToken, requirePermission('comunidades.gestionar'), controladoresZonas.editar);
+zonasRouter.patch('/:id/estado', authenticateAccessToken, requirePermission('comunidades.gestionar'), controladoresZonas.cambiarEstado);

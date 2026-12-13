@@ -61,6 +61,9 @@ export default function PaginaFamilias({
   const [formulario, setFormulario] = useState<DatosFamilia | null>(null);
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const [confirmarEstado, setConfirmarEstado] = useState<Familia | null>(null);
+  const [cambiandoEstado, setCambiandoEstado] = useState(false);
+  const [errorEstado, setErrorEstado] = useState('');
   const [familiaPerfil, setFamiliaPerfil] = useState<Familia | null>(null);
   const [recarga, setRecarga] = useState(0);
   const [vista, setVista] = useState<'familias'|'asignaciones'>('familias');
@@ -100,6 +103,26 @@ export default function PaginaFamilias({
       direccionReferencia: familia.direccionReferencia ?? '',
       activo: familia.activo,
     } : { ...vacia });
+  }
+
+  async function cambiarEstado() {
+    if (!confirmarEstado || cambiandoEstado || !puedeGestionar) return;
+    const familia = confirmarEstado;
+    setCambiandoEstado(true);
+    setErrorEstado('');
+    setError('');
+    setMensaje('');
+    try {
+      await solicitar<void>(`/${familia.id}/estado`, token, {
+        method: 'PATCH', body: JSON.stringify({ activo: !familia.activo }),
+      });
+      setFamilias(actual => actual.map(f => f.id === familia.id ? { ...f, activo: !familia.activo } : f));
+      setMensaje(familia.activo ? 'Familia desactivada. Su expediente e historial se conservan.' : 'Familia activada correctamente.');
+      setConfirmarEstado(null);
+      setRecarga(n => n + 1);
+    } catch (fallo) {
+      setErrorEstado(fallo instanceof Error ? fallo.message : 'No fue posible cambiar el estado.');
+    } finally { setCambiandoEstado(false); }
   }
 
   async function guardar(evento: FormEvent<HTMLFormElement>) {
@@ -193,6 +216,10 @@ export default function PaginaFamilias({
             <div className="familias-acciones">
               <button type="button" onClick={() => setFamiliaPerfil(familia)}>Ver expediente y evaluación</button>
               {puedeGestionar && <button type="button" onClick={() => abrir(familia)}>Editar datos generales</button>}
+              {puedeGestionar && <button type="button" className={familia.activo ? 'familias-boton-desactivar' : 'familias-boton-activar'}
+                onClick={() => { setErrorEstado(''); setConfirmarEstado(familia); }}>
+                {familia.activo ? 'Desactivar familia' : 'Activar familia'}
+              </button>}
             </div>
           </article>
         ))}
@@ -205,6 +232,25 @@ export default function PaginaFamilias({
           onCerrar={() => setFamiliaPerfil(null)} onActualizacion={() => setRecarga((n) => n + 1)} />
       )}
       </>}
+      {confirmarEstado && puedeGestionar && (
+        <div className="familias-modal-fondo" role="presentation">
+          <section className="familias-modal" role="dialog" aria-modal="true" aria-labelledby="familias-estado-titulo"
+            onKeyDown={e => { if (e.key === 'Escape' && !cambiandoEstado) setConfirmarEstado(null); }}>
+            <h2 id="familias-estado-titulo">{confirmarEstado.activo ? 'Desactivar familia' : 'Activar familia'}</h2>
+            <p>¿Confirmás el cambio de estado de <strong>{confirmarEstado.nombreReferencia}</strong>?</p>
+            <p className="familias-nota">Se conservarán su expediente, integrantes, documentos, evaluaciones y asignaciones existentes.</p>
+            {errorEstado && <p role="alert" className="familias-error">{errorEstado}</p>}
+            <footer>
+              <button type="button" autoFocus disabled={cambiandoEstado} onClick={() => setConfirmarEstado(null)}>Cancelar</button>
+              <button type="button" disabled={cambiandoEstado}
+                className={confirmarEstado.activo ? 'familias-boton-desactivar' : 'familias-boton-principal'}
+                onClick={() => void cambiarEstado()}>
+                {cambiandoEstado ? 'Guardando…' : confirmarEstado.activo ? 'Desactivar' : 'Activar'}
+              </button>
+            </footer>
+          </section>
+        </div>
+      )}
       {formulario && puedeGestionar && (
         <div className="familias-modal-fondo" role="presentation"
           onMouseDown={(e) => { if (e.target === e.currentTarget && !guardando) setFormulario(null); }}>
@@ -239,11 +285,6 @@ export default function PaginaFamilias({
                 <textarea rows={3} maxLength={1200} value={formulario.direccionReferencia}
                   onChange={(e) => setFormulario({ ...formulario, direccionReferencia: e.target.value })} />
               </label>
-              {editandoId && <label className="familias-casilla">
-                <input type="checkbox" checked={formulario.activo}
-                  onChange={(e) => setFormulario({ ...formulario, activo: e.target.checked })} />
-                Expediente activo
-              </label>}
               <p className="familias-nota">No ingresés números de identidad ni documentos personales en observaciones. La documentación tendrá una sección protegida.</p>
               <footer>
                 <button type="button" onClick={() => setFormulario(null)} disabled={guardando}>Cancelar</button>

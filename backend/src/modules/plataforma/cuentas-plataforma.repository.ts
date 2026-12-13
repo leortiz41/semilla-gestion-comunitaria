@@ -1,16 +1,7 @@
 import type { Pool, PoolClient } from 'pg';
 
-export type ResultadoEstadoCuenta =
-  | { estado: 'NO_ENCONTRADA' }
-  | { estado: 'RETIRADA' }
-  | { estado: 'PROTEGIDA' }
-  | { estado: 'ULTIMO_ADMINISTRADOR' }
-  | { estado: 'ACTUALIZADA'; id: string; activo: boolean };
-
-export type ResultadoAltaCuenta =
-  | { estado: 'ORGANIZACION_INACTIVA' }
-  | { estado: 'ROLES_NO_DISPONIBLES' }
-  | { estado: 'CREADA'; cuenta: Record<string, unknown> };
+import type {ResultadoEstadoCuenta,ResultadoAltaCuenta,PersistenciaEstadoCuenta} from './cuentas-plataforma.ports.js';
+export type {ResultadoEstadoCuenta,ResultadoAltaCuenta,PersistenciaEstadoCuenta} from './cuentas-plataforma.ports.js';
 
 export async function consultarCuentasPlataforma(pool: Pool, organizacionId: string) {
   const org=await pool.query('SELECT id FROM organizaciones WHERE id=$1', [organizacionId]);
@@ -75,18 +66,6 @@ export async function insertarCuentaPlataforma(pool: Pool, datos: {
  * Cada método usa la MISMA conexión y conserva el bloqueo de la organización.
  * No toma decisiones de negocio: devuelve hechos y ejecuta persistencia.
  */
-export interface PersistenciaEstadoCuenta {
-  obtenerCuentaBloqueada(organizacionId: string, usuarioId: string): Promise<{activoAnterior: boolean} | null>;
-  fueRetirada(usuarioId: string): Promise<boolean>;
-  esCuentaGlobal(usuarioId: string): Promise<boolean>;
-  tieneRolAdministradorActivo(usuarioId: string): Promise<boolean>;
-  contarOtrosAdministradoresActivos(organizacionId: string, usuarioId: string): Promise<number>;
-  guardarCambio(datos: {
-    organizacionId: string; usuarioId: string; operadorId: string;
-    activoAnterior: boolean; activoSolicitado: boolean;
-  }): Promise<void>;
-}
-
 function crearPersistenciaEstadoCuenta(client: PoolClient): PersistenciaEstadoCuenta {
   return {
     async obtenerCuentaBloqueada(organizacionId, usuarioId) {

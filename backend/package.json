@@ -13,7 +13,9 @@
     "prisma:pull": "prisma db pull",
     "prisma:studio": "prisma studio",
     "test:expedientes": "node --import tsx --test tests/*.test.ts",
-    "arquitectura:auditar": "node src/scripts/auditar-arquitectura.mjs"
+    "arquitectura:auditar": "node src/scripts/auditar-arquitectura.mjs",
+    "arquitectura:gate": "node src/scripts/quality-gate.mjs",
+    "arquitectura:gate:test": "node --test tools/arquitectura/quality-gate.test.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1169.0",

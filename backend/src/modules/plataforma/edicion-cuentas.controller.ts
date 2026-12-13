@@ -1,7 +1,5 @@
 import type { RequestHandler } from 'express';
-import {
-  cambiarNombreCuentaPlataforma, cambiarEmailCuentaPlataforma, retirarCuentaPlataforma,
-} from './edicion-cuentas.service.js';
+import type {crearServicioEdicionCuentasPlataforma} from './edicion-cuentas.service.js';
 
 const esUuid = (valor: unknown): valor is string => typeof valor === 'string' &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(valor);
@@ -9,7 +7,9 @@ const esCorreo = (correo: unknown): correo is string => typeof correo === 'strin
   correo.length <= 150 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo);
 const errorHttp = (error: unknown) => error instanceof Error ? error.message : 'ErrorDesconocido';
 
-export const editarNombreCuentaPlataforma: RequestHandler = async (req, res) => {
+export function crearControladoresEdicionCuentasPlataforma(casos:ReturnType<typeof crearServicioEdicionCuentasPlataforma>){
+const {cambiarNombreCuentaPlataforma,cambiarEmailCuentaPlataforma,retirarCuentaPlataforma}=casos;
+const editarNombreCuentaPlataforma: RequestHandler = async (req, res) => {
   const { organizacionId, usuarioId } = req.params;
   const nombreVisible = typeof req.body?.nombreVisible === 'string'
     ? req.body.nombreVisible.trim().replace(/\s+/g, ' ') : '';
@@ -37,7 +37,7 @@ export const editarNombreCuentaPlataforma: RequestHandler = async (req, res) => 
   }
 };
 
-export const editarEmailCuentaPlataforma: RequestHandler = async (req, res) => {
+const editarEmailCuentaPlataforma: RequestHandler = async (req, res) => {
   const { organizacionId, usuarioId } = req.params;
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
   if (!esUuid(organizacionId) || !esUuid(usuarioId) || !esCorreo(email)) {
@@ -63,7 +63,7 @@ export const editarEmailCuentaPlataforma: RequestHandler = async (req, res) => {
   }
 };
 
-export const retirarCuentaPlataformaController: RequestHandler = async (req, res) => {
+const retirarCuentaPlataformaController: RequestHandler = async (req, res) => {
   const { organizacionId, usuarioId } = req.params;
   if (!esUuid(organizacionId) || !esUuid(usuarioId)) {
     res.status(400).json({ message: 'Cuenta u organización inválida.' }); return;
@@ -91,3 +91,6 @@ export const retirarCuentaPlataformaController: RequestHandler = async (req, res
     res.status(500).json({ message: 'No fue posible retirar la cuenta.' });
   }
 };
+
+return {editarNombreCuentaPlataforma,editarEmailCuentaPlataforma,retirarCuentaPlataformaController};
+}

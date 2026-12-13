@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import { obtenerMatrizTenant, guardarRestriccionesUsuario, guardarRestriccionesRol } from './permisos-tenant.service.js';
+import type {crearServicioPermisosTenant} from './permisos-tenant.service.js';
 
 const esUuid = (valor:unknown):valor is string => typeof valor==='string' &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(valor);
@@ -7,7 +7,9 @@ const permisosValidos=(valor:unknown):valor is string[]=>Array.isArray(valor)&&v
   valor.every(v=>typeof v==='string'&&v.length<=100)&&new Set(valor).size===valor.length;
 const errorHttp=(error:unknown)=>error instanceof Error?error.message:'ErrorDesconocido';
 
-export const consultarAccesosTenant: RequestHandler=async(req,res)=>{
+export function crearControladoresPermisosTenant(casos:ReturnType<typeof crearServicioPermisosTenant>){
+const {obtenerMatrizTenant,guardarRestriccionesUsuario,guardarRestriccionesRol}=casos;
+const consultarAccesosTenant: RequestHandler=async(req,res)=>{
   const org=req.params.organizacionId;
   if(!esUuid(org)){res.status(400).json({message:'Tenant ID inválido.'});return;}
   try{
@@ -21,7 +23,7 @@ export const consultarAccesosTenant: RequestHandler=async(req,res)=>{
   }
 };
 
-export const actualizarPermisosCuentaTenant: RequestHandler=async(req,res)=>{
+const actualizarPermisosCuentaTenant: RequestHandler=async(req,res)=>{
   const {organizacionId:org,usuarioId:id}=req.params,permitidos=req.body?.permisos;
   if(!esUuid(org)||!esUuid(id)||!permisosValidos(permitidos)){
     res.status(400).json({message:'Tenant, cuenta o permisos inválidos.'});return;
@@ -43,7 +45,7 @@ export const actualizarPermisosCuentaTenant: RequestHandler=async(req,res)=>{
   }
 };
 
-export const actualizarPermisosRolTenant: RequestHandler=async(req,res)=>{
+const actualizarPermisosRolTenant: RequestHandler=async(req,res)=>{
   const org=req.params.organizacionId,nombre=req.params.nombre,permitidos=req.body?.permisos;
   if(!esUuid(org)||typeof nombre!=='string'||!['COORDINADOR','CAMPO','FINANZAS','DONANTE'].includes(nombre)||
      !permisosValidos(permitidos)){
@@ -64,3 +66,6 @@ export const actualizarPermisosRolTenant: RequestHandler=async(req,res)=>{
     res.status(500).json({message:'No fue posible actualizar permisos del rol.'});
   }
 };
+
+return {consultarAccesosTenant,actualizarPermisosCuentaTenant,actualizarPermisosRolTenant};
+}

@@ -1,9 +1,10 @@
 import type {RequestHandler} from 'express';
 import {esUuid} from '../../domain/expediente.js';
 import {categoriasDocumentales} from './documentos-familia.domain.js';
-import * as servicio from './documentos-familia.service.js';
-export const categorias:RequestHandler=(_req,res)=>{res.json({categorias:categoriasDocumentales,requisitosObligatoriosDefinidos:false});};
-export const listar:RequestHandler=async(req,res)=>{
+import type {crearServicioDocumentosFamilia} from './documentos-familia.service.js';
+export function crearControladoresDocumentosFamilia(servicio:ReturnType<typeof crearServicioDocumentosFamilia>){
+const categorias:RequestHandler=(_req,res)=>{res.json({categorias:categoriasDocumentales,requisitosObligatoriosDefinidos:false});};
+const listar:RequestHandler=async(req,res)=>{
  if(!esUuid(req.params.familiaId)){res.status(400).json({message:'Familia inválida.'});return;}
  try{
  if(!servicio.baseDisponible()){res.status(503).json({message:'Base de datos no disponible.'});return;}
@@ -11,7 +12,7 @@ export const listar:RequestHandler=async(req,res)=>{
  res.set('Cache-Control','no-store');res.json({documentos});
  }catch(error){console.error('Error consultando documentos familiares:',error);res.status(500).json({message:'No fue posible consultar los documentos.'});}
 };
-export const descargar:RequestHandler=async(req,res)=>{
+const descargar:RequestHandler=async(req,res)=>{
  const {familiaId,documentoId}=req.params;
  if(!esUuid(familiaId)||!esUuid(documentoId)){res.status(400).json({message:'Documento inválido.'});return;}
  try{
@@ -21,7 +22,7 @@ export const descargar:RequestHandler=async(req,res)=>{
  res.set('Cache-Control','no-store');res.json(resultado);
  }catch(error){console.error('Error preparando descarga privada:',error);res.status(503).json({message:'No fue posible preparar la descarga.'});}
 };
-export const revisar:RequestHandler=async(req,res)=>{
+const revisar:RequestHandler=async(req,res)=>{
  const {familiaId,documentoId}=req.params;
  const estado=req.body?.estado,motivo=typeof req.body?.motivo==='string'?req.body.motivo.trim():'';
  if(!esUuid(familiaId)||!esUuid(documentoId)||!['APROBADO','RECHAZADO'].includes(estado)||motivo.length>2000||(estado==='RECHAZADO'&&!motivo)){res.status(400).json({message:'Revisión inválida. El rechazo requiere un motivo.'});return;}
@@ -31,3 +32,6 @@ export const revisar:RequestHandler=async(req,res)=>{
  res.json(resultado);
  }catch(error){console.error('Error revisando documento familiar:',error);res.status(500).json({message:'No fue posible revisar el documento.'});}
 };
+
+return {categorias,listar,descargar,revisar};
+}

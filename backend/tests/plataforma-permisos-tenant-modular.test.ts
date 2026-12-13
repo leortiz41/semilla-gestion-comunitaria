@@ -88,3 +88,32 @@ test('ADR-006 Plataforma: rutas limpias y guardia global conservada',()=>{
     assert.equal(src.includes('.query('),false);
   }
 });
+
+test('ADR-006 Permisos tenant: servicio independiente de infraestructura conserva contexto y resultados',async()=>{
+ const {crearServicioPermisosTenant}=await import('../src/modules/plataforma/permisos-tenant.service.js');
+ const llamadas:unknown[]=[];
+ const matriz={cuentas:[],permisos:[],roles:[]};
+ const servicio=crearServicioPermisosTenant({
+  consultarMatrizAccesos:async(o)=>{llamadas.push(o);return matriz;},
+  actualizarRestriccionesUsuario:async(d)=>{llamadas.push(d);return 'PROTEGIDA';},
+  actualizarRestriccionesRol:async(d)=>{llamadas.push(d);return 'PERMISOS_INVALIDOS';},
+ });
+ const usuario={organizacionId:org,usuarioId:id,operadorId:operador,permisos:[]};
+ const rol={organizacionId:org,nombre:'CAMPO',operadorId:operador,permisos:[]};
+ assert.equal(await servicio.obtenerMatrizTenant(org),matriz);
+ assert.equal(await servicio.guardarRestriccionesUsuario(usuario),'PROTEGIDA');
+ assert.equal(await servicio.guardarRestriccionesRol(rol),'PERMISOS_INVALIDOS');
+ assert.deepEqual(llamadas,[org,usuario,rol]);
+ const fuente=readFileSync(new URL('../src/modules/plataforma/permisos-tenant.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|\.query\(/);
+});
+test('ADR-006 Permisos tenant: composición conserva rechazo y rollback de permisos ajenos al rol',async()=>{
+ const {crearServicioPermisosTenant}=await import('../src/modules/plataforma/permisos-tenant.service.js');
+ const {crearPersistenciaPermisosTenant}=await import('../src/modules/plataforma/permisos-tenant.composition.js');
+ const d=db();
+ const servicio=crearServicioPermisosTenant(crearPersistenciaPermisosTenant(d.pool));
+ assert.equal(await servicio.guardarRestriccionesRol({organizacionId:org,nombre:'CAMPO',operadorId:operador,permisos:['superadmin']}),'PERMISOS_INVALIDOS');
+ assert.equal(d.llamadas.at(-1)?.sql,'ROLLBACK');
+ assert.equal(d.liberado(),1);
+ assert.ok(!d.llamadas.some(c=>/^(UPDATE|INSERT INTO|DELETE FROM)/.test(c.sql)));
+});

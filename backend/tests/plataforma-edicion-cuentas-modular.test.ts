@@ -123,3 +123,31 @@ test('ADR-006 Plataforma: rutas protegidas con controladores sin SQL directo',()
   for(const f of ['edicion-cuentas.controller.ts','edicion-cuentas.service.ts'])
     assert.equal(readFileSync(new URL(f,root),'utf8').includes('.query('),false);
 });
+
+test('ADR-006 Plataforma edición: servicio independiente de infraestructura conserva contexto',async()=>{
+ const {crearServicioEdicionCuentasPlataforma}=await import('../src/modules/plataforma/edicion-cuentas.service.js');
+ const llamadas:unknown[]=[];
+ const servicio=crearServicioEdicionCuentasPlataforma({
+  editarNombreDesdePlataforma:async(d)=>{llamadas.push(d);return 'OK';},
+  editarEmailDesdePlataforma:async(d)=>{llamadas.push(d);return 'PROTEGIDA';},
+  retirarCuentaDesdePlataforma:async(d)=>{llamadas.push(d);return 'ULTIMO_ADMINISTRADOR';},
+ });
+ const nombre={...contexto,nombreVisible:'Nombre Nuevo'};
+ const correo={...contexto,email:'nuevo@example.org'};
+ assert.equal(await servicio.cambiarNombreCuentaPlataforma(nombre),'OK');
+ assert.equal(await servicio.cambiarEmailCuentaPlataforma(correo),'PROTEGIDA');
+ assert.equal(await servicio.retirarCuentaPlataforma(contexto),'ULTIMO_ADMINISTRADOR');
+ assert.deepEqual(llamadas,[nombre,correo,contexto]);
+ const fuente=readFileSync(new URL('../src/modules/plataforma/edicion-cuentas.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|\.query\(/);
+});
+test('ADR-006 Plataforma edición: composición conserva transacción y protección del último administrador',async()=>{
+ const {crearServicioEdicionCuentasPlataforma}=await import('../src/modules/plataforma/edicion-cuentas.service.js');
+ const {crearPersistenciaEdicionCuentas}=await import('../src/modules/plataforma/edicion-cuentas.composition.js');
+ const d=fakeDB({roles:['ADMINISTRADOR'],otrosAdministradores:0});
+ const servicio=crearServicioEdicionCuentasPlataforma(crearPersistenciaEdicionCuentas(d.pool));
+ assert.equal(await servicio.retirarCuentaPlataforma(contexto),'ULTIMO_ADMINISTRADOR');
+ assert.equal(d.llamadas.at(-1)?.sql,'ROLLBACK');
+ assert.equal(d.liberaciones(),1);
+ assert.equal(d.llamadas.some(c=>c.sql.includes('UPDATE usuarios')),false);
+});

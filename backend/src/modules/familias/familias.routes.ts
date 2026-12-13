@@ -6,7 +6,7 @@ import type {RequestHandler} from 'express';
 export function crearRouterFamilias(autenticacion:RequestHandler=authenticateAccessToken,controladores:ReturnType<typeof composicion.componerFamilias>=composicion){
 const {
   listarComunidadesPermitidas, listarExpedientesFamiliares,
-  consultarExpedienteFamiliar, registrarFamilia, modificarFamilia,
+  consultarExpedienteFamiliar, registrarFamilia, modificarFamilia, actualizarEstadoFamilia,
 }=controladores;
 const familiasRouter = Router();
 
@@ -23,6 +23,7 @@ familiasRouter.get('/', listarExpedientesFamiliares);
 familiasRouter.get('/:familiaId', consultarExpedienteFamiliar);
 familiasRouter.post('/', ...gestion, registrarFamilia);
 familiasRouter.put('/:familiaId', ...gestion, modificarFamilia);
+familiasRouter.patch('/:familiaId/estado', ...gestion, actualizarEstadoFamilia);
 
 return familiasRouter;
 }

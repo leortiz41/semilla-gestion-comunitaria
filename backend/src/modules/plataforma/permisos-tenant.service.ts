@@ -1,26 +1,8 @@
-import type { Pool } from 'pg';
-import { databasePool } from '../../config/database.js';
-import { consultarMatrizAccesos, actualizarRestriccionesUsuario, actualizarRestriccionesRol } from './permisos-tenant.repository.js';
-
-function conexion(pool: Pool | null): Pool {
-  if (!pool) throw new Error('Gestión de plataforma no disponible.');
-  return pool;
-}
-
-export function obtenerMatrizTenant(organizacionId:string, pool:Pool | null = databasePool) {
-  return consultarMatrizAccesos(conexion(pool), organizacionId);
-}
-
-export function guardarRestriccionesUsuario(
-  datos:{organizacionId:string;usuarioId:string;permisos:string[];operadorId:string},
-  pool:Pool | null = databasePool,
-) {
-  return actualizarRestriccionesUsuario(conexion(pool),datos);
-}
-
-export function guardarRestriccionesRol(
-  datos:{organizacionId:string;nombre:string;permisos:string[];operadorId:string},
-  pool:Pool | null = databasePool,
-) {
-  return actualizarRestriccionesRol(conexion(pool),datos);
+import type {PersistenciaPermisosTenant,DatosRestriccionUsuario,DatosRestriccionRol} from './permisos-tenant.ports.js';
+export function crearServicioPermisosTenant(repo:PersistenciaPermisosTenant|null){
+ function persistencia(){if(!repo)throw new Error('Gestión de plataforma no disponible.');return repo;}
+ function obtenerMatrizTenant(organizacionId:string){return persistencia().consultarMatrizAccesos(organizacionId);}
+ function guardarRestriccionesUsuario(datos:DatosRestriccionUsuario){return persistencia().actualizarRestriccionesUsuario(datos);}
+ function guardarRestriccionesRol(datos:DatosRestriccionRol){return persistencia().actualizarRestriccionesRol(datos);}
+ return {obtenerMatrizTenant,guardarRestriccionesUsuario,guardarRestriccionesRol};
 }

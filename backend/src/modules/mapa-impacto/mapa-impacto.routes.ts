@@ -1,6 +1,6 @@
 import {Router} from 'express';
 import {authenticateAccessToken,requirePermission} from '../../middleware/auth.middleware.js';
-import {listar,detalle,enlace,leer,guardar} from './mapa-impacto.controller.js';
+import {listar,detalle,enlace,leer,guardar} from './mapa-impacto.composition.js';
 export const mapaImpactoRouter = Router();
 
 // Primera etapa: exploración institucional, nunca editor de datos.

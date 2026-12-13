@@ -35,5 +35,44 @@ test('Perfil: rutas autenticadas y controlador sin SQL directo',()=>{
  assert.match(rutas,/perfilRouter.use\(authenticateAccessToken\)/);
  assert.doesNotMatch(rutas+controlador,/databasePool|\.query\(/);
  assert.match(controlador,/private, no-store/);
- assert.match(servicio,/cliente.query\('ROLLBACK'\)/);
+ assert.doesNotMatch(servicio,/databasePool|config\/database|\.repository\.js|\.query\(/);
+ assert.match(leer('perfil.composition.ts'),/cliente.query\('ROLLBACK'\)/);
+});
+
+test('Perfil: servicio conserva identidad y fotografía mediante dependencias inyectadas',async()=>{
+ const {crearServicioPerfil}=await import('../src/modules/perfil/perfil.service.js');
+ const llamadas:unknown[][]=[];
+ const archivo={tipo:'image/png',datos:'prueba'} as const;
+ const repo={
+  consultarPerfil:async(usuario:string,org:string)=>{llamadas.push(['consultar',usuario,org]);return {rows:[{nombreVisible:null,nombreRegistro:'Nombre',fotoBase64:archivo.datos,fotoTipo:archivo.tipo,email:'prueba@example.test',organizacion:'Prueba',ultimoAcceso:null}]};},
+  bloquearCuenta:async(usuario:string,org:string)=>{llamadas.push(['bloquear',usuario,org]);return {rows:[{}]};},
+  guardarPerfil:async(...args:unknown[])=>{llamadas.push(['guardar',...args]);},
+  auditarPerfil:async(usuario:string)=>{llamadas.push(['auditar',usuario]);},
+ };
+ const servicio=crearServicioPerfil({persistencia:repo,transaccion:async fn=>fn(repo)});
+ const perfil=await servicio.consultarPerfil('u','org');
+ assert.equal(perfil.nombreVisible,'Nombre');
+ assert.equal(perfil.foto,'data:image/png;base64,prueba');
+ assert.deepEqual(await servicio.actualizarPerfil('u','org',' Nombre ',archivo),{nombreVisible:'Nombre',foto:'data:image/png;base64,prueba'});
+ assert.deepEqual(llamadas,[['consultar','u','org'],['bloquear','u','org'],['guardar','u','org',' Nombre ',archivo],['auditar','u']]);
+});
+test('Perfil: escritura y auditoría comparten transacción y revierten ante fallo',async()=>{
+ const {crearDependenciasPerfil}=await import('../src/modules/perfil/perfil.composition.js');
+ const {crearServicioPerfil,ErrorPerfil}=await import('../src/modules/perfil/perfil.service.js');
+ const llamadas:string[]=[];
+ let modo='ok';
+ const cliente={query:async(sql:string)=>{
+  llamadas.push(sql.trim().split(/\s+/)[0]);
+  if(modo==='error'&&sql.includes('INSERT INTO bitacora_auditoria'))throw Error('auditoria');
+  return {rows:modo==='ausente'?[]:[{id:'u'}]};
+ },release:()=>llamadas.push('RELEASE')};
+ const servicio=crearServicioPerfil(crearDependenciasPerfil({connect:async()=>cliente} as unknown as Pool));
+ await servicio.actualizarPerfil('u','org','Nombre',null);
+ assert.deepEqual(llamadas,['BEGIN','SELECT','INSERT','INSERT','COMMIT','RELEASE']);
+ llamadas.length=0;modo='error';
+ await assert.rejects(servicio.actualizarPerfil('u','org','Nombre',null),/auditoria/);
+ assert.deepEqual(llamadas,['BEGIN','SELECT','INSERT','INSERT','ROLLBACK','RELEASE']);
+ llamadas.length=0;modo='ausente';
+ await assert.rejects(servicio.actualizarPerfil('u','org','Nombre',null),(error:unknown)=>error instanceof ErrorPerfil&&error.status===404);
+ assert.deepEqual(llamadas,['BEGIN','SELECT','ROLLBACK','RELEASE']);
 });

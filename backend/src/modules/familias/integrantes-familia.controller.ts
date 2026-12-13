@@ -2,7 +2,7 @@ import type {RequestHandler} from 'express';
 import {esUuid} from '../../domain/expediente.js';
 import {datosIntegrante,validarIntegrante} from './integrantes-familia.domain.js';
 import * as servicio from './integrantes-familia.service.js';
-export function crearControladoresIntegrantes(casos:ReturnType<typeof servicio.crearServicioIntegrantes>=servicio){
+export function crearControladoresIntegrantes(casos:ReturnType<typeof servicio.crearServicioIntegrantes>){
 const listar:RequestHandler=async(req,res)=>{
   if (!esUuid(req.params.familiaId)) { res.status(400).json({ message:'Familia no válida.' }); return; }
   try {
@@ -98,4 +98,3 @@ const salida:RequestHandler=async(req,res)=>{
 
 return {listar,parentescos,grados,crearGrado,registrar,editar,salida};
 }
-export const {listar,parentescos,grados,crearGrado,registrar,editar,salida}=crearControladoresIntegrantes();

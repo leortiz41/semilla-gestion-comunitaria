@@ -4,10 +4,11 @@ import { readFile } from 'node:fs/promises';
 import { PGlite } from '@electric-sql/pglite';
 import type { Pool } from 'pg';
 import { validarExpediente } from '../src/domain/expediente.js';
-import {
-  guardarExpediente,
-  obtenerExpediente,
-} from '../src/modules/comunidades/expedientes.service.js';
+import { componerServicioExpedientes } from '../src/modules/comunidades/comunidades.composition.js';
+import type { ExpedienteComunidad } from '../src/domain/expediente.js';
+import type { EdicionExpediente } from '../src/modules/comunidades/expedientes.service.js';
+const guardarExpediente = (org:string,usuario:string,datos:ExpedienteComunidad,pool:Pool,edicion?:EdicionExpediente)=>componerServicioExpedientes(pool).guardarExpediente(org,usuario,datos,edicion);
+const obtenerExpediente = (org:string,id:string,pool:Pool)=>componerServicioExpedientes(pool).obtenerExpediente(org,id);
 
 const base = {
   nombre: 'Comunidad de prueba',

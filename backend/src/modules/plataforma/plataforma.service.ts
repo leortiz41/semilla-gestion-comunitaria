@@ -1,30 +1,20 @@
-import type { Pool } from 'pg';
-import { databasePool } from '../../config/database.js';
-import {
-  consultarSuperadministradorVigente,
-  consultarDashboardPlataforma,
-  consultarOrganizacionesPlataforma,
-} from './plataforma.repository.js';
-
-function obtenerPool(pool: Pool | null): Pool {
-  if (!pool) throw new Error('Gestión de plataforma no disponible.');
-  return pool;
-}
-
-export async function superadministradorVigente(
-  usuarioId: string, pool: Pool | null = databasePool,
+import type {PersistenciaPlataforma} from './plataforma.ports.js';
+export function crearServicioPlataforma(repo:PersistenciaPlataforma|null){
+ function persistencia(){if(!repo)throw new Error('Gestión de plataforma no disponible.');return repo;}
+async function superadministradorVigente(
+  usuarioId: string,
 ): Promise<boolean> {
-  const { rows } = await consultarSuperadministradorVigente(obtenerPool(pool), usuarioId);
+  const { rows } = await persistencia().consultarSuperadministradorVigente(usuarioId);
   return rows.length > 0;
 }
 
-export async function listarOrganizacionesPlataforma(pool: Pool | null = databasePool) {
-  const { rows } = await consultarOrganizacionesPlataforma(obtenerPool(pool));
+async function listarOrganizacionesPlataforma() {
+  const { rows } = await persistencia().consultarOrganizacionesPlataforma();
   return rows;
 }
 
-export async function obtenerResumenPlataforma(pool: Pool | null = databasePool) {
-  const { rows } = await consultarDashboardPlataforma(obtenerPool(pool));
+async function obtenerResumenPlataforma() {
+  const { rows } = await persistencia().consultarDashboardPlataforma();
   const totales = rows.reduce((ac: {
     organizaciones: number; activas: number; suspendidas: number;
     usuariosVigentes: number; usuariosActivos: number; usuariosRetirados: number;
@@ -39,4 +29,7 @@ export async function obtenerResumenPlataforma(pool: Pool | null = databasePool)
   }, {organizaciones:0,activas:0,suspendidas:0,usuariosVigentes:0,
       usuariosActivos:0,usuariosRetirados:0,comunidades:0,proyectos:0,evidencias:0});
   return { totales, organizaciones: rows };
+}
+
+ return {superadministradorVigente,listarOrganizacionesPlataforma,obtenerResumenPlataforma};
 }

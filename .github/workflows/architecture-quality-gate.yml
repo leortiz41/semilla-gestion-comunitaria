@@ -1,0 +1,30 @@
+name: Architecture Quality Gate
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  architecture-quality-gate:
+    name: Architecture Quality Gate
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Instalar analizador aislado
+        run: npm ci --prefix tools/arquitectura
+      - name: Probar reglas del Quality Gate
+        run: npm run arquitectura:gate:test
+      - name: Verificar límites arquitectónicos
+        run: npm run arquitectura:gate

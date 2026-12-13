@@ -1,8 +1,11 @@
 import type { RequestHandler } from 'express';
 import { ErrorExpediente, esUuid, validarExpediente } from '../../domain/expediente.js';
-import { guardarExpediente, obtenerExpediente } from './expedientes.service.js';
+import { servicioExpedientes } from './comunidades.composition.js';
+const { guardarExpediente, obtenerExpediente } = servicioExpedientes;
 import { validarMetasVision } from './metas-vision.domain.js';
-import { listarComunidadesPorOrganizacion, crearComunidadBasica, obtenerDiagnosticoPoblacionVivienda, guardarDiagnosticoPoblacionVivienda, obtenerVisionesDesarrolloComunitaria, guardarVisionDesarrolloComunitaria, type AreaVisionDesarrollo, editarComunidadBasica, cambiarEstadoComunidad } from './comunidades.service.js';
+import type { AreaVisionDesarrollo } from './comunidades.service.js';
+import { servicioComunidades } from './comunidades.composition.js';
+const { listarComunidadesPorOrganizacion, crearComunidadBasica, obtenerDiagnosticoPoblacionVivienda, guardarDiagnosticoPoblacionVivienda, obtenerVisionesDesarrolloComunitaria, guardarVisionDesarrolloComunitaria, editarComunidadBasica, cambiarEstadoComunidad } = servicioComunidades;
 
 /** Adaptadores HTTP para listado y alta de comunidades; permisos en rutas. */
 export const listarComunidades: RequestHandler = async (req, res) => {
@@ -472,7 +475,6 @@ export const actualizarDiagnosticoExpediente: RequestHandler = async (req, res) 
         req.auth.organizacionId,
         req.auth.sub,
         datos,
-        undefined,
         {
           comunidadId: req.params.id,
           diagnosticoAnteriorId: req.body.diagnosticoAnteriorId,

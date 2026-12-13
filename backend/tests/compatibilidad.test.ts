@@ -1,20 +1,18 @@
 import { validarNecesidad } from '../src/domain/necesidades.js';
-import {
-  listarNecesidades,
-  registrarNecesidad,
-} from '../src/modules/comunidades/necesidades.service.js';
+import { componerServicioNecesidades, componerServicioCapacidades } from '../src/modules/comunidades/comunidades.composition.js';
+import type { DatosNecesidad } from '../src/modules/comunidades/necesidades.domain.js';
+const listarNecesidades = (org:string,id:string,pool:Pool)=>componerServicioNecesidades(pool).listarNecesidades(org,id);
+const registrarNecesidad = (org:string,id:string,usuario:string,datos:DatosNecesidad,pool:Pool)=>componerServicioNecesidades(pool).registrarNecesidad(org,id,usuario,datos);
 import { randomUUID } from 'node:crypto';
 import { validarMetasVision } from '../src/domain/metas-vision.js';
-import {
-  obtenerVisionesDesarrolloComunitaria,
-  guardarVisionDesarrolloComunitaria,
-} from '../src/modules/comunidades/comunidades.service.js';
+import { componerServicioComunidades } from '../src/modules/comunidades/comunidades.composition.js';
+import type { VisionDesarrolloComunitaria } from '../src/modules/comunidades/comunidades.service.js';
 import type { Pool } from 'pg';
-import {
-  obtenerCapacidades,
-  guardarCapacidades,
-  validarCapacidades,
-} from '../src/modules/comunidades/capacidades.service.js';
+const obtenerVisionesDesarrolloComunitaria = (org:string,id:string,pool:Pool) => componerServicioComunidades(pool).obtenerVisionesDesarrolloComunitaria(org,id);
+const guardarVisionDesarrolloComunitaria = (org:string,id:string,datos:VisionDesarrolloComunitaria,usuario:string,pool:Pool) => componerServicioComunidades(pool).guardarVisionDesarrolloComunitaria(org,id,datos,usuario);
+import { validarCapacidades, type CapacidadesComunidad } from '../src/modules/comunidades/capacidades.service.js';
+const obtenerCapacidades = (org:string,id:string,pool:Pool)=>componerServicioCapacidades(pool).obtenerCapacidades(org,id);
+const guardarCapacidades = (org:string,id:string,usuario:string,datos:CapacidadesComunidad,pool:Pool)=>componerServicioCapacidades(pool).guardarCapacidades(org,id,usuario,datos);
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';

@@ -1,5 +1,5 @@
 import type { RequestHandler } from 'express';
-import { actualizarRolesDesdePlataforma } from './roles-cuentas.service.js';
+import type {crearServicioRolesCuentasPlataforma} from './roles-cuentas.service.js';
 
 const rolesPermitidos = ['ADMINISTRADOR', 'COORDINADOR', 'FINANZAS', 'CAMPO', 'DONANTE'];
 export const rolesValidosPlataforma = (roles: unknown): roles is string[] =>
@@ -9,7 +9,9 @@ export const rolesValidosPlataforma = (roles: unknown): roles is string[] =>
 const esUuid = (valor: unknown): valor is string => typeof valor === 'string' &&
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(valor);
 
-export const modificarRolesCuentaPlataforma: RequestHandler = async (req, res) => {
+export function crearControladoresRolesCuentasPlataforma(casos:ReturnType<typeof crearServicioRolesCuentasPlataforma>){
+const {actualizarRolesDesdePlataforma}=casos;
+const modificarRolesCuentaPlataforma: RequestHandler = async (req, res) => {
   const { organizacionId, usuarioId } = req.params;
   const roles = req.body?.roles;
   if (!esUuid(organizacionId) || !esUuid(usuarioId) || !rolesValidosPlataforma(roles)) {
@@ -37,3 +39,6 @@ export const modificarRolesCuentaPlataforma: RequestHandler = async (req, res) =
     res.status(500).json({ message: 'No fue posible cambiar los perfiles de la cuenta.' });
   }
 };
+
+return {modificarRolesCuentaPlataforma};
+}

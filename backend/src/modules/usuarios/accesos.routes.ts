@@ -1,6 +1,6 @@
 import {Router} from 'express';
 import {authenticateAccessToken,requirePermission,requireRole} from '../../middleware/auth.middleware.js';
-import * as c from './accesos.controller.js';
+import * as c from './accesos.composition.js';
 export const administracionAccesosRouter=Router();
 administracionAccesosRouter.use(authenticateAccessToken,requireRole('ADMINISTRADOR'),requirePermission('usuarios.gestionar'));
 

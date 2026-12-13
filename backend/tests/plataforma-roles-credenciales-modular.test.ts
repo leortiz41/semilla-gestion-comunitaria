@@ -86,3 +86,43 @@ test('ADR-006 Plataforma roles y credenciales: rutas conservan middleware global
   assert.match(credenciales,/reemitirCredencialTemporalAdministrador/);
   assert.match(credenciales,/permitirOtrosRoles: true/);
 });
+
+test('ADR-006 Plataforma roles: servicio independiente de infraestructura conserva contexto y resultado',async()=>{
+ const {crearServicioRolesCuentasPlataforma}=await import('../src/modules/plataforma/roles-cuentas.service.js');
+ const llamadas:unknown[]=[];
+ const servicio=crearServicioRolesCuentasPlataforma({
+  cambiarRolesDesdePlataforma:async(d)=>{llamadas.push(d);return {estado:'ULTIMO_ADMINISTRADOR'};},
+ });
+ assert.deepEqual(await servicio.actualizarRolesDesdePlataforma(datos),{estado:'ULTIMO_ADMINISTRADOR'});
+ assert.deepEqual(llamadas,[datos]);
+ assert.throws(()=>crearServicioRolesCuentasPlataforma(null).actualizarRolesDesdePlataforma(datos),/Gestión de plataforma no disponible/);
+ const fuente=readFileSync(new URL('../src/modules/plataforma/roles-cuentas.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|\.query\(/);
+});
+test('ADR-006 Plataforma roles: composición mantiene transacciones y protección del último administrador',async()=>{
+ const {crearServicioRolesCuentasPlataforma}=await import('../src/modules/plataforma/roles-cuentas.service.js');
+ const {crearPersistenciaRolesCuentas}=await import('../src/modules/plataforma/roles-cuentas.composition.js');
+ const d=fakeDB({ultimo:true});
+ const servicio=crearServicioRolesCuentasPlataforma(crearPersistenciaRolesCuentas(d.pool));
+ assert.equal((await servicio.actualizarRolesDesdePlataforma(datos)).estado,'ULTIMO_ADMINISTRADOR');
+ assert.equal(d.llamadas.at(-1)?.sql,'ROLLBACK');
+ assert.equal(d.liberaciones(),1);
+ assert.equal(d.llamadas.some(c=>c.sql.includes('DELETE FROM usuarios_roles')),false);
+});
+
+test('ADR-006 Plataforma credenciales: servicio conserva contexto y política sin infraestructura',async()=>{
+ const {crearServicioCredencialesCuentasPlataforma}=await import('../src/modules/plataforma/credenciales-cuentas.service.js');
+ const llamadas:unknown[]=[];
+ const respuesta={cuenta:{id:usuarioId,email:'prueba@example.org',activo:true,debeCambiarContrasena:true,roles:['CAMPO']},contrasenaTemporal:'solo-prueba'};
+ const servicio=crearServicioCredencialesCuentasPlataforma({
+  reemitirCredencialTemporalAdministrador:async(entrada)=>{llamadas.push(entrada);return respuesta;},
+ });
+ assert.equal(await servicio.reemitirCredencialDesdePlataforma(organizacionId,usuarioId,operadorId),respuesta);
+ assert.deepEqual(llamadas,[{organizacionId,usuarioId,superadministradorId:operadorId,permitirOtrosRoles:true}]);
+ const fuente=readFileSync(new URL('../src/modules/plataforma/credenciales-cuentas.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|from ['"]pg['"]|\.query\(/);
+});
+test('ADR-006 Plataforma credenciales: sin infraestructura disponible falla sin emitir credencial',async()=>{
+ const {crearServicioCredencialesCuentasPlataforma}=await import('../src/modules/plataforma/credenciales-cuentas.service.js');
+ assert.throws(()=>crearServicioCredencialesCuentasPlataforma(null).reemitirCredencialDesdePlataforma(organizacionId,usuarioId,operadorId),/Gestión de plataforma no disponible/);
+});

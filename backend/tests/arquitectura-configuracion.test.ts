@@ -36,6 +36,41 @@ test('Configuración: rutas y controladores no contienen SQL y conservan permiso
  assert.match(rutas,/requireRole\('ADMINISTRADOR'\)/);
  assert.match(rutas,/requirePermission\('usuarios.gestionar'\)/);
  assert.match(rutas,/put\('\/',\.\.\.administrar,actualizar\)/);
- assert.match(servicio,/repo.consultarConfiguracion\(client,org\)/);
- assert.match(servicio,/client.query\('ROLLBACK'\)/);
+ assert.match(servicio,/repo.consultarConfiguracion\(org\)/);
+ assert.doesNotMatch(servicio,/databasePool|config\/database|\.repository\.js|\.query\(/);
+ assert.match(leer('configuracion.composition.ts'),/cliente.query\('ROLLBACK'\)/);
+});
+
+test('Configuración: servicio mantiene tenant y usuario mediante dependencias inyectadas',async()=>{
+ const {crearServicioConfiguracion}=await import('../src/modules/configuracion/configuracion.service.js');
+ const llamadas:unknown[][]=[];
+ const repo={
+  consultarConfiguracion:async(org:string)=>{llamadas.push(['consultar',org]);return {rows:[{organizacionId:org,nombrePublico:datos.nombrePublico}]};},
+  guardarConfiguracion:async(...args:unknown[])=>{llamadas.push(['guardar',...args]);return {rows:[{}]};},
+  auditarConfiguracion:async(...args:unknown[])=>{llamadas.push(['auditar',...args]);},
+ };
+ const servicio=crearServicioConfiguracion({persistencia:repo,transaccion:async fn=>fn(repo)});
+ const resultado=await servicio.actualizar('org','actor',datos,null,null);
+ assert.equal(resultado.organizacionId,'org');
+ assert.equal(resultado.nombrePublico,datos.nombrePublico);
+ assert.deepEqual(llamadas[0],['consultar','org']);
+ assert.deepEqual(llamadas[1].slice(0,3),['guardar','org','actor']);
+ assert.deepEqual(llamadas[2].slice(0,3),['auditar','actor','org']);
+ assert.deepEqual(llamadas[3],['consultar','org']);
+});
+test('Configuración: actualización y auditoría son atómicas y liberan conexión',async()=>{
+ const {crearDependenciasConfiguracion}=await import('../src/modules/configuracion/configuracion.composition.js');
+ const {crearServicioConfiguracion}=await import('../src/modules/configuracion/configuracion.service.js');
+ const llamadas:string[]=[];
+ let fallar=false;
+ const cliente={query:async(sql:string)=>{llamadas.push(sql.trim().split(/\s+/)[0]);
+  if(fallar&&sql.includes('INSERT INTO bitacora_auditoria'))throw Error('auditoria');
+  return {rows:[{organizacionId:'org',nombrePublico:datos.nombrePublico}]};
+ },release:()=>llamadas.push('RELEASE')};
+ const servicio=crearServicioConfiguracion(crearDependenciasConfiguracion({connect:async()=>cliente} as unknown as Pool));
+ await servicio.actualizar('org','actor',datos,null,null);
+ assert.deepEqual(llamadas,['BEGIN','SELECT','INSERT','INSERT','SELECT','COMMIT','RELEASE']);
+ llamadas.length=0;fallar=true;
+ await assert.rejects(servicio.actualizar('org','actor',datos,null,null),/auditoria/);
+ assert.deepEqual(llamadas,['BEGIN','SELECT','INSERT','INSERT','ROLLBACK','RELEASE']);
 });

@@ -1,21 +1,15 @@
-import type { Pool } from 'pg';
-import { databasePool } from '../../config/database.js';
-import {
-  reemitirCredencialTemporalAdministrador,
-} from '../../shared/credenciales/credenciales.service.js';
-import { verificarAdministradorActual } from './cuentas.repository.js';
+import type {CasosUsoCredencialesCuentas, DependenciasCredencialesCuentas} from './usuarios.ports.js';
 
-/** Mantiene el servicio transaccional original para no alterar la política de credenciales. */
-export async function reemitirCredencialDeCuenta(
-  organizacionId: string, usuarioId: string, administradorId: string,
-  pool: Pool | null = databasePool,
-) {
-  if (!pool) throw new Error('Base de datos no disponible.');
-  if (!await verificarAdministradorActual(pool, administradorId, organizacionId)) {
-    return null;
-  }
-  return reemitirCredencialTemporalAdministrador(
-    { organizacionId, usuarioId, superadministradorId: administradorId, permitirOtrosRoles: true },
-    pool,
-  );
+/** Conserva la verificación institucional y reutiliza la política transaccional compartida. */
+export function crearServicioCredencialesCuentas(dependencias: DependenciasCredencialesCuentas): CasosUsoCredencialesCuentas {
+  return {
+    async reemitirCredencialDeCuenta(organizacionId, usuarioId, administradorId) {
+      if (!await dependencias.verificarAdministradorActual(administradorId, organizacionId)) {
+        return null;
+      }
+      return dependencias.reemitirCredencialTemporalAdministrador(
+        { organizacionId, usuarioId, superadministradorId: administradorId, permitirOtrosRoles: true },
+      );
+    },
+  };
 }

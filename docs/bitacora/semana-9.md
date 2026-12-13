@@ -1,0 +1,47 @@
+# Bitácora — Semana 9: Listo para el mercado
+
+**Fecha:** 13 de diciembre de 2026  
+**Proyecto:** SEMILLA — Gestión Comunitaria  
+**Responsable:** Milton Leonel Ortiz Baca  
+**Rama de trabajo:** develop
+
+## Objetivo
+
+Avanzar en la preparación operativa del producto mediante disponibilidad, experiencia de usuario y rendimiento, reutilizando la arquitectura modular existente y documentando resultados comprobables.
+
+## Trabajo realizado
+
+- Auditoría inicial de Git: develop limpio y sincronizado en a81e6e8. Se identificó el endpoint existente GET /api/health; no se creó una ruta duplicada.
+- 1ab3bc7: HTTP 200 únicamente con PostgreSQL conectado, 503 ante indisponibilidad o falta de configuración; cabecera no-store.
+- 6b6896b: registros estructurados de errores sin objeto crudo. El cambio de forma de consulta dejó de ser detectado por el auditor AST; 197286c restauró la consulta literal y conservó registros seguros. El timeout independiente de ejecución sigue pendiente.
+- 2c61324, 2c5228c y 75b216f: separación del router, inyección de dependencia y cinco pruebas HTTP aisladas de disponibilidad y protección de datos.
+- d9c4522: traslado a backend/src/modules/health/health.routes.ts y actualización de imports; eliminación de la ubicación anterior, sin alterar las pruebas arquitectónicas.
+- Auditoría inicial de App.tsx: importaciones estáticas de módulos administrativos; carga diferida y optimización del logotipo identificadas como candidatas, aún sin aplicar.
+- Sentry seleccionado como plataforma de disponibilidad, errores y rendimiento, evitando duplicar con UptimeRobot. Configuración efectiva pendiente.
+
+## Evidencias
+
+| Evidencia | Resultado |
+|---|---|
+| Pruebas generales previas al ajuste modular | 322 de 323 aprobadas; único fallo de ubicación del router |
+| Validación posterior al ajuste | Secuencia de validación alcanzó Quality Gate aprobado; conteo final general no aportado explícitamente |
+| Pruebas del Quality Gate | 7 de 7 aprobadas |
+| Excepciones vigentes | 11, sin nuevas excepciones detectadas |
+| Ciclos e imports no resueltos | 0 y 0 |
+| Endpoint producción, 13/12/2026 19:56 UTC | HTTP 200, PostgreSQL conectado, latencia de chequeo 3 ms |
+| Compilación frontend | 2855 módulos; JS 1891.88 kB (gzip 573.10), logo 925.30 kB, CSS 213.71 kB |
+
+Detalle y procedimiento de verificación: [operacion.md](../operacion.md). La respuesta pública no mostró no-store, por lo que no se confirma aún el despliegue de los cambios de develop.
+
+## Pendientes de cierre
+
+- Configurar Sentry Uptime y alertas; verificar entrega y recuperación. Integrar captura segura de errores en Express y React.
+- Medir LCP, INP y CLS antes/después en Proyectos, Familias y Pagos; validar accesibilidad y corregir hallazgos.
+- Completar y comprobar PWA, pantalla sin conexión segura, metadatos y 404.
+- Configurar respaldos de base y archivos y ejecutar restauración aislada documentada.
+- Verificar métrica clave, embudo, exportación, permisos, notificación de negocio e integración externa con manejo de fallos.
+- Acreditar seis flujos completos en producción y sus pruebas; validar despliegue de los cambios y publicar release semana-9 sobre la revisión correspondiente, indicando alcance real.
+
+## Aprendizaje y decisiones
+
+La prueba de composición detectó una desviación real y obligó a ubicar el router dentro del módulo health. El control de excepciones también evidenció una limitación del análisis estático; no se eliminó la excepción para ocultar la consulta. La disponibilidad puntual no sustituye monitoreo continuo y el tamaño de compilación no sustituye Web Vitals. Mantener develop, módulos con carpetas propias y documentación de defensa fuera del repositorio. Esta bitácora registra avance parcial, no certifica cumplimiento integral del módulo.

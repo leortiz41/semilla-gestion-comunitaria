@@ -1,10 +1,11 @@
 import type { RequestHandler } from 'express';
 import type { Pool } from 'pg';
 import { databasePool } from '../../config/database.js';
-import { superadministradorVigente } from './plataforma.service.js';
+import { crearServicioPlataformaConPool } from './plataforma.composition.js';
 
 /** Confirmación de privilegios globales contra la base, no solo contra el JWT. */
 export function crearSuperadminActual(pool: Pool | null = databasePool): RequestHandler {
+  const {superadministradorVigente}=crearServicioPlataformaConPool(pool);
   return async (req, res, next) => {
   if (!pool || !req.auth) {
     res.status(503).json({ message: 'Gestión de plataforma no disponible.' }); return;
@@ -16,7 +17,7 @@ export function crearSuperadminActual(pool: Pool | null = databasePool): Request
     res.status(403).json({ message: 'Acceso reservado al superadministrador.' }); return;
   }
   try {
-    if (!await superadministradorVigente(req.auth.sub, pool)) {
+    if (!await superadministradorVigente(req.auth.sub)) {
       res.status(403).json({ message: 'Privilegios de plataforma revocados.' }); return;
     }
     next();

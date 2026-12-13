@@ -1,15 +1,7 @@
 import type { Pool } from 'pg';
 
-export interface NuevaOrganizacion {
-  nombre: string;
-  slug: string;
-  emailContacto: string | null;
-}
-
-export type ResultadoEstadoOrganizacion =
-  | { estado: 'NO_ENCONTRADA' }
-  | { estado: 'ORGANIZACION_GLOBAL_PROTEGIDA' }
-  | { estado: 'ACTUALIZADA'; id: string; activo: boolean };
+import type {NuevaOrganizacion,ResultadoEstadoOrganizacion} from './organizaciones.ports.js';
+export type {NuevaOrganizacion,ResultadoEstadoOrganizacion} from './organizaciones.ports.js';
 
 /** Crear tenant y registrar auditoría en una única transacción. */
 export async function insertarOrganizacion(

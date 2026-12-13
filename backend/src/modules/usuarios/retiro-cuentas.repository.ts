@@ -1,12 +1,7 @@
 import type { Pool } from 'pg';
 
-export type ResultadoRetiroCuenta =
-  | { estado: 'ADMINISTRACION_NO_AUTORIZADA' }
-  | { estado: 'NO_ENCONTRADO' }
-  | { estado: 'CUENTA_PROTEGIDA' }
-  | { estado: 'YA_RETIRADA' }
-  | { estado: 'ULTIMO_ADMINISTRADOR' }
-  | { estado: 'RETIRADA'; id: string };
+import type {ResultadoRetiroCuenta} from './usuarios.ports.js';
+export type {ResultadoRetiroCuenta} from './usuarios.ports.js';
 
 /** Retirada lógica transaccional, sin borrar datos relacionados ni permitir reactivación. */
 export async function retirarCuentaOrganizacion(

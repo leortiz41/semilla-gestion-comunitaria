@@ -313,3 +313,167 @@ test('Arquitectura Usuarios: router delega composición sin acceso directo al po
  assert.doesNotMatch(codigo,/databasePool|config\/database|\.query\(/);
  assert.ok(codigo.includes('./usuarios.composition.js'));
 });
+
+test('Familias: servicio de registro conserva contexto y resultados de persistencia',async()=>{
+ const {crearServicioFamilias}=await import('../src/modules/familias/familias.service.js');
+ const {camposFamilia}=await import('../src/modules/familias/familias.domain.js');
+ const llamadas:unknown[][]=[];
+ const datos=camposFamilia({comunidadId:proyecto,nombreReferencia:' Familia de prueba '});
+ const servicio=crearServicioFamilias({
+  consultarComunidades:async(...args)=>{llamadas.push(args);return [];},
+  consultarFamilias:async(...args)=>{llamadas.push(args);return [];},
+  consultarFamilia:async(...args)=>{llamadas.push(args);return null;},
+  insertarFamilia:async(...args)=>{llamadas.push(args);return {id:actor};},
+  editarFamilia:async(...args)=>{llamadas.push(args);return false;},
+ });
+ assert.deepEqual(await servicio.listarComunidadesFamilia(org),[]);
+ assert.deepEqual(await servicio.listarFamilias(org),[]);
+ assert.equal(await servicio.obtenerFamilia(actor,'otra'),null);
+ assert.deepEqual(await servicio.crearFamilia(datos,org),{id:actor});
+ assert.equal(await servicio.actualizarFamilia(actor,datos,false,'otra'),false);
+ assert.deepEqual(llamadas,[[org],[org],[actor,'otra'],[datos,org],[actor,datos,false,'otra']]);
+});
+test('Familias: servicio de asignaciones conserva actor, organización y resultado transaccional',async()=>{
+ const {crearServicioAsignacionesFamilia}=await import('../src/modules/familias/asignaciones-familias.service.js');
+ const llamadas:unknown[][]=[];
+ const servicio=crearServicioAsignacionesFamilia({
+  consultarBrigadas:async(...args)=>{llamadas.push(args);return [];},
+  persistirAsignacion:async(...args)=>{llamadas.push(args);return {estado:'BRIGADA_NO_ELEGIBLE'};},
+ });
+ assert.deepEqual(await servicio.listarBrigadasElegibles(actor,proyecto,org),[]);
+ assert.deepEqual(await servicio.asignarBrigadaFamiliar(actor,proyecto,null,actor,org),{estado:'BRIGADA_NO_ELEGIBLE'});
+ assert.deepEqual(llamadas,[[actor,proyecto,org],[actor,proyecto,null,actor,org]]);
+});
+test('Familias: registro y asignaciones no importan infraestructura PostgreSQL',()=>{
+ for(const nombre of ['familias','asignaciones-familias']){
+  const fuente=readFileSync(new URL('../src/modules/familias/'+nombre+'.service.ts',import.meta.url),'utf8');
+  assert.doesNotMatch(fuente,/databasePool|config\/database|\.query\(|from ['"]pg['"]/);
+ }
+});
+
+test('ADR-006 Usuarios: consultas mediante puertos preservan catálogo y tenant',async()=>{
+ const {crearServicioUsuarios}=await import('../src/modules/usuarios/usuarios.service.js');
+ const {crearControladoresUsuarios}=await import('../src/modules/usuarios/usuarios.controller.js');
+ const llamadas:string[]=[];
+ const roles=[{nombre:'CAMPO',activo:true,permisos:[]}];
+ const cuentas=[{id:actor,email:'prueba@example.org'}];
+ const servicio=crearServicioUsuarios({
+  consultarCatalogoRoles:async()=>({rows:roles}),
+  consultarCuentasOrganizacion:async(tenant)=>{llamadas.push(tenant);return {rows:cuentas};},
+ });
+ assert.deepEqual(await servicio.listarRolesDisponibles(),roles);
+ const ctrl=crearControladoresUsuarios(servicio);
+ const r=await ejecutar(ctrl.obtenerCuentasUsuarios,{auth:{organizacionId:org},body:{organizacionId:'otra'}});
+ assert.equal(r.status,200);
+ assert.deepEqual(r.body,{cuentas});
+ assert.equal(r.headers['Cache-Control'],'no-store');
+ assert.deepEqual(llamadas,[org]);
+ assert.equal((await ejecutar(crearControladoresUsuarios(null).obtenerCuentasUsuarios,{})).status,503);
+});
+
+test('ADR-006 Usuarios: composición conserva consultas parametrizadas y exclusión de cuentas globales',async()=>{
+ const {componerServicioUsuarios}=await import('../src/modules/usuarios/usuarios.composition.js');
+ const llamadas:{sql:string;params?:unknown[]}[]=[];
+ const db={query:async(sql:string,params?:unknown[])=>{llamadas.push({sql,params});return {rows:[]};}};
+ const servicio=componerServicioUsuarios(db as unknown as import('pg').Pool);
+ assert.deepEqual(await servicio.listarRolesDisponibles(),[]);
+ assert.deepEqual(await servicio.listarCuentasOrganizacion(org),[]);
+ assert.equal(llamadas.length,2);
+ assert.deepEqual(llamadas[1].params,[org]);
+ assert.match(llamadas[1].sql,/u\.organizacion_id=\$1/);
+ assert.match(llamadas[1].sql,/SUPERADMINISTRADOR/);
+ const fuente=readFileSync(new URL('../src/modules/usuarios/usuarios.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|from ['"]pg['"]|\.query\(/);
+});
+
+test('ADR-006 Usuarios cuentas: administrador inactivo impide persistir una cuenta',async()=>{
+ const {crearServicioCuentas,AdministradorInactivoError}=await import('../src/modules/usuarios/cuentas.service.js');
+ const llamadas:unknown[][]=[];
+ const servicio=crearServicioCuentas({
+  verificarAdministradorActual:async(...args)=>{llamadas.push(args);return false;},
+  insertarCuentaOrganizacion:async()=>{assert.fail('No debe insertar cuentas');},
+ });
+ await assert.rejects(servicio.crearCuentaOrganizacion({email:'prueba@example.org',roles:['CAMPO'],nombreVisible:'Nombre Prueba'},actor,org),AdministradorInactivoError);
+ assert.deepEqual(llamadas,[[actor,org]]);
+ const fuente=readFileSync(new URL('../src/modules/usuarios/cuentas.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|from ['"]pg['"]|\.query\(/);
+});
+
+test('ADR-006 Usuarios cuentas: composición conserva verificación institucional del administrador',async()=>{
+ const {componerServicioCuentas}=await import('../src/modules/usuarios/usuarios.composition.js');
+ const {AdministradorInactivoError}=await import('../src/modules/usuarios/cuentas.service.js');
+ const llamadas:{sql:string;params?:unknown[]}[]=[];
+ const db={query:async(sql:string,params?:unknown[])=>{llamadas.push({sql,params});return {rows:[]};}};
+ const servicio=componerServicioCuentas(db as unknown as import('pg').Pool);
+ await assert.rejects(servicio.crearCuentaOrganizacion({email:'prueba@example.org',roles:['CAMPO'],nombreVisible:'Nombre Prueba'},actor,org),AdministradorInactivoError);
+ assert.equal(llamadas.length,1);
+ assert.deepEqual(llamadas[0].params,[actor,org]);
+ assert.match(llamadas[0].sql,/u\.organizacion_id=\$2/);
+ assert.match(llamadas[0].sql,/r\.nombre='ADMINISTRADOR'/);
+});
+
+test('ADR-006 Usuarios edición: servicio conserva actor, tenant y resultados sin infraestructura',async()=>{
+ const {crearServicioEdicionCuentas}=await import('../src/modules/usuarios/edicion-cuentas.service.js');
+ const llamadas:unknown[][]=[];
+ const servicio=crearServicioEdicionCuentas({
+  actualizarNombreCuenta:async(...args)=>{llamadas.push(args);return {estado:'CUENTA_PROTEGIDA'};},
+  actualizarEmailCuenta:async(...args)=>{llamadas.push(args);return {estado:'NO_ENCONTRADO'};},
+ });
+ assert.deepEqual(await servicio.cambiarNombreCuenta(proyecto,'Nombre Prueba',actor,org),{estado:'CUENTA_PROTEGIDA'});
+ assert.deepEqual(await servicio.cambiarEmailCuenta(proyecto,'prueba@example.org',actor,org),{estado:'NO_ENCONTRADO'});
+ assert.deepEqual(llamadas,[[proyecto,'Nombre Prueba',actor,org],[proyecto,'prueba@example.org',actor,org]]);
+ const fuente=readFileSync(new URL('../src/modules/usuarios/edicion-cuentas.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|from ['"]pg['"]|\.query\(/);
+});
+
+test('ADR-006 Usuarios edición: composición conserva rechazo institucional y rollback',async()=>{
+ const {componerServicioEdicionCuentas}=await import('../src/modules/usuarios/usuarios.composition.js');
+ const llamadas:{sql:string;params?:unknown[]}[]=[];
+ let liberaciones=0;
+ const db={connect:async()=>({
+  query:async(sql:string,params?:unknown[])=>{
+   llamadas.push({sql,params});
+   const rows=sql.includes('FROM organizaciones')?[{id:org}]:[];
+   return {rows,rowCount:rows.length};
+  },
+  release:()=>{liberaciones++;},
+ })};
+ const servicio=componerServicioEdicionCuentas(db as unknown as import('pg').Pool);
+ for(const ejecutar of [()=>servicio.cambiarNombreCuenta(proyecto,'Nombre Prueba',actor,org),()=>servicio.cambiarEmailCuenta(proyecto,'prueba@example.org',actor,org)]){
+  llamadas.length=0;
+  assert.deepEqual(await ejecutar(),{estado:'ADMINISTRACION_NO_AUTORIZADA'});
+  assert.equal(llamadas[0].sql,'BEGIN');
+  assert.deepEqual(llamadas[1].params,[org]);
+  assert.deepEqual(llamadas[2].params,[actor,org]);
+  assert.equal(llamadas.at(-1)?.sql,'ROLLBACK');
+  assert.equal(llamadas.some(c=>/^\s*(INSERT|UPDATE|DELETE)\b/i.test(c.sql)),false);
+ }
+ assert.equal(liberaciones,2);
+});
+
+test('ADR-006 Usuarios credenciales: servicio independiente rechaza administrador no autorizado sin emitir',async()=>{
+ const {crearServicioCredencialesCuentas}=await import('../src/modules/usuarios/credenciales-cuentas.service.js');
+ const llamadas:unknown[][]=[];
+ const servicio=crearServicioCredencialesCuentas({
+  verificarAdministradorActual:async(...args)=>{llamadas.push(args);return false;},
+  reemitirCredencialTemporalAdministrador:async()=>{assert.fail('No debe emitir credenciales');},
+ });
+ assert.equal(await servicio.reemitirCredencialDeCuenta(org,proyecto,actor),null);
+ assert.deepEqual(llamadas,[[actor,org]]);
+ const fuente=readFileSync(new URL('../src/modules/usuarios/credenciales-cuentas.service.ts',import.meta.url),'utf8');
+ assert.doesNotMatch(fuente,/databasePool|config\/database|\.repository\.js|from ['"]pg['"]|\.query\(/);
+});
+
+test('ADR-006 Usuarios credenciales: composición verifica administrador y tenant antes de abrir transacción',async()=>{
+ const {componerServicioCredencialesCuentas}=await import('../src/modules/usuarios/usuarios.composition.js');
+ const llamadas:{sql:string;params?:unknown[]}[]=[];
+ const db={
+  query:async(sql:string,params?:unknown[])=>{llamadas.push({sql,params});return {rows:[]};},
+  connect:async()=>{assert.fail('No debe abrir transacción');},
+ } as unknown as import('pg').Pool;
+ assert.equal(await componerServicioCredencialesCuentas(db).reemitirCredencialDeCuenta(org,proyecto,actor),null);
+ assert.equal(llamadas.length,1);
+ assert.deepEqual(llamadas[0].params,[actor,org]);
+ assert.match(llamadas[0].sql,/u\.organizacion_id=\$2/);
+ assert.match(llamadas[0].sql,/r\.nombre='ADMINISTRADOR'/);
+});
