@@ -32,14 +32,20 @@ export async function checkDatabaseConnection(): Promise<{
   const startedAt = Date.now();
 
   try {
-    await databasePool.query('SELECT 1');
+    const consulta = { text: 'SELECT 1', query_timeout: 5_000 };
+    await databasePool.query(consulta);
 
     return {
       status: 'connected',
       latencyMs: Date.now() - startedAt,
     };
-  } catch (error) {
-    console.error('Error verificando la conexión con PostgreSQL:', error);
+  } catch {
+    console.error(JSON.stringify({
+      level: 'error',
+      event: 'database.healthcheck.failed',
+      timestamp: new Date().toISOString(),
+      message: 'No fue posible verificar la conexión con PostgreSQL',
+    }));
     return {
       status: 'error',
       latencyMs: Date.now() - startedAt,
