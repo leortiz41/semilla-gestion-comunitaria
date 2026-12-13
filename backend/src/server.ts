@@ -78,12 +78,11 @@ app.use('/api/mapa-impacto', mapaImpactoRouter);
 
 app.get('/api/health', async (_req, res) => {
   const database = await checkDatabaseConnection();
-  const databaseConfigured = database.status !== 'not_configured';
   const databaseAvailable = database.status === 'connected';
+  const status = databaseAvailable ? 'ok' : 'degraded';
+  const httpStatus = databaseAvailable ? 200 : 503;
 
-  const status = databaseConfigured && !databaseAvailable ? 'degraded' : 'ok';
-  const httpStatus = status === 'degraded' ? 503 : 200;
-
+  res.set('Cache-Control', 'no-store');
   res.status(httpStatus).json({
     status,
     app: 'Semilla',
