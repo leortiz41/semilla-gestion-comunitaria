@@ -7,10 +7,18 @@ import './styles.css';
 import './estilos/inicio/pantallaBienvenida.css';
 import './estilos/tipografia.css';
 
+// Prueba de recuperación opt-in, exclusivamente en desarrollo.
+function AplicacionConPrueba() {
+  if (import.meta.env.DEV && new URLSearchParams(window.location.search).get('pruebaErrorBoundary') === '1') {
+    throw new Error('Prueba sintética de recuperación de Semilla');
+  }
+  return <App />;
+}
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ErrorBoundary>
-      <App />
+      <AplicacionConPrueba />
     </ErrorBoundary>
   </React.StrictMode>,
 );
