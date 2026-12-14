@@ -17,7 +17,7 @@ Avanzar en la preparación operativa del producto mediante disponibilidad, exper
 - 2c61324, 2c5228c y 75b216f: separación del router, inyección de dependencia y cinco pruebas HTTP aisladas de disponibilidad y protección de datos.
 - d9c4522: traslado a backend/src/modules/health/health.routes.ts y actualización de imports; eliminación de la ubicación anterior, sin alterar las pruebas arquitectónicas.
 - Auditoría inicial de App.tsx: importaciones estáticas de módulos administrativos; carga diferida y optimización del logotipo identificadas como candidatas, aún sin aplicar.
-- Sentry seleccionado como plataforma de disponibilidad, errores y rendimiento, evitando duplicar con UptimeRobot. Configuración efectiva pendiente.
+- Sentry seleccionado como plataforma de disponibilidad, errores y rendimiento, evitando duplicar con UptimeRobot. Configuración y pruebas sintéticas efectuadas posteriormente; ver continuación de observabilidad.
 
 ## Evidencias
 
@@ -35,7 +35,7 @@ Detalle y procedimiento de verificación: [operacion.md](../operacion.md). La re
 
 ## Pendientes de cierre
 
-- Configurar Sentry Uptime y alertas; verificar entrega y recuperación. Integrar captura segura de errores en Express y React.
+- Verificar check-ins, entrega de alerta y recuperación de Sentry Uptime; inspeccionar privacidad de eventos y probar Error Boundary; habilitar SDK en producción tras despliegue autorizado.
 - Medir LCP, INP y CLS antes/después en Proyectos, Familias y Pagos; validar accesibilidad y corregir hallazgos.
 - Completar y comprobar PWA, pantalla sin conexión segura, metadatos y 404.
 - Configurar respaldos de base y archivos y ejecutar restauración aislada documentada.
@@ -51,4 +51,14 @@ La prueba de composición detectó una desviación real y obligó a ubicar el ro
 - PR #65 integrado en main, commit e7a30e3; etiqueta remota semana-9 confirmada por el responsable. Los cambios siguientes permanecen en develop, sin mover la etiqueta.
 - 0209eff, 450801c, 888b137, c7edc52 y 77d9423: pantalla offline, service worker, robots.txt, 404 y registro en producción.
 - Evidencia local aportada: compilación exitosa (2855 módulos, 408 ms), worker activo y pantalla offline en emulación 360 × 800. No equivale a prueba física ni de producción.
-- 02bb29f, 17ca5e7 y a109e73: iconos derivados del logo, manifest y enlaces/metadatos HTML. Pendiente verificar compilación, calidad visual, instalación y respuesta HTTP 404. Consultar operacion.md.
+- 02bb29f, 17ca5e7 y a109e73: iconos derivados del logo, manifest y enlaces/metadatos HTML. Instalación local, manifest y recuperación en línea comprobados; pendiente teléfono físico y respuesta HTTP 404 en producción. Consultar operacion.md.
+
+## Continuación del bloque de observabilidad — 13/12/2026
+
+- Sentry Uptime monitor 11264671 habilitado y prueba reportada exitosa; alerta configurada por correo. Entrega de alerta y check-ins periódicos pendientes de evidencia.
+- Sentry Node y React 11.27.0; eventos mínimos con filtro beforeSend, sin integraciones automáticas, replay ni trazas. Correcciones de tipos a6ea01b y afdc9f6. Auditorías npm sin vulnerabilidades reportadas.
+- 331 pruebas generales aprobadas antes de la corrección de tipo del backend; gate posterior aprobado (7/7, 11 excepciones, 0 ciclos, 0 imports no resueltos). Compilación frontend posterior confirmada por el responsable.
+- Evidencia visual: SEMILLA-BACKEND-2 y SEMILLA-FRONTEND-1 recibidos en Sentry, un evento sintético por proyecto. Chrome invitado permitió envío tras bloqueos en perfiles habituales; no se identificó extensión concreta. No se acredita captura en producción ni privacidad completa hasta revisar JSON.
+- 82cd6c2 y 230eca2: prueba de Error Boundary opt-in solo en DEV, con recuperación que elimina el parámetro de prueba. Validación funcional pendiente.
+- PWA instalada localmente y autenticada; CORS preview corregido (931986e, af4bf55), preflight 204 comprobado. Pendiente validaciones de producción y teléfono físico.
+- Se mantienen develop, main y etiqueta semana-9 sin promoción ni movimiento de la etiqueta en esta etapa. Evidencias detalladas en [operacion.md](../operacion.md).
