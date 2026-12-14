@@ -59,6 +59,12 @@ La prueba de composición detectó una desviación real y obligó a ubicar el ro
 - Sentry Node y React 11.27.0; eventos mínimos con filtro beforeSend, sin integraciones automáticas, replay ni trazas. Correcciones de tipos a6ea01b y afdc9f6. Auditorías npm sin vulnerabilidades reportadas.
 - 331 pruebas generales aprobadas antes de la corrección de tipo del backend; gate posterior aprobado (7/7, 11 excepciones, 0 ciclos, 0 imports no resueltos). Compilación frontend posterior confirmada por el responsable.
 - Evidencia visual: SEMILLA-BACKEND-2 y SEMILLA-FRONTEND-1 recibidos en Sentry, un evento sintético por proyecto. Chrome invitado permitió envío tras bloqueos en perfiles habituales; no se identificó extensión concreta. No se acredita captura en producción ni privacidad completa hasta revisar JSON.
-- 82cd6c2 y 230eca2: prueba de Error Boundary opt-in solo en DEV, con recuperación que elimina el parámetro de prueba. Validación funcional pendiente.
+- 82cd6c2 y 230eca2: prueba de Error Boundary opt-in solo en DEV, con recuperación que elimina el parámetro de prueba. Validación funcional confirmada por el responsable (6/6 criterios).
 - PWA instalada localmente y autenticada; CORS preview corregido (931986e, af4bf55), preflight 204 comprobado. Pendiente validaciones de producción y teléfono físico.
 - Se mantienen develop, main y etiqueta semana-9 sin promoción ni movimiento de la etiqueta en esta etapa. Evidencias detalladas en [operacion.md](../operacion.md).
+
+### Validación de recuperación y privacidad — 13/12/2026 (hora local de Honduras)
+
+- El responsable confirmó los seis criterios de aceptación: error controlado de renderizado, pantalla de recuperación visible, botón Volver a intentar funcional, recuperación de la aplicación, evento render recibido en Sentry y ausencia de IP visible en el evento nuevo.
+- La captura de configuración organizacional muestra activadas las tres opciones de limpieza de datos y prevención de almacenamiento de IP. La captura del segundo evento sintético frontend (3a1ed724) muestra ausencia de IP visible; el agregado histórico conserva un usuario asociado a eventos anteriores.
+- Pendiente revisar JSON completo de los eventos, repetir comprobación de privacidad en backend, verificar alertas y habilitación de los SDK en producción tras despliegue autorizado. La validación visual no certifica ausencia de todos los datos personales ni elimina eventos históricos.
