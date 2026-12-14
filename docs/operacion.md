@@ -43,7 +43,7 @@ Procedimiento: usar compilación de producción y cuenta de prueba; Lighthouse M
 
 Alcance: PostgreSQL en Neon y evidencias en Cloudflare R2. Pendiente verificar retención, automatización y destino independiente de las copias. Restaurar una copia de base de datos y objetos de prueba en ambiente aislado, verificar integridad y acceso autorizado, registrar fecha, duración, resultado y recuperación de muestras. No restaurar sobre producción ni publicar credenciales o datos institucionales.
 
-Fecha de restauración: pendiente. Resultado: no comprobado. RPO/RTO: por definir con la institución.
+Fecha de restauración: 2026-12-13. Resultado: restauración lógica PostgreSQL exitosa en ambiente local aislado. RPO/RTO: por definir con la institución.
 
 ## 5. Calidad y evidencias
 
@@ -83,4 +83,8 @@ Iconos PNG 192/512/180/32 derivados de logo-semilla-app.png, manifest standalone
 Commit `4211ba5`: 15 componentes con React.lazy y Suspense; se conservan navegación, sesión y permisos. Compilación local confirmada por el responsable (Vite 8.3.5): archivo JS principal 1893.03 → 256.92 kB (gzip 573.71 → 78.88 kB); CSS principal 213.71 → 24.03 kB (gzip 39.18 → 6.00 kB). Compilación 546 → 480 ms. El responsable confirmó apertura y uso normal de los módulos propuestos en preview. Dashboard conserva un chunk de 569.29 kB; pendiente optimización adicional. Los tamaños de archivos principales no equivalen al tráfico total de una sesión. Pendientes auditorías comparables después de optimizar y mediciones INP y pantallas internas.
 
 ## Métrica de negocio — 2026-12-13 (Honduras)
-Consulta de solo lectura en Neon production, organización Ministerio Sal y Luz, sin filtros: Avances validados = 0. Se utilizó la misma condición estado_revision='VALIDADO' y unión por proyecto/comunidad que dashboard.repository.ts. Decisión propuesta: priorizar registro de avances, evidencias y validación antes de reportar resultados ejecutados. Restauración de snapshot intentada sin reemplazar producción; Neon rechazó por límite de ramas (HTTP 422). Restauración efectiva pendiente.
+Consulta de solo lectura en Neon production, organización Ministerio Sal y Luz, sin filtros: Avances validados = 0. Se utilizó la misma condición estado_revision='VALIDADO' y unión por proyecto/comunidad que dashboard.repository.ts. Decisión propuesta: priorizar registro de avances, evidencias y validación antes de reportar resultados ejecutados. Restauración de snapshot intentada sin reemplazar producción; Neon rechazó por límite de ramas (HTTP 422). Restauración lógica local completada, según la evidencia siguiente.
+
+## Restauración de prueba PostgreSQL — 2026-12-13
+
+Evidencia de terminal aportada por el responsable: respaldo lógico pg_dump en formato custom, 592 KiB, archivo privado fuera del repositorio. Restauración con pg_restore --no-owner --no-acl --exit-on-error en base local semilla_restauracion_prueba, PostgreSQL 18.7 (Homebrew), sin errores reportados. Verificación mediante psql el 2026-12-13 a las 23:00:20 (hora de Honduras): proyectos 0, familias 0, usuarios 4. El procedimiento indicado utilizó development como origen; la cadena de conexión no se registró y no se verificó independientemente su rama ni los conteos de origen. No se modificó producción. Resultado: recuperación lógica comprobada mediante lectura de tablas restauradas; la restauración de objetos R2 y la comparación de conteos con origen permanecen pendientes.
