@@ -15,6 +15,16 @@ export class ErrorBoundary extends Component<Props, State> {
     registrarErrorRender();
   }
 
+  private recuperar = (): void => {
+    const url = new URL(window.location.href);
+    if (import.meta.env.DEV && url.searchParams.has('pruebaErrorBoundary')) {
+      url.searchParams.delete('pruebaErrorBoundary');
+      window.location.replace(url.href);
+      return;
+    }
+    window.location.reload();
+  };
+
   render(): ReactNode {
     if (!this.state.fallo) return this.props.children;
     return (
@@ -22,7 +32,7 @@ export class ErrorBoundary extends Component<Props, State> {
         <section style={{ maxWidth: '36rem', textAlign: 'center' }}>
           <h1>No fue posible cargar esta pantalla</h1>
           <p>Semilla ha encontrado un inconveniente inesperado. Puedes intentar cargar nuevamente la aplicación.</p>
-          <button type="button" className="primary-button" onClick={() => window.location.reload()}>
+          <button type="button" className="primary-button" onClick={this.recuperar}>
             Volver a intentar
           </button>
           <p>SEMILLA · Recursos que generan desarrollo</p>
