@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { registrarErrorHTTP } from './infrastructure/observability/sentry.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -93,8 +94,9 @@ app.get('/', (_req, res) => {
 
 // No exponer stack traces ni contenido recibido al rechazar cuerpos inválidos.
 const manejarErrorHTTP: express.ErrorRequestHandler = (error, _req, res, next) => {
-  if (res.headersSent) { next(error); return; }
   const status = error?.status === 413 ? 413 : error?.status === 400 ? 400 : 500;
+  registrarErrorHTTP(status);
+  if (res.headersSent) { next(error); return; }
   res.status(status).json({ message: status === 413 ? 'Solicitud demasiado grande.' :
     status === 400 ? 'Solicitud inválida.' : 'No fue posible completar la solicitud.' });
 };

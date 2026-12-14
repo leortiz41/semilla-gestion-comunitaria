@@ -1,24 +1,9 @@
-import PaginaDonantes from './modulos/donantes/PaginaDonantes';
-import SeguimientoDonante from './modulos/proyectos/SeguimientoDonante';
-import { FormEvent, useEffect, useState } from 'react';
-import logoSemilla from './assets/logo-semilla-app.png';
+import { FormEvent, lazy, Suspense, useEffect, useState } from 'react';
+import logoSemilla from './assets/logo-semilla-app.webp';
 import BarraLateral from './componentes/estructura/BarraLateral';
 import EncabezadoAdministrativo from './componentes/estructura/EncabezadoAdministrativo';
 import EstructuraAdministrativa from './componentes/estructura/EstructuraAdministrativa';
-import PaginaAuditoria from './modulos/auditoria/PaginaAuditoria';
-import PaginaConfiguracion from './modulos/configuracion/PaginaConfiguracion';
 import { cargarConfiguracion,contraste,type ConfiguracionInstitucional } from './modulos/configuracion/configuracionInstitucional';
-import PaginaComunidades from './modulos/comunidades/PaginaComunidades';
-import PaginaDashboard from './modulos/dashboard/PaginaDashboard';
-import PaginaEvidencias from './modulos/evidencias/PaginaEvidencias';
-import PaginaMapaImpacto from './modulos/mapa-impacto/PaginaMapaImpacto';
-import PaginaFamilias from './modulos/familias/PaginaFamilias';
-import PaginaPagos from './modulos/pagos/PaginaPagos';
-import PaginaPerfilSeguridad from './modulos/perfil/PaginaPerfilSeguridad';
-import PaginaProyectos from './modulos/proyectos/PaginaProyectos';
-import PaginaUsuarios from './modulos/usuarios/PaginaUsuarios';
-import PaginaPlataforma from './modulos/usuarios/PaginaPlataforma';
-import AsistenteSuperadministradorInicial from './modulos/autenticacion/AsistenteSuperadministradorInicial';
 import type { SeccionAdministrativa, SubseccionComunidades } from './tipos/navegacion';
 import {
   cambiarContrasena,
@@ -28,6 +13,26 @@ import {
   obtenerEstadoInicializacionSuperadministrador,
   type UsuarioSesion,
 } from './lib/api';
+
+const PaginaDonantes = lazy(() => import('./modulos/donantes/PaginaDonantes'));
+const SeguimientoDonante = lazy(() => import('./modulos/proyectos/SeguimientoDonante'));
+const PaginaAuditoria = lazy(() => import('./modulos/auditoria/PaginaAuditoria'));
+const PaginaConfiguracion = lazy(() => import('./modulos/configuracion/PaginaConfiguracion'));
+const PaginaComunidades = lazy(() => import('./modulos/comunidades/PaginaComunidades'));
+const PaginaDashboard = lazy(() => import('./modulos/dashboard/PaginaDashboard'));
+const PaginaEvidencias = lazy(() => import('./modulos/evidencias/PaginaEvidencias'));
+const PaginaMapaImpacto = lazy(() => import('./modulos/mapa-impacto/PaginaMapaImpacto'));
+const PaginaFamilias = lazy(() => import('./modulos/familias/PaginaFamilias'));
+const PaginaPagos = lazy(() => import('./modulos/pagos/PaginaPagos'));
+const PaginaPerfilSeguridad = lazy(() => import('./modulos/perfil/PaginaPerfilSeguridad'));
+const PaginaProyectos = lazy(() => import('./modulos/proyectos/PaginaProyectos'));
+const PaginaUsuarios = lazy(() => import('./modulos/usuarios/PaginaUsuarios'));
+const PaginaPlataforma = lazy(() => import('./modulos/usuarios/PaginaPlataforma'));
+const AsistenteSuperadministradorInicial = lazy(() => import('./modulos/autenticacion/AsistenteSuperadministradorInicial'));
+
+function CargandoModulo() {
+  return <div className="notice" role="status" aria-live="polite">Cargando módulo de Semilla…</div>;
+}
 
 const pillars = [
   {
@@ -517,10 +522,12 @@ function App() {
       )}
 
       {vista === 'inicializacion' && (
+        <Suspense fallback={<CargandoModulo />}>
         <AsistenteSuperadministradorInicial
           alVolver={() => { setError(null); setVista('login'); }}
           alCompletar={handleInicializacionCompletado}
         />
+        </Suspense>
       )}
 
       {vista === 'sesion' && usuario && (
@@ -576,7 +583,9 @@ function App() {
                   {configuracion.logo&&<img src={configuracion.logo} alt="Logotipo de la organización"/>}
                 </div>
               )}
-              {renderizarSeccionAdministrativa()}
+              <Suspense fallback={<CargandoModulo />}>
+                {renderizarSeccionAdministrativa()}
+              </Suspense>
             </>
           )}
         />

@@ -1,7 +1,7 @@
 import { useEffect,useState,type ChangeEvent } from 'react';
 import type { ConfiguracionInstitucional } from './configuracionInstitucional';
 import { cargarConfiguracion,guardarConfiguracion,contraste } from './configuracionInstitucional';
-import logoSemilla from '../../assets/logo-semilla-app.png';
+import logoSemilla from '../../assets/logo-semilla-app.webp';
 import '../../estilos/modulos/configuracionInstitucional.css';
 type Seccion='identidad'|'apariencia'|'bienvenida'|'pdf';
 const menus:[Seccion,string,string][]=[

@@ -1,9 +1,9 @@
 /* Sistema tipográfico Semilla — lectura cómoda y jerarquía consistente.
    Manrope: títulos, navegación y acciones. Source Sans 3: contenido, formularios y datos.
-   Ambas tienen respaldo local en caso de no poder cargar Google Fonts. */
+   Fuentes variables locales (Fontsource), con respaldo del sistema. */
 :root {
-  --fuente-titulos: 'Manrope', 'Avenir Next', 'Segoe UI', sans-serif;
-  --fuente-texto: 'Source Sans 3', 'Segoe UI', 'Helvetica Neue', sans-serif;
+  --fuente-titulos: 'Manrope Variable', 'Avenir Next', 'Segoe UI', sans-serif;
+  --fuente-texto: 'Source Sans 3 Variable', 'Segoe UI', 'Helvetica Neue', sans-serif;
   --texto-xs: .78rem;
   --texto-sm: .875rem;
   --texto-base: 1rem;

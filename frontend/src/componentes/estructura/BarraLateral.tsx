@@ -1,4 +1,4 @@
-import logoSemilla from '../../assets/logo-semilla-app.png';
+import logoSemilla from '../../assets/logo-semilla-app.webp';
 import type { ConfiguracionInstitucional } from '../../modulos/configuracion/configuracionInstitucional';
 import type { SeccionBarraLateral, SubseccionComunidades } from '../../tipos/navegacion';
 
