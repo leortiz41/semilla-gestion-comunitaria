@@ -24,5 +24,5 @@ export interface CasosUsoPagos {
 }
 export interface CasosUsoSolicitudes {
  crearSolicitudPago:SinConexion<typeof import('./solicitudes.service.js').crearSolicitudPago>;
- revisarSolicitudPago:SinConexion<typeof import('./solicitudes.service.js').revisarSolicitudPago>;
+ revisarSolicitudPago:SinAlmacenamiento<typeof import('./solicitudes.service.js').revisarSolicitudPago>;
 }
