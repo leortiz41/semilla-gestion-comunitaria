@@ -81,3 +81,6 @@ Iconos PNG 192/512/180/32 derivados de logo-semilla-app.png, manifest standalone
 ### Optimización de carga modular — 13/12/2026
 
 Commit `4211ba5`: 15 componentes con React.lazy y Suspense; se conservan navegación, sesión y permisos. Compilación local confirmada por el responsable (Vite 8.3.5): archivo JS principal 1893.03 → 256.92 kB (gzip 573.71 → 78.88 kB); CSS principal 213.71 → 24.03 kB (gzip 39.18 → 6.00 kB). Compilación 546 → 480 ms. El responsable confirmó apertura y uso normal de los módulos propuestos en preview. Dashboard conserva un chunk de 569.29 kB; pendiente optimización adicional. Los tamaños de archivos principales no equivalen al tráfico total de una sesión. Pendientes auditorías comparables después de optimizar y mediciones INP y pantallas internas.
+
+## Métrica de negocio — 2026-12-13 (Honduras)
+Consulta de solo lectura en Neon production, organización Ministerio Sal y Luz, sin filtros: Avances validados = 0. Se utilizó la misma condición estado_revision='VALIDADO' y unión por proyecto/comunidad que dashboard.repository.ts. Decisión propuesta: priorizar registro de avances, evidencias y validación antes de reportar resultados ejecutados. Restauración de snapshot intentada sin reemplazar producción; Neon rechazó por límite de ramas (HTTP 422). Restauración efectiva pendiente.
