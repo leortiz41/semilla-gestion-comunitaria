@@ -34,6 +34,7 @@ if (observabilidadHabilitada()) {
       // Lista cerrada: descartar todo contexto automático y cualquier otro evento.
       if (event.tags?.componente !== 'backend' || event.tags?.tipo !== 'http_500') return null;
       return {
+        type: undefined,
         event_id: event.event_id,
         timestamp: event.timestamp,
         environment: ambiente,
