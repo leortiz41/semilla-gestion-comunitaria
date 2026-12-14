@@ -12,11 +12,11 @@ En develop, backend/src/server.ts monta backend/src/modules/health/health.routes
 
 ### Monitoreo externo y alertas
 
-Herramienta seleccionada: Sentry Uptime (no UptimeRobot). Configuración prevista: GET al endpoint público anterior, intervalo de 5 minutos si está disponible en el plan y notificaciones al responsable por correo. Pendiente crear/verificar el monitor, recibir una alerta de prueba y comprobar recuperación sin provocar una caída de producción. Conservar evidencia fechada del panel y notificación.
+Sentry Uptime: monitor 11264671 creado y habilitado según evidencia del responsable, GET al endpoint público, intervalo 5 min, timeout 60 s, dos fallos y dos éxitos consecutivos, alerta por correo al equipo. Prueba del monitor reportada exitosa. Pendiente verificar check-ins periódicos, recepción de correo y recuperación sin provocar caída de producción.
 
 ## 2. Registros y errores
 
-El chequeo de PostgreSQL registra un JSON con level, event=database.healthcheck.failed, timestamp y mensaje genérico, sin incluir el error crudo ni credenciales. Render es el lugar de consulta de registros del backend. Sentry será la plataforma de seguimiento de excepciones de Express y React; SDK, alertas e instrumentación pendientes. Antes de habilitar captura, excluir tokens, cookies, cabeceras de autorización, datos de familias, documentos y otros datos personales. No habilitar captura de sesiones con información privada. Verificar con errores sintéticos en un ambiente aislado.
+El chequeo de PostgreSQL registra un JSON con level, event=database.healthcheck.failed, timestamp y mensaje genérico, sin incluir el error crudo ni credenciales. Render es el lugar de consulta de registros del backend. Sentry Node y React 11.27.0 integrados en develop; activación explícita por entorno y DSN. Captura manual mínima: HTTP 500 que alcanza el manejador global de Express y errores de renderizado capturados por Error Boundary. beforeSend reconstruye el evento con lista cerrada de campos técnicos; no conserva excepción cruda, solicitud, usuario ni breadcrumbs. Integraciones automáticas deshabilitadas, sin replay ni trazas. No equivale a cobertura de todos los errores ni garantiza ausencia de metadatos de transporte.
 
 ## 3. Rendimiento y accesibilidad
 
@@ -50,7 +50,7 @@ Fecha de restauración: pendiente. Resultado: no comprobado. RPO/RTO: por defini
 - develop d9c4522: router en carpeta propia, cinco pruebas HTTP aisladas en backend/tests/health.test.ts.
 - Validación local posterior aportada por el responsable: 7/7 pruebas del Quality Gate; 11 excepciones vigentes, 0 ciclos, 0 importaciones no resueltas; Architecture Quality Gate APROBADO. El comando encadenado alcanzó el gate; el conteo final de pruebas generales no se compartió explícitamente.
 - Prueba pública del endpoint: 13/12/2026, 19:56 UTC, HTTP 200 y base conectada.
-- Sentry, restauración, Web Vitals antes/después, PWA, revisión UX, reportes/embudo, notificación de negocio y aceptación de seis flujos requieren evidencia adicional. Verificar también metadatos y página 404. No declarar módulo completo hasta cerrar estos puntos.
+- Inspección de privacidad de eventos Sentry, alerta recibida, despliegue, restauración, Web Vitals antes/después, PWA en producción, revisión UX, reportes/embudo, notificación de negocio y aceptación de seis flujos requieren evidencia adicional. Verificar también metadatos y página 404. No declarar módulo completo hasta cerrar estos puntos.
 
 ## 6. Respuesta ante incidentes
 
@@ -58,6 +58,16 @@ Ante alerta, comprobar endpoint y registros de Render/Sentry, revisar Neon si fa
 
 ## 7. PWA y presentación web (develop)
 
-Service worker público /sw.js registrado solo en compilaciones de producción y contexto seguro. Caché semilla-offline-v1 dedicada exclusivamente a /offline.html; navegaciones GET del mismo origen usan red primero, excluyendo /api. No se almacenan respuestas API ni expedientes en esta caché. Prueba aportada por el responsable el 13/12/2026: Vite preview localhost:4173, emulación Galaxy A55 360 × 800, DevTools Offline activo, worker #703 activated and is running y pantalla offline visible. Compilación previa al manifest: 2855 módulos, 408 ms de Vite, JS 1892.11 kB (gzip 573.21). Pendiente verificar contenido de Cache Storage y recuperación en línea.
+Service worker público /sw.js registrado solo en compilaciones de producción y contexto seguro. Caché semilla-offline-v1 dedicada exclusivamente a /offline.html; navegaciones GET del mismo origen usan red primero, excluyendo /api. No se almacenan respuestas API ni expedientes en esta caché. Prueba aportada por el responsable el 13/12/2026: Vite preview localhost:4173, emulación Galaxy A55 360 × 800, DevTools Offline activo, worker #703 activated and is running y pantalla offline visible. Compilación previa al manifest: 2855 módulos, 408 ms de Vite, JS 1892.11 kB (gzip 573.21). Recuperación en línea e instalación local en Mac comprobadas por el responsable; acceso autenticado y carga de zonas desde PWA instalada. Pendiente inspección de Cache Storage.
 
-Iconos PNG 192/512/180/32 derivados de logo-semilla-app.png, manifest standalone, favicon, Apple Touch Icon y metadatos Open Graph en develop. robots.txt desaconseja indexación de todas las rutas por privacidad institucional; no sustituye autorización. 404.html estático creado; pendiente comprobar código HTTP 404 real en Vercel. Pendiente compilación posterior, validación visual y tamaño de iconos, instalación física y despliegue. Los iconos generados usan PNG sin compresión DEFLATE efectiva; optimizar antes del cierre de rendimiento.
+Iconos PNG 192/512/180/32 derivados de logo-semilla-app.png, manifest standalone, favicon, Apple Touch Icon y metadatos Open Graph en develop. robots.txt desaconseja indexación de todas las rutas por privacidad institucional; no sustituye autorización. 404.html estático creado; pendiente comprobar código HTTP 404 real en Vercel. Manifest, favicon e instalación local comprobados por el responsable. Pendiente optimizar tamaño de iconos, instalación en teléfono físico y despliegue. Los iconos generados usan PNG sin compresión DEFLATE efectiva; optimizar antes del cierre de rendimiento.
+
+## 8. Evidencias de observabilidad y recuperación — 13/12/2026 (hora local de Honduras)
+
+- Backend: 331/331 pruebas generales reportadas antes de corregir el tipo ErrorEvent (a6ea01b); validación posterior alcanzó Quality Gate APROBADO, 7/7 pruebas del gate, 11 excepciones vigentes, 0 ciclos y 0 imports no resueltos. No se informó el conteo general posterior.
+- Frontend: SDK 11.27.0, auditoría npm sin vulnerabilidades reportadas, compilación posterior a afdc9f6 confirmada por el responsable. No se aportaron tamaños nuevos ni salida completa del gate posterior al frontend.
+- Capturas de Sentry aportadas por el responsable: SEMILLA-BACKEND-2 y SEMILLA-FRONTEND-1, un evento sintético recibido por proyecto desde desarrollo. No representan incidentes de producción. Inspección del JSON de ambos eventos pendiente.
+- Chrome y Brave en perfiles habituales bloquearon el envío frontend con ERR_BLOCKED_BY_CLIENT. Chrome en perfil invitado permitió la entrega. No se identificó el bloqueador concreto; la telemetría cliente puede ser incompleta. No se eluden las protecciones del navegador. flush=true no acredita entrega por sí mismo.
+- Error Boundary en frontend/src/componentes/estructura/ErrorBoundary.tsx, integrado en main.tsx. Prueba opt-in únicamente en Vite DEV: /?pruebaErrorBoundary=1; Volver a intentar retira el parámetro y recarga. Commits 82cd6c2 y 230eca2. Pendiente ejecutar y acreditar pantalla, recuperación y evento render. No usar para provocar fallos en producción.
+- CORS de desarrollo: localhost y 127.0.0.1 en puertos 5173/4173, sin ampliar orígenes de producción (931986e, af4bf55). OPTIONS desde localhost:4173 devolvió 204 y cabeceras de origen y credenciales; PWA autenticada comprobada. Pendiente confirmar rechazo de origen no autorizado.
+- SDK en producción: pendiente habilitación y validación tras despliegue autorizado. Mantener captura mínima, no registrar DSN ni datos privados en evidencias.
