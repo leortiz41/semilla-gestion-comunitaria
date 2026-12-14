@@ -55,3 +55,9 @@ Fecha de restauración: pendiente. Resultado: no comprobado. RPO/RTO: por defini
 ## 6. Respuesta ante incidentes
 
 Ante alerta, comprobar endpoint y registros de Render/Sentry, revisar Neon si falla la dependencia, registrar hora e impacto, aplicar corrección en develop y validar antes de desplegar. Confirmar recuperación con el monitor y documentar causa y acciones. No usar datos de producción para pruebas de fallo.
+
+## 7. PWA y presentación web (develop)
+
+Service worker público /sw.js registrado solo en compilaciones de producción y contexto seguro. Caché semilla-offline-v1 dedicada exclusivamente a /offline.html; navegaciones GET del mismo origen usan red primero, excluyendo /api. No se almacenan respuestas API ni expedientes en esta caché. Prueba aportada por el responsable el 13/12/2026: Vite preview localhost:4173, emulación Galaxy A55 360 × 800, DevTools Offline activo, worker #703 activated and is running y pantalla offline visible. Compilación previa al manifest: 2855 módulos, 408 ms de Vite, JS 1892.11 kB (gzip 573.21). Pendiente verificar contenido de Cache Storage y recuperación en línea.
+
+Iconos PNG 192/512/180/32 derivados de logo-semilla-app.png, manifest standalone, favicon, Apple Touch Icon y metadatos Open Graph en develop. robots.txt desaconseja indexación de todas las rutas por privacidad institucional; no sustituye autorización. 404.html estático creado; pendiente comprobar código HTTP 404 real en Vercel. Pendiente compilación posterior, validación visual y tamaño de iconos, instalación física y despliegue. Los iconos generados usan PNG sin compresión DEFLATE efectiva; optimizar antes del cierre de rendimiento.
