@@ -37,3 +37,9 @@ export function auditarSolicitud(db:PoolClient,usuarioId:string,accion:string,id
  return db.query(`INSERT INTO bitacora_auditoria(usuario_id,accion,nombre_entidad,entidad_id,valores_nuevos)
  VALUES($1,$2,'solicitudes_pago',$3,$4::jsonb)`,[usuarioId,accion,id,JSON.stringify(detalle)]);
 }
+
+export async function consultarCorreoSolicitante(db:PoolClient,usuarioId:string,organizacionId:string) {
+ const {rows}=await db.query<{email:string}>(
+  'SELECT email FROM usuarios WHERE id=$1 AND organizacion_id=$2 AND activo', [usuarioId,organizacionId]);
+ return rows[0]?.email ?? null;
+}
