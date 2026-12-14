@@ -45,3 +45,10 @@ Detalle y procedimiento de verificación: [operacion.md](../operacion.md). La re
 ## Aprendizaje y decisiones
 
 La prueba de composición detectó una desviación real y obligó a ubicar el router dentro del módulo health. El control de excepciones también evidenció una limitación del análisis estático; no se eliminó la excepción para ocultar la consulta. La disponibilidad puntual no sustituye monitoreo continuo y el tamaño de compilación no sustituye Web Vitals. Mantener develop, módulos con carpetas propias y documentación de defensa fuera del repositorio. Esta bitácora registra avance parcial, no certifica cumplimiento integral del módulo.
+
+## Continuación del bloque PWA — 13/12/2026
+
+- PR #65 integrado en main, commit e7a30e3; etiqueta remota semana-9 confirmada por el responsable. Los cambios siguientes permanecen en develop, sin mover la etiqueta.
+- 0209eff, 450801c, 888b137, c7edc52 y 77d9423: pantalla offline, service worker, robots.txt, 404 y registro en producción.
+- Evidencia local aportada: compilación exitosa (2855 módulos, 408 ms), worker activo y pantalla offline en emulación 360 × 800. No equivale a prueba física ni de producción.
+- 02bb29f, 17ca5e7 y a109e73: iconos derivados del logo, manifest y enlaces/metadatos HTML. Pendiente verificar compilación, calidad visual, instalación y respuesta HTTP 404. Consultar operacion.md.
