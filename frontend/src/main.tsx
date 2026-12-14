@@ -3,6 +3,8 @@ import { ErrorBoundary } from './componentes/estructura/ErrorBoundary';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
+import '@fontsource-variable/manrope';
+import '@fontsource-variable/source-sans-3';
 import './styles.css';
 import './estilos/inicio/pantallaBienvenida.css';
 import './estilos/tipografia.css';
