@@ -19,7 +19,6 @@ if (habilitado) {
       dsn,
       environment: ambiente,
       defaultIntegrations: false,
-      sendDefaultPii: false,
       tracesSampleRate: 0,
       beforeSend(event) {
         const tipo = event.tags?.tipo;
