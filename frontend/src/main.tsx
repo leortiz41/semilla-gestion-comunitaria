@@ -1,3 +1,5 @@
+import './infraestructura/observabilidad/sentry';
+import { ErrorBoundary } from './componentes/estructura/ErrorBoundary';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
@@ -7,7 +9,9 @@ import './estilos/tipografia.css';
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <App />
+    <ErrorBoundary>
+      <App />
+    </ErrorBoundary>
   </React.StrictMode>,
 );
 
