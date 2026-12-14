@@ -1,5 +1,5 @@
 import { FormEvent, lazy, Suspense, useEffect, useState } from 'react';
-import logoSemilla from './assets/logo-semilla-app.png';
+import logoSemilla from './assets/logo-semilla-app.webp';
 import BarraLateral from './componentes/estructura/BarraLateral';
 import EncabezadoAdministrativo from './componentes/estructura/EncabezadoAdministrativo';
 import EstructuraAdministrativa from './componentes/estructura/EstructuraAdministrativa';
