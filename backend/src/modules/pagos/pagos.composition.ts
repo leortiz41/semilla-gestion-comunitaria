@@ -15,7 +15,7 @@ import * as servicio5 from './solicitudes.service.js';
 
 import type {Pool} from 'pg';
 import {almacenamientoPagosR2,type AlmacenamientoPagos} from './almacenamiento-pagos.port.js';
-export function componerPagos(db:Pool|null,almacenamiento:AlmacenamientoPagos=almacenamientoPagosR2,encolar?:Parameters<typeof servicio5.revisarSolicitudPago>[6]){
+export function componerPagos(db:Pool|null,almacenamiento:AlmacenamientoPagos=almacenamientoPagosR2,encolar?:Parameters<typeof servicio5.revisarSolicitudPago>[6],registrarInterna?:Parameters<typeof servicio5.revisarSolicitudPago>[7]){
 
 const {listarOpciones,crearContrato}=crearControladoresContrataciones(db?{
  obtenerOpciones:(...args)=>servicio0.obtenerOpciones(db,...args),
@@ -39,7 +39,7 @@ const {listarResumenPagos}=crearControladoresPagos(db?{
 }:null);
 const {crearSolicitud,revisarSolicitud}=crearControladoresSolicitudes(db?{
  crearSolicitudPago:(...args)=>servicio5.crearSolicitudPago(db,...args),
- revisarSolicitudPago:(...args)=>servicio5.revisarSolicitudPago(db,...args,process.env.NOTIFICACIONES_ENABLED==='true'?notificarPagoAprobado:undefined,encolar),
+ revisarSolicitudPago:(...args)=>servicio5.revisarSolicitudPago(db,...args,process.env.NOTIFICACIONES_ENABLED==='true'?notificarPagoAprobado:undefined,encolar,registrarInterna),
 }:null);
 
  return {listarOpciones,crearContrato,registrarAbono,confirmarAbono,adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia,listarHistorialPagos,listarResumenPagos,crearSolicitud,revisarSolicitud};
