@@ -1,14 +1,18 @@
+import CampanaNotificaciones from './CampanaNotificaciones';
 import '../../estilos/estructura/encabezadoAdministrativo.css';
 
 interface PropiedadesEncabezadoAdministrativo {
   correoUsuario: string;
+  token?: string|null;
+  identidad?: string;
+  alAbrirPagos?:()=>void;
   procesando?: boolean;
   alAbrirPerfil?: () => void;
   alCerrarSesion: () => void;
 }
 
 function EncabezadoAdministrativo({
-  correoUsuario,
+  correoUsuario,token,identidad,alAbrirPagos,
   procesando = false,
   alAbrirPerfil,
   alCerrarSesion,
@@ -21,6 +25,7 @@ function EncabezadoAdministrativo({
       </div>
 
       <div className="encabezado-administrativo__acciones">
+        {token&&<CampanaNotificaciones key={identidad} token={token} alAbrirPagos={alAbrirPagos}/>}
         <button
           className="encabezado-administrativo__usuario"
           type="button"
