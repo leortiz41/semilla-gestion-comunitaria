@@ -2,9 +2,9 @@ import {Router} from 'express';
 import type {Pool} from 'pg';
 import {authenticateAccessToken} from '../../middleware/auth.middleware.js';
 import {crearServicioVinculaciones,secretoWebhookValido} from './vinculaciones.service.js';
-export function crearRouterVinculaciones(db:Pool|null){
+export function crearRouterVinculaciones(db:Pool|null,enviar:(chat:string,mensaje:string)=>Promise<{estado:string}>){
  const router=Router();
- const servicio=db?crearServicioVinculaciones(db,process.env.TELEGRAM_BOT_USERNAME??''):null;
+ const servicio=db?crearServicioVinculaciones(db,process.env.TELEGRAM_BOT_USERNAME??'',enviar):null;
  const disponible=()=>process.env.TELEGRAM_ENABLED==='true'&&!!servicio&&!!process.env.TELEGRAM_WEBHOOK_SECRET;
  router.post('/telegram/webhook',async(req,res)=>{
   if(!disponible()||!secretoWebhookValido(req.get('X-Telegram-Bot-Api-Secret-Token'),process.env.TELEGRAM_WEBHOOK_SECRET)){res.sendStatus(403);return;}
@@ -18,6 +18,11 @@ export function crearRouterVinculaciones(db:Pool|null){
   const resultado=await servicio!.iniciar(req.auth!.sub,req.auth!.organizacionId);
   if(!resultado){res.status(409).json({message:'No fue posible generar una vinculación.'});return;}
   res.json(resultado);
+ });
+ router.post('/telegram/confirmar',async(req,res)=>{
+  if(!disponible()){res.sendStatus(503);return;}
+  if(!await servicio!.confirmarSesion(req.auth!.sub,req.auth!.organizacionId,req.body?.codigo)){res.status(409).json({message:'Código inválido, vencido o vinculación no disponible.'});return;}
+  res.sendStatus(204);
  });
  router.put('/telegram/preferencia',async(req,res)=>{
   if(typeof req.body?.habilitado!=='boolean'){res.sendStatus(400);return;}
