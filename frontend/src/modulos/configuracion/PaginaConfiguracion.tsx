@@ -63,8 +63,8 @@ export default function PaginaConfiguracion({token,onActualizar,puedeVerNotifica
     <h1 id="config-institucional-titulo">Configuración institucional</h1>
     <p>Personalizá la identidad de tu organización sin alterar las demás organizaciones de Semilla.</p>
    </div>
-   <button type="button" className="config-institucional__guardar" onClick={()=>void guardar()}
-    disabled={!datos||guardando||!cambio}>{guardando?'Guardando…':'Guardar cambios'}</button>
+   {seccion!=='notificaciones'&&<button type="button" className="config-institucional__guardar" onClick={()=>void guardar()}
+    disabled={!datos||guardando||!cambio}>{guardando?'Guardando…':'Guardar cambios'}</button>}
   </header>
   {error&&<p role="alert" className="config-institucional__error">{error}</p>}
   {mensaje&&<p role="status" className="config-institucional__exito">{mensaje}</p>}
