@@ -28,6 +28,8 @@ import { pagosRouter } from './modules/pagos/pagos.routes.js';
 import { gestorContratosRouter } from './modules/contratos/contratos.routes.js';
 import { crearRouterPagosOperaciones } from './modules/pagos/pagos-operaciones.routes.js';
 import { componerPagos } from './modules/pagos/pagos.composition.js';
+import { crearRouterInternas } from './modules/notificaciones/internas.routes.js';
+import { registrarRevisionPago } from './modules/notificaciones/internas.repository.js';
 import { crearRouterAdministracionNotificaciones } from './modules/notificaciones/administracion.routes.js';
 import { crearRouterVinculaciones } from './modules/notificaciones/vinculaciones.routes.js';
 import { iniciarWorkerTelegram } from './modules/notificaciones/notificaciones.worker.js';
@@ -61,6 +63,7 @@ app.use(express.json({ limit: '1mb' }));
 
 app.use('/api/auth', authRouter);
 app.use('/api/perfil', perfilRouter);
+app.use('/api/notificaciones/internas', crearRouterInternas(databasePool));
 app.use('/api/notificaciones/administracion', crearRouterAdministracionNotificaciones(databasePool));
 app.use('/api/notificaciones', crearRouterVinculaciones(databasePool,enviarTelegram));
 app.use('/api/inicializacion-superadministrador', inicializacionSuperadministradorRouter);
@@ -83,7 +86,8 @@ app.use('/api/proyectos', proyectosRouter);
 app.use('/api/proveedores', proveedoresRouter);
 app.use('/api/pagos/gestor-contratos', gestorContratosRouter);
 app.use('/api/pagos', crearRouterPagosOperaciones(undefined, componerPagos(databasePool, undefined,
-  process.env.NOTIFICACIONES_OUTBOX_ENABLED === 'true' ? encolarPagoAprobado : undefined)));
+  process.env.NOTIFICACIONES_OUTBOX_ENABLED === 'true' ? encolarPagoAprobado : undefined,
+  process.env.NOTIFICACIONES_INTERNAS_ENABLED === 'true' ? registrarRevisionPago : undefined)));
 app.use('/api/pagos', pagosRouter);
 app.use('/api/mapa-impacto', mapaImpactoRouter);
 
