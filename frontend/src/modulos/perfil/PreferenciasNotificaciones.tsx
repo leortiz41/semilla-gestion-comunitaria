@@ -1,7 +1,8 @@
 import {useEffect,useState,useRef} from 'react';
-import {obtenerEstadoTelegram,iniciarVinculacionTelegram,guardarPreferenciaTelegram,desvincularTelegram,type EstadoTelegramPerfil} from '../../lib/api';
+import {confirmarVinculacionTelegram,obtenerEstadoTelegram,iniciarVinculacionTelegram,guardarPreferenciaTelegram,desvincularTelegram,type EstadoTelegramPerfil} from '../../lib/api';
 
 export default function PreferenciasNotificaciones({token}:{token:string}){
+ const [codigo,setCodigo]=useState('');
  const [estado,setEstado]=useState<EstadoTelegramPerfil|null>(null);
  const [enlace,setEnlace]=useState<{url:string;vence:number}|null>(null);
  const [ocupado,setOcupado]=useState(false);
@@ -35,7 +36,7 @@ export default function PreferenciasNotificaciones({token}:{token:string}){
   if(!vigente.current)return;
   setEstado(d);
   if(d.vinculado){setEnlace(null);setAviso('Telegram está vinculado. Puedes habilitar las notificaciones.');}
-  else setAviso('Todavía no se ha confirmado la vinculación.');
+  else setAviso(d.confirmacionPendiente?'Introduce el código recibido en Telegram.':'Todavía no se ha confirmado la vinculación.');
  }
  async function iniciar(){
   const d=await iniciarVinculacionTelegram(token);
@@ -56,12 +57,16 @@ export default function PreferenciasNotificaciones({token}:{token:string}){
    Autorizo recibir notificaciones institucionales por Telegram.
   </label>:<button type="button" className="primary-button" disabled={ocupado||!estado?.disponible} onClick={()=>void ejecutar(iniciar)}>Vincular Telegram</button>}
   {enlace&&<div className="perfil-notificaciones__vinculo">
-   <p>Abre Telegram y presiona Iniciar. El enlace es personal, de un solo uso y vence en diez minutos. No lo compartas.</p>
+   <p>Abre Telegram y presiona Iniciar. El enlace es personal, de un solo uso y vence en diez minutos. No lo compartas. Luego actualiza el estado e introduce el código que recibirás en el bot.</p>
    <a className="secondary-button" href={enlace.url} target="_blank" rel="noopener noreferrer" referrerPolicy="no-referrer">Abrir Telegram</a>
+  </div>}
+  {!estado?.vinculado&&estado?.confirmacionPendiente&&<div className="perfil-notificaciones__vinculo">
+   <label>Código recibido en Telegram<input autoComplete="off" maxLength={32} value={codigo} onChange={e=>setCodigo(e.target.value.trim().toLowerCase())}/></label>
+   <button type="button" className="primary-button" disabled={ocupado||!estado.disponible||! /^[0-9a-f]{32}$/.test(codigo)} onClick={()=>void ejecutar(async()=>{await confirmarVinculacionTelegram(token,codigo);setCodigo('');await actualizar();})}>Confirmar vinculación</button>
   </div>}
   <div className="perfil-seguridad-card__acciones">
    <button type="button" className="secondary-button" disabled={ocupado} onClick={()=>void ejecutar(actualizar)}>{ocupado?'Procesando…':'Actualizar estado'}</button>
-   {(estado?.vinculado||enlace)&&<button type="button" className="secondary-button" disabled={ocupado} onClick={()=>void ejecutar(async()=>{await desvincularTelegram(token);setEnlace(null);await actualizar();})}>Desvincular / cancelar</button>}
+   {(estado?.vinculado||estado?.confirmacionPendiente||enlace)&&<button type="button" className="secondary-button" disabled={ocupado} onClick={()=>void ejecutar(async()=>{await desvincularTelegram(token);setEnlace(null);setCodigo('');await actualizar();})}>Desvincular / cancelar</button>}
   </div>
  </article>;
 }
