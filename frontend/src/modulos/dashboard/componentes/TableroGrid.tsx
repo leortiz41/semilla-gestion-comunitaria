@@ -12,6 +12,7 @@ const posicionesIniciales: Posicion[] = [
   { id: 'estados', x: 0, y: 2, w: 6, h: 4 },
   { id: 'areas', x: 6, y: 2, w: 6, h: 4 },
   { id: 'avances', x: 0, y: 6, w: 12, h: 4 },
+  { id: 'notificaciones', x: 0, y: 10, w: 6, h: 3 },
 ];
 
 export default function TableroGrid({
@@ -116,7 +117,7 @@ export default function TableroGrid({
       if (item) grid.update(item as HTMLElement, { x: p.x, y: p.y, w: p.w, h: p.h });
     });
     grid.batchUpdate(false);
-    const posiciones = posicionesIniciales.map((p) => ({ ...p }));
+    const posiciones = posicionesIniciales.filter(p=>p.id!=='notificaciones'||!!contenido[p.id]).map((p) => ({ ...p }));
     try { localStorage.setItem(llave, JSON.stringify(posiciones)); } catch { /* Almacenamiento no disponible */ }
     guardarServidor.current?.(posiciones);
   }
