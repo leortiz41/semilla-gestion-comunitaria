@@ -28,6 +28,7 @@ import { pagosRouter } from './modules/pagos/pagos.routes.js';
 import { gestorContratosRouter } from './modules/contratos/contratos.routes.js';
 import { crearRouterPagosOperaciones } from './modules/pagos/pagos-operaciones.routes.js';
 import { componerPagos } from './modules/pagos/pagos.composition.js';
+import { crearRouterVinculaciones } from './modules/notificaciones/vinculaciones.routes.js';
 import { iniciarWorkerTelegram } from './modules/notificaciones/notificaciones.worker.js';
 import { enviarTelegram } from './infrastructure/notifications/telegram.service.js';
 import { encolarPagoAprobado } from './modules/notificaciones/notificaciones.repository.js';
@@ -59,6 +60,7 @@ app.use(express.json({ limit: '1mb' }));
 
 app.use('/api/auth', authRouter);
 app.use('/api/perfil', perfilRouter);
+app.use('/api/notificaciones', crearRouterVinculaciones(databasePool));
 app.use('/api/inicializacion-superadministrador', inicializacionSuperadministradorRouter);
 app.use('/api/comunidades', comunidadesRouter);
 app.use('/api/familias/viviendas', asignacionViviendasRouter);
