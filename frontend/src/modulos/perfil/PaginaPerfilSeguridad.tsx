@@ -1,3 +1,4 @@
+import PreferenciasNotificaciones from './PreferenciasNotificaciones';
 import { useEffect,useState,type FormEvent,type ChangeEvent } from 'react';
 import type { UsuarioSesion } from '../../lib/api';
 import '../../estilos/modulos/perfil/perfilSeguridad.css';
@@ -162,6 +163,7 @@ export default function PaginaPerfilSeguridad({
     </div>
    </article>
   </div>
+  <PreferenciasNotificaciones key={usuario.id+':'+usuario.organizacion.id} token={token}/>
   {mostrarCambioClave&&<form className="panel-card password-panel" onSubmit={alCambiarContrasena}>
    <div><p className="eyebrow">Seguridad</p><h2>Actualizar contraseña</h2>
     <p>Al cambiarla, se revocarán las sesiones y tendrás que ingresar nuevamente.</p></div>
