@@ -1090,3 +1090,14 @@ export function guardarPreferenciaTelegram(token:string,habilitado:boolean){
 export function desvincularTelegram(token:string){
  return request<void>('/notificaciones/telegram',{method:'DELETE',headers:{Authorization:'Bearer '+token}});
 }
+
+export type EstadoNotificacion='PENDIENTE'|'PROCESANDO'|'ENVIADA'|'FALLIDA'|'CANCELADA';
+export interface RegistroNotificacion {id:string;tipo:string;canal:string;estado:EstadoNotificacion;intentos:number;ultimoError:string|null;creadoEn:string;actualizadoEn:string;enviadoEn:string|null}
+export function resumenNotificacionesAdmin(token:string){
+ return request<{resumen:{estado:EstadoNotificacion;cantidad:number}[]}>('/notificaciones/administracion/resumen',{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}
+export function historialNotificacionesAdmin(token:string,estado:EstadoNotificacion|'',pagina:number){
+ const params=new URLSearchParams({pagina:String(pagina)});
+ if(estado)params.set('estado',estado);
+ return request<{notificaciones:RegistroNotificacion[];hayMas:boolean;pagina:number}>('/notificaciones/administracion/historial?'+params.toString(),{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}
