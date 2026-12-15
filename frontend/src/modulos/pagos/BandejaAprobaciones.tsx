@@ -6,13 +6,13 @@ import {useAprobaciones,type Vista} from './hooks/useAprobaciones';
 import {dinero,fechaSolicitud} from './utilidades/formatoFinanciero';
 import TablaFinanciera from './componentes/TablaFinanciera';
 export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:{token:string;puedeGestionar:boolean;onActualizar:()=>void}){
- const {vista,setVista,motivos,setMotivos,error,mensaje,cargando,procesando,conteos,visibles,revisar}=useAprobaciones(token,onActualizar);
+ const {vista,setVista,motivos,setMotivos,error,errorRevision,limpiarErrorRevision,mensaje,cargando,procesando,conteos,visibles,revisar}=useAprobaciones(token,onActualizar);
  const [seleccion,setSeleccion]=useState<string|null>(null);
  const s=visibles.find(x=>x.id===seleccion);
  return <section className="pagos-bandeja" aria-label="Bandeja de aprobaciones de pagos">
  <header><h2>Bandeja de aprobaciones</h2><p>Consulta y revisa las solicitudes de pago de la organización.</p></header>
  <div className="pagos-bandeja__tabs" role="group" aria-label="Filtrar solicitudes por estado">
- {([['pendientes','Pendientes'],['aprobadas','Aprobadas'],['rechazadas','Rechazadas'],['historial','Historial']] as [Vista,string][]).map(([clave,nombre])=><button type="button" key={clave} disabled={procesando!==null} aria-pressed={vista===clave} onClick={()=>{setSeleccion(null);setVista(clave)}}>{nombre} ({conteos[clave]})</button>)}
+ {([['pendientes','Pendientes'],['aprobadas','Aprobadas'],['rechazadas','Rechazadas'],['historial','Historial']] as [Vista,string][]).map(([clave,nombre])=><button type="button" key={clave} disabled={procesando!==null} aria-pressed={vista===clave} onClick={()=>{limpiarErrorRevision();setSeleccion(null);setVista(clave)}}>{nombre} ({conteos[clave]})</button>)}
  </div>
  {error&&<p role="alert" className="pagos-error">{error}</p>}{mensaje&&<p role="status" className="pagos-aviso">{mensaje}</p>}{cargando&&<p role="status">Consultando solicitudes…</p>}
  <TablaFinanciera<Solicitud> key={vista} titulo={vista==='pendientes'?'Solicitudes pendientes':vista==='aprobadas'?'Solicitudes aprobadas':vista==='rechazadas'?'Solicitudes rechazadas':'Historial de solicitudes'} filas={visibles} textoBusqueda={x=>[x.concepto,x.proyecto,x.proveedor,x.contratado,x.solicitante,x.revisor,x.motivoRevision].join(' ')} fecha={x=>x.fecha} proyecto={x=>x.proyecto} estado={vista==='historial'?x=>x.estado:undefined} columnas={[
@@ -22,9 +22,9 @@ export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:
  {titulo:'Importe',moneda:true,celda:x=>dinero(x.monto)},
  {titulo:'Estado',celda:x=><span className="pagos-tabla-estado" data-estado={x.estado}>{x.estado}</span>},
  {titulo:'Solicitante',celda:x=>x.solicitante||'—'},
- {titulo:'Acciones',celda:x=><BotonAccion accion={vista==='pendientes'&&puedeGestionar?'revisar':'detalle'} etiqueta={vista==='pendientes'&&puedeGestionar?'Revisar':'Ver detalle'} disabled={procesando!==null} onClick={()=>setSeleccion(x.id)}/>}
+ {titulo:'Acciones',celda:x=><BotonAccion accion={vista==='pendientes'&&puedeGestionar?'revisar':'detalle'} etiqueta={vista==='pendientes'&&puedeGestionar?'Revisar':'Ver detalle'} disabled={procesando!==null} onClick={()=>{limpiarErrorRevision();setSeleccion(x.id);}}/>}
  ]}/>
- {s&&<ModalFinanciero titulo={vista==='pendientes'?'Revisar solicitud':'Detalle de solicitud'} ocupado={procesando!==null} onCerrar={()=>setSeleccion(null)}><section className="pagos-tabla-detalle">{error&&<p role="alert" className="pagos-error">{error}</p>}
+ {s&&<ModalFinanciero titulo={vista==='pendientes'?'Revisar solicitud':'Detalle de solicitud'} ocupado={procesando!==null} onCerrar={()=>{limpiarErrorRevision();setSeleccion(null);}}><section className="pagos-tabla-detalle">{errorRevision?.id===s.id&&s.estado==='SOLICITADA'&&<p role="alert" className="pagos-error">{errorRevision.mensaje}</p>}
      <div className="pagos-bandeja__cabecera">
      <strong>{s.concepto}</strong><span>{s.estado}</span>
     </div>
