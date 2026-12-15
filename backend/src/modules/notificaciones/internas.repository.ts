@@ -4,9 +4,9 @@ export async function registrarRevisionPago(db:DB,org:string,usuario:string,id:s
  const tipo=estado==='APROBADA'?'PAGO_APROBADO':'PAGO_RECHAZADO';
  const titulo=estado==='APROBADA'?'Solicitud de pago aprobada':'Solicitud de pago rechazada';
  const {rowCount}=await db.query(`INSERT INTO notificaciones_internas(organizacion_id,usuario_id,tipo,titulo,mensaje,referencia_id,clave_idempotencia)
- SELECT organizacion_id,id,$4,$5,$6,$3::uuid,$4||':'||$3::uuid::text FROM usuarios
+ SELECT organizacion_id,id,$4::varchar,$5::varchar,$6::text,$3::uuid,$7::varchar FROM usuarios
  WHERE organizacion_id=$1 AND id=$2 AND activo
- ON CONFLICT(organizacion_id,usuario_id,clave_idempotencia) DO NOTHING`,[org,usuario,id,tipo,titulo,titulo+'. Consulta el módulo de Pagos.']);
+ ON CONFLICT(organizacion_id,usuario_id,clave_idempotencia) DO NOTHING`,[org,usuario,id,tipo,titulo,titulo+'. Consulta el módulo de Pagos.',tipo+':'+id]);
  return rowCount??0;
 }
 export async function bandejaInterna(db:DB,org:string,usuario:string){
