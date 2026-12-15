@@ -35,15 +35,19 @@ test('webhook ignora grupos, bots y códigos inválidos sin tocar la base',async
  ])assert.equal(await s.confirmar({message}),false);
 });
 test('webhook procesa código válido y rechaza su reutilización simulada',async()=>{
- let consultas=0;
+ let consultas=0;let desafio='';let hashDesafio='';
  const db={query:async(_sql:string,args:unknown[])=>{
- assert.deepEqual(args,[createHash('sha256').update('a'.repeat(32)).digest('hex'),'123']);
+ assert.deepEqual(args.slice(0,2),[createHash('sha256').update('a'.repeat(32)).digest('hex'),'123']);
+ hashDesafio=String(args[2]);
  return {rowCount:consultas++===0?1:0};
  }} as unknown as Pool;
- const s=crearServicioVinculaciones(db,'SemillaGestionBot');
+ const s=crearServicioVinculaciones(db,'SemillaGestionBot',async(_chat,mensaje)=>{desafio=mensaje.split('\n').at(-1)!;return {estado:'ACEPTADA'};});
  const update={message:{chat:{id:123,type:'private'},from:{id:123,is_bot:false},text:'/start '+'a'.repeat(32)}};
  assert.equal(await s.confirmar(update),true);
  assert.equal(await s.confirmar(update),false);
+ assert.match(desafio,/^[0-9a-f]{32}$/);
+ // El primer código enviado se conserva; el segundo intento no envía otro.
+ assert.ok(hashDesafio);
 });
 test('worker reconoce aceptación y rechazo definitivo',()=>{
  assert.deepEqual(resolverResultado({estado:'ACEPTADA',proveedorMensajeId:'42'},1),{estado:'ENVIADA',proveedorId:'42'});
@@ -64,4 +68,14 @@ test('worker cancela si el destinatario dejó de autorizar',async()=>{
  const db={query:async(_sql:string,args:unknown[]=[])=>{llamadas.push(args);return respuestas.shift();}} as unknown as Pool;
  assert.equal(await procesarTelegram(db,async()=>{throw Error('No debe enviar');}),true);
  assert.equal(llamadas[3][2],'CANCELADA');
+});
+
+test('confirmación final requiere sesión y código válido',async()=>{
+ const llamadas:unknown[][]=[];
+ const db={query:async(_sql:string,args:unknown[])=>{llamadas.push(args);return {rowCount:1};}} as unknown as Pool;
+ const s=crearServicioVinculaciones(db,'SemillaGestionBot');
+ assert.equal(await s.confirmarSesion('usuario','org','123'),false);
+ assert.equal(llamadas.length,0);
+ assert.equal(await s.confirmarSesion('usuario','org','a'.repeat(32)),true);
+ assert.deepEqual(llamadas[0],['usuario','org',createHash('sha256').update('a'.repeat(32)).digest('hex')]);
 });
