@@ -45,3 +45,16 @@
 .config-institucional__exito{background:#ecf6ec;color:#235a36}
 @media(max-width:850px){.config-institucional__layout{grid-template-columns:1fr}.config-institucional__menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.config-institucional__menu,.config-institucional__colores,.config-institucional__campos-dobles{grid-template-columns:1fr}.config-institucional__logo{flex-direction:column;align-items:flex-start}}
+
+.centro-notificaciones__indicadores {display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:.75rem;}
+.centro-notificaciones__indicadores button {display:grid;text-align:left;gap:.5rem;padding:1rem;border:1px solid #d6dfd5;border-radius:12px;background:transparent;color:inherit;}
+.centro-notificaciones__indicadores button[aria-pressed=true] {outline:2px solid currentColor;}
+.centro-notificaciones__indicadores strong {font-size:1.65rem;}
+.centro-notificaciones__filtros {display:flex;gap:.75rem;align-items:end;flex-wrap:wrap;}
+.centro-notificaciones__tabla {overflow-x:auto;max-width:100%;}
+.centro-notificaciones__tabla table {width:100%;border-collapse:collapse;font-size:.85rem;}
+.centro-notificaciones__tabla th,.centro-notificaciones__tabla td {text-align:left;padding:.75rem;border-bottom:1px solid #d6dfd5;vertical-align:top;}
+.centro-notificaciones__estado {font-size:.75rem;font-weight:600;white-space:nowrap;}
+.centro-notificaciones__estado.estado-enviada {color:#237344;}
+.centro-notificaciones__estado.estado-fallida {color:#b42318;}
+.centro-notificaciones__estado.estado-pendiente {color:#986400;}
