@@ -1105,3 +1105,14 @@ export function historialNotificacionesAdmin(token:string,estado:EstadoNotificac
 export function confirmarVinculacionTelegram(token:string,codigo:string){
  return request<void>('/notificaciones/telegram/confirmar',{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify({codigo})});
 }
+
+export interface NotificacionInterna {id:string;tipo:string;titulo:string;mensaje:string;referenciaId:string|null;creadoEn:string;leidoEn:string|null}
+export function obtenerBandejaInterna(token:string){
+ return request<{notificaciones:NotificacionInterna[];noLeidas:number}>('/notificaciones/internas',{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}
+export function leerNotificacionInterna(token:string,id:string){
+ return request<void>('/notificaciones/internas/'+encodeURIComponent(id)+'/leer',{method:'PATCH',headers:{Authorization:'Bearer '+token}});
+}
+export function leerTodasNotificacionesInternas(token:string){
+ return request<void>('/notificaciones/internas/leer-todas',{method:'PATCH',headers:{Authorization:'Bearer '+token}});
+}
