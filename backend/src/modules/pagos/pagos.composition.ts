@@ -1,3 +1,4 @@
+import {encolarPagoAprobado} from '../notificaciones/notificaciones.repository.js';
 import {notificarPagoAprobado} from '../../infrastructure/notifications/correo.service.js';
 import {databasePool} from '../../config/database.js';
 import {crearControladoresContrataciones} from './contrataciones.controller.js';
@@ -39,7 +40,7 @@ const {listarResumenPagos}=crearControladoresPagos(db?{
 }:null);
 const {crearSolicitud,revisarSolicitud}=crearControladoresSolicitudes(db?{
  crearSolicitudPago:(...args)=>servicio5.crearSolicitudPago(db,...args),
- revisarSolicitudPago:(...args)=>servicio5.revisarSolicitudPago(db,...args,process.env.NOTIFICACIONES_ENABLED==='true'?notificarPagoAprobado:undefined),
+ revisarSolicitudPago:(...args)=>servicio5.revisarSolicitudPago(db,...args,process.env.NOTIFICACIONES_ENABLED==='true'?notificarPagoAprobado:undefined,process.env.NOTIFICACIONES_OUTBOX_ENABLED==='true'?encolarPagoAprobado:undefined),
 }:null);
 
  return {listarOpciones,crearContrato,registrarAbono,confirmarAbono,adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia,listarHistorialPagos,listarResumenPagos,crearSolicitud,revisarSolicitud};
