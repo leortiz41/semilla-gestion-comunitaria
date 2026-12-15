@@ -1077,7 +1077,7 @@ export function guardarBrigadaRecursoProyecto(
   });
 }
 
-export interface EstadoTelegramPerfil {vinculado:boolean;habilitado:boolean;disponible:boolean}
+export interface EstadoTelegramPerfil {confirmacionPendiente:boolean;vinculado:boolean;habilitado:boolean;disponible:boolean}
 export function obtenerEstadoTelegram(token:string){
  return request<EstadoTelegramPerfil>('/notificaciones/telegram',{cache:'no-store',headers:{Authorization:'Bearer '+token}});
 }
@@ -1100,4 +1100,8 @@ export function historialNotificacionesAdmin(token:string,estado:EstadoNotificac
  const params=new URLSearchParams({pagina:String(pagina)});
  if(estado)params.set('estado',estado);
  return request<{notificaciones:RegistroNotificacion[];hayMas:boolean;pagina:number}>('/notificaciones/administracion/historial?'+params.toString(),{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}
+
+export function confirmarVinculacionTelegram(token:string,codigo:string){
+ return request<void>('/notificaciones/telegram/confirmar',{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify({codigo})});
 }
