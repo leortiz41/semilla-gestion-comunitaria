@@ -1,0 +1,17 @@
+import {Router} from 'express';
+import type {Pool} from 'pg';
+import {authenticateAccessToken} from '../../middleware/auth.middleware.js';
+import {bandejaInterna,marcarInterna} from './internas.repository.js';
+export function crearRouterInternas(db:Pool|null){
+ const router=Router();
+ router.use(authenticateAccessToken);
+ router.use((_req,res,next)=>{res.set('Cache-Control','no-store');if(!db){res.sendStatus(503);return;}next();});
+ router.get('/',async(req,res)=>{res.json(await bandejaInterna(db!,req.auth!.organizacionId,req.auth!.sub));});
+ router.patch('/leer-todas',async(req,res)=>{await marcarInterna(db!,req.auth!.organizacionId,req.auth!.sub,null);res.sendStatus(204);});
+ router.patch('/:id/leer',async(req,res)=>{
+ const id=req.params.id;
+ if(typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)){res.sendStatus(400);return;}
+ await marcarInterna(db!,req.auth!.organizacionId,req.auth!.sub,id);res.sendStatus(204);
+ });
+ return router;
+}
