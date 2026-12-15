@@ -1,17 +1,19 @@
+import PanelNotificaciones from './PanelNotificaciones';
 import { useEffect,useState,type ChangeEvent } from 'react';
 import type { ConfiguracionInstitucional } from './configuracionInstitucional';
 import { cargarConfiguracion,guardarConfiguracion,contraste } from './configuracionInstitucional';
 import logoSemilla from '../../assets/logo-semilla-app.webp';
 import '../../estilos/modulos/configuracionInstitucional.css';
-type Seccion='identidad'|'apariencia'|'bienvenida'|'pdf';
+type Seccion='identidad'|'apariencia'|'bienvenida'|'pdf'|'notificaciones';
 const menus:[Seccion,string,string][]=[
  ['identidad','Identidad institucional','Nombre, lema y logotipo'],
  ['apariencia','Apariencia y colores','Paleta institucional'],
  ['bienvenida','Pantalla de bienvenida','Mensaje para los usuarios'],
  ['pdf','Documentos y PDF','Papel, márgenes y encabezado'],
+ ['notificaciones','Notificaciones','Supervisión de comunicaciones'],
 ];
-export default function PaginaConfiguracion({token,onActualizar}:{
- token:string;onActualizar:(c:ConfiguracionInstitucional)=>void;
+export default function PaginaConfiguracion({token,onActualizar,puedeVerNotificaciones=false}:{
+ puedeVerNotificaciones?:boolean;token:string;onActualizar:(c:ConfiguracionInstitucional)=>void;
 }){
  const [datos,setDatos]=useState<ConfiguracionInstitucional|null>(null);
  const [seccion,setSeccion]=useState<Seccion>('identidad');
@@ -69,12 +71,13 @@ export default function PaginaConfiguracion({token,onActualizar}:{
   {cargando&&<p role="status">Cargando configuración…</p>}
   {datos&&<div className="config-institucional__layout">
    <nav className="config-institucional__menu" aria-label="Apartados de configuración">
-    {menus.map(([id,nombre,descripcion])=><button type="button" key={id} aria-current={seccion===id?'page':undefined}
+    {menus.filter(([id])=>id!=='notificaciones'||puedeVerNotificaciones).map(([id,nombre,descripcion])=><button type="button" key={id} aria-current={seccion===id?'page':undefined}
      className={seccion===id?'activo':''} onClick={()=>setSeccion(id)}>
      <strong>{nombre}</strong><small>{descripcion}</small>
     </button>)}
    </nav>
    <div className="config-institucional__contenido">
+    {seccion==='notificaciones'&&puedeVerNotificaciones&&<PanelNotificaciones token={token}/>}
     {seccion==='identidad'&&<div className="config-institucional__panel">
      <h2>Identidad institucional</h2>
      <p>Estos datos se mostrarán en el menú y los encabezados del espacio de tu organización.</p>
