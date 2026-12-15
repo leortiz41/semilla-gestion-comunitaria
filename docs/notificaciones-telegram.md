@@ -7,7 +7,7 @@ El primer evento soportado es PAGO_APROBADO. El correo existente no se migra tod
 ## Preparación
 
 - Revisar compilación, pruebas y Architecture Quality Gate en develop.
-- Verificar la migración 042 en desarrollo y realizar copia de seguridad antes de aplicarla en producción.
+- Verificar las migraciones 042 y 043 en desarrollo y realizar copia de seguridad antes de aplicarlas en producción.
 - Confirmar que la base de producción contiene las tres tablas de notificaciones y sus restricciones.
 - Publicar mediante el flujo develop a main autorizado.
 - Configurar exclusivamente en Render TELEGRAM_ENABLED=true, TELEGRAM_BOT_TOKEN, TELEGRAM_BOT_USERNAME=SemillaGestionBot (sin @), TELEGRAM_WEBHOOK_SECRET (generado con openssl rand -hex 32).
@@ -40,7 +40,7 @@ Consultar getWebhookInfo y verificar URL, errores y pendientes sin imprimir toke
 ## Validación controlada
 
 1. Vincular una cuenta autorizada de prueba. Generar un enlace nuevo, abrir el bot y pulsar Iniciar. No compartir el enlace: es una credencial temporal.
-2. Actualizar estado en Mi perfil y comprobar Vinculado. Autorizar recepción explícitamente.
+2. Actualizar estado en Mi perfil, copiar el código de confirmación recibido por Telegram (válido cinco minutos) y confirmar desde la sesión autenticada. Comprobar Vinculado y autorizar recepción explícitamente.
 3. Verificar que el destinatario y organización son correctos; comprobar que otra cuenta no puede consultar la vinculación.
 4. Activar NOTIFICACIONES_OUTBOX_ENABLED=true y TELEGRAM_WORKER_ENABLED=true en Render y verificar el despliegue.
 5. Aprobar una solicitud de pago de prueba autorizada, sin efectuar desembolsos reales. Confirmar una notificación ENVIADA, proveedor_mensaje_id y recepción por el usuario.
@@ -53,4 +53,4 @@ Desactivar ambas banderas del outbox y worker. Si se necesita detener la vincula
 
 ## Limitaciones pendientes
 
-El enlace es de un solo uso, pero quien lo obtenga puede reclamarlo: antes del lanzamiento general se recomienda confirmación adicional desde la sesión autenticada de SEMILLA. Las pruebas simuladas no certifican atomicidad SQL, aislamiento real ni entrega de Telegram. Probar esos aspectos antes de habilitar el canal para usuarios reales. El worker se ejecuta dentro del backend: si Render suspende la instancia, no procesa la cola hasta reactivarse. No prometer entrega inmediata.
+La vinculación exige el desafío de confirmación recibido en Telegram y la sesión autenticada de SEMILLA. Si falla el envío del desafío, iniciar una nueva vinculación. La entrega del desafío y la confirmación SQL aún requieren prueba integral. Las pruebas simuladas no certifican atomicidad SQL, aislamiento real ni entrega de Telegram. Probar esos aspectos antes de habilitar el canal para usuarios reales. El worker se ejecuta dentro del backend: si Render suspende la instancia, no procesa la cola hasta reactivarse. No prometer entrega inmediata.
