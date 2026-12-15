@@ -370,7 +370,7 @@ function App() {
           ? <PaginaAuditoria token={accessToken}/> : null;
       case 'configuracion':
         return usuario&&accessToken&&usuario.roles.includes('ADMINISTRADOR')&&usuario.permisos.includes('usuarios.gestionar')
-          ? <PaginaConfiguracion token={accessToken} onActualizar={setConfiguracion} puedeVerNotificaciones={usuario.roles.includes('ADMINISTRADOR')&&usuario.permisos.includes('auditoria.ver')}/> : null;
+          ? <PaginaConfiguracion token={accessToken} onActualizar={setConfiguracion}/> : null;
       case 'perfil':
         if (!usuario) return null;
 
@@ -396,7 +396,7 @@ function App() {
         );
       case 'dashboard':
       default:
-        return <PaginaDashboard tokenAcceso={accessToken} usuarioEmail={usuario?.email ?? 'sesion'} />;
+        return <PaginaDashboard tokenAcceso={accessToken} usuarioEmail={usuario?.email ?? 'sesion'} puedeVerNotificaciones={!!usuario?.roles.includes('ADMINISTRADOR')&&!!usuario?.permisos.includes('auditoria.ver')} />;
     }
   }
 
