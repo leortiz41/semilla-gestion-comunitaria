@@ -7,6 +7,9 @@ import {
   type PreferenciasDashboard, type PosicionWidget,
   type ResumenDashboard, type EstadisticasDashboard, type FiltrosDashboard, type SeleccionDashboard,
 } from '../../servicios/dashboard/servicioDashboard';
+import PanelNotificaciones from '../configuracion/PanelNotificaciones';
+import '../../estilos/modulos/configuracionInstitucional.css';
+import WidgetNotificaciones from './componentes/WidgetNotificaciones';
 import GraficaECharts from './componentes/GraficaECharts';
 import TableroGrid from './componentes/TableroGrid';
 import CatalogoWidgets, { idsWidgets } from './componentes/CatalogoWidgets';
@@ -27,11 +30,14 @@ const etiquetasArea: Record<string, string> = {
 const colores = ['#377c54', '#82b68b', '#e1aa58', '#749bb4', '#b8c4af', '#c28076'];
 
 export default function PaginaDashboard({
-  tokenAcceso, usuarioEmail = 'sesion',
+  tokenAcceso, usuarioEmail = 'sesion', puedeVerNotificaciones=false,
 }: {
   tokenAcceso?: string | null;
   usuarioEmail?: string;
+  puedeVerNotificaciones?: boolean;
 }) {
+  const [centroAbierto,setCentroAbierto]=useState(false);
+  const disponibles=idsWidgets.filter(id=>id!=='notificaciones'||puedeVerNotificaciones);
   const [resumen, setResumen] = useState<ResumenDashboard | null>(null);
   const [estadisticas, setEstadisticas] = useState<EstadisticasDashboard | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -50,9 +56,9 @@ export default function PaginaDashboard({
     try {
       const guardado = JSON.parse(localStorage.getItem('semilla:dashboard:widgets:v1:' + usuarioEmail) || 'null') as unknown;
       return Array.isArray(guardado)
-        ? idsWidgets.filter((id) => guardado.includes(id))
-        : [...idsWidgets];
-    } catch { return [...idsWidgets]; }
+        ? disponibles.filter((id) => guardado.includes(id))
+        : [...disponibles];
+    } catch { return [...disponibles]; }
   });
 
   function guardarConfiguracion(cambios: Partial<PreferenciasDashboard>) {
@@ -73,11 +79,11 @@ export default function PaginaDashboard({
     setPreferenciasListas(false);
     setErrorPreferencias('');
     const locales = () => {
-      let widgets = [...idsWidgets];
+      let widgets = [...disponibles];
       let posiciones: PosicionWidget[] = [];
       try {
         const valor = JSON.parse(localStorage.getItem('semilla:dashboard:widgets:v1:' + usuarioEmail) || 'null') as unknown;
-        if (Array.isArray(valor)) widgets = idsWidgets.filter((id) => valor.includes(id));
+        if (Array.isArray(valor)) widgets = disponibles.filter((id) => valor.includes(id));
         const estructura = JSON.parse(localStorage.getItem('semilla:dashboard:layout:v1:' + usuarioEmail) || '[]') as unknown;
         if (Array.isArray(estructura)) posiciones = estructura as PosicionWidget[];
       } catch { /* Usar valores iniciales */ }
@@ -94,7 +100,7 @@ export default function PaginaDashboard({
     obtenerPreferenciasDashboard(tokenAcceso).then((guardada) => {
       if (!activo) return;
       const cfg = guardada && Array.isArray(guardada.visibles) && Array.isArray(guardada.posiciones)
-        ? { visibles: idsWidgets.filter((id) => guardada.visibles.includes(id)), posiciones: guardada.posiciones }
+        ? { visibles: disponibles.filter((id) => guardada.visibles.includes(id)), posiciones: guardada.posiciones }
         : locales();
       estadoPreferencias.current = cfg;
       setVisibles(cfg.visibles);
@@ -108,10 +114,10 @@ export default function PaginaDashboard({
       setErrorPreferencias('No se pudieron cargar las preferencias de Neon; se utiliza la configuración local.');
     }).finally(() => { if (activo) setPreferenciasListas(true); });
     return () => { activo = false; };
-  }, [tokenAcceso, usuarioEmail]);
+  }, [tokenAcceso, usuarioEmail, puedeVerNotificaciones]);
 
   function cambiarWidgets(nuevos: string[]) {
-    const normalizados = idsWidgets.filter((id) => nuevos.includes(id));
+    const normalizados = disponibles.filter((id) => nuevos.includes(id));
     setVisibles(normalizados);
     try { localStorage.setItem('semilla:dashboard:widgets:v1:' + usuarioEmail, JSON.stringify(normalizados)); }
     catch { /* Navegador sin almacenamiento disponible */ }
@@ -216,6 +222,7 @@ export default function PaginaDashboard({
 
   const mensajeSinDatos = <p className="dashboard-vacio">Todavía no hay registros suficientes para mostrar esta gráfica.</p>;
   const contenido = {
+    ...(puedeVerNotificaciones&&tokenAcceso?{notificaciones:{titulo:'Notificaciones',contenido:<WidgetNotificaciones token={tokenAcceso} revision={recarga} alAbrir={()=>setCentroAbierto(true)}/>}}:{}),
     proyectos: { titulo: 'Proyectos en curso', contenido: indicador(estadisticas?.proyectosActivos ?? '—', 'No incluye proyectos finalizados ni cancelados') },
     actividades: { titulo: 'Avances validados', contenido: indicador(estadisticas?.avancesValidados ?? '—', 'Registros revisados y aprobados') },
     presupuesto: { titulo: 'Presupuesto asignado', contenido: indicador(estadisticas ? dinero(estadisticas.presupuestoAsignado) : '—', 'No representa dinero gastado') },
@@ -228,6 +235,7 @@ export default function PaginaDashboard({
       ? <GraficaECharts opcion={graficoAvances} descripcion="Avances validados y enviados a revisión por mes" /> : mensajeSinDatos },
   };
 
+  if(centroAbierto&&puedeVerNotificaciones&&tokenAcceso)return <section className="pagina-dashboard"><button type="button" className="secondary-button" onClick={()=>setCentroAbierto(false)}>← Volver al Dashboard</button><PanelNotificaciones token={tokenAcceso}/></section>;
   return (
     <section className="pagina-dashboard" aria-labelledby="titulo-dashboard">
       <header className="dashboard-cabecera">
@@ -236,6 +244,7 @@ export default function PaginaDashboard({
           <h1 id="titulo-dashboard" className="pagina-dashboard__titulo">Dashboard</h1>
           <p className="pagina-dashboard__descripcion">Indicadores institucionales basados en registros reales, con paneles organizables.</p>
         </div>
+        {puedeVerNotificaciones&&tokenAcceso&&<button type="button" onClick={()=>setCentroAbierto(true)}>Centro de notificaciones</button>}
         <button type="button" disabled={cargando || !tokenAcceso} onClick={() => setRecarga((n) => n + 1)}>
           {cargando ? 'Actualizando…' : 'Actualizar indicadores'}
         </button>
@@ -297,9 +306,9 @@ export default function PaginaDashboard({
       </div>
       {cargando && !estadisticas && <p role="status">Consultando indicadores institucionales…</p>}
       {estadisticas && preferenciasListas && <>
-        <CatalogoWidgets visibles={visibles} alCambiar={cambiarWidgets} />
+        <CatalogoWidgets puedeVerNotificaciones={puedeVerNotificaciones} visibles={visibles.filter(id=>disponibles.includes(id as typeof disponibles[number]))} alCambiar={cambiarWidgets} />
         <TableroGrid key={visibles.join('-')} usuario={usuarioEmail} contenido={contenido}
-          visibles={visibles} posicionesGuardadas={posicionesGuardadas}
+          visibles={visibles.filter(id=>disponibles.includes(id as typeof disponibles[number]))} posicionesGuardadas={posicionesGuardadas}
           alGuardarPosiciones={actualizarPosiciones} />
       </>}
       {!estadisticas && !cargando && !errorEstadisticas &&
