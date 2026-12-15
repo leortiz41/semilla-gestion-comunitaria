@@ -7,8 +7,7 @@ import {
   type PreferenciasDashboard, type PosicionWidget,
   type ResumenDashboard, type EstadisticasDashboard, type FiltrosDashboard, type SeleccionDashboard,
 } from '../../servicios/dashboard/servicioDashboard';
-import PanelNotificaciones from '../configuracion/PanelNotificaciones';
-import '../../estilos/modulos/configuracionInstitucional.css';
+import PanelNotificaciones from './componentes/PanelNotificaciones';
 import WidgetNotificaciones from './componentes/WidgetNotificaciones';
 import GraficaECharts from './componentes/GraficaECharts';
 import TableroGrid from './componentes/TableroGrid';
