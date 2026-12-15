@@ -1,4 +1,3 @@
-import {encolarPagoAprobado} from '../notificaciones/notificaciones.repository.js';
 import {notificarPagoAprobado} from '../../infrastructure/notifications/correo.service.js';
 import {databasePool} from '../../config/database.js';
 import {crearControladoresContrataciones} from './contrataciones.controller.js';
@@ -16,7 +15,7 @@ import * as servicio5 from './solicitudes.service.js';
 
 import type {Pool} from 'pg';
 import {almacenamientoPagosR2,type AlmacenamientoPagos} from './almacenamiento-pagos.port.js';
-export function componerPagos(db:Pool|null,almacenamiento:AlmacenamientoPagos=almacenamientoPagosR2){
+export function componerPagos(db:Pool|null,almacenamiento:AlmacenamientoPagos=almacenamientoPagosR2,encolar?:Parameters<typeof servicio5.revisarSolicitudPago>[6]){
 
 const {listarOpciones,crearContrato}=crearControladoresContrataciones(db?{
  obtenerOpciones:(...args)=>servicio0.obtenerOpciones(db,...args),
@@ -40,7 +39,7 @@ const {listarResumenPagos}=crearControladoresPagos(db?{
 }:null);
 const {crearSolicitud,revisarSolicitud}=crearControladoresSolicitudes(db?{
  crearSolicitudPago:(...args)=>servicio5.crearSolicitudPago(db,...args),
- revisarSolicitudPago:(...args)=>servicio5.revisarSolicitudPago(db,...args,process.env.NOTIFICACIONES_ENABLED==='true'?notificarPagoAprobado:undefined,process.env.NOTIFICACIONES_OUTBOX_ENABLED==='true'?encolarPagoAprobado:undefined),
+ revisarSolicitudPago:(...args)=>servicio5.revisarSolicitudPago(db,...args,process.env.NOTIFICACIONES_ENABLED==='true'?notificarPagoAprobado:undefined,encolar),
 }:null);
 
  return {listarOpciones,crearContrato,registrarAbono,confirmarAbono,adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia,listarHistorialPagos,listarResumenPagos,crearSolicitud,revisarSolicitud};
