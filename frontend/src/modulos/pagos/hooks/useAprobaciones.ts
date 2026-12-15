@@ -12,6 +12,7 @@ export function useAprobaciones(token:string,onActualizar:()=>void){
  const [solicitudes,setSolicitudes]=useState<Solicitud[]>([]);
  const [motivos,setMotivos]=useState<Record<string,string>>({});
  const [error,setError]=useState('');
+ const [errorRevision,setErrorRevision]=useState<{id:string;mensaje:string}|null>(null);
  const [mensaje,setMensaje]=useState('');
  const [busqueda,setBusqueda]=useState('');
  const [cargando,setCargando]=useState(true);
@@ -39,16 +40,16 @@ export function useAprobaciones(token:string,onActualizar:()=>void){
   if(!window.confirm(estado==='APROBADA'?
    '¿Confirmás que revisaste el presupuesto y deseás aprobar esta solicitud?':
    '¿Confirmás que deseás rechazar esta solicitud con el motivo indicado?'))return;
-  setProcesando(s.id);setError('');setMensaje('');
+  setProcesando(s.id);setErrorRevision(null);setMensaje('');
   try{
    await solicitar(token,`/solicitudes/${s.id}/revisar`,{
     method:'POST',body:JSON.stringify({estado,motivo}),
    });
    setMensaje(estado==='APROBADA'?'Solicitud aprobada.':'Solicitud rechazada con motivo.');
    setRevision(n=>n+1);onActualizar();
-  }catch(e){setError(e instanceof Error?e.message:'No se pudo revisar la solicitud.');}
+  }catch(e){setErrorRevision({id:s.id,mensaje:e instanceof Error?e.message:'No se pudo revisar la solicitud.'});}
   finally{setProcesando(null);}
  }
 
- return {vista,setVista,motivos,setMotivos,error,mensaje,busqueda,setBusqueda,cargando,procesando,conteos,visibles,revisar};
+ return {vista,setVista,motivos,setMotivos,error,errorRevision,limpiarErrorRevision:()=>setErrorRevision(null),mensaje,busqueda,setBusqueda,cargando,procesando,conteos,visibles,revisar};
 }
