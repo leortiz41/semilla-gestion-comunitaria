@@ -63,3 +63,10 @@
  .dashboard-filtros{padding:.85rem}
  .dashboard-catalogo__contenido{padding:.8rem}
 }
+
+.dashboard-notificaciones-widget {display:grid;gap:.65rem;align-content:start;}
+.dashboard-notificaciones-widget__totales {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;}
+.dashboard-notificaciones-widget__totales div {display:grid;gap:.2rem;min-width:0;}
+.dashboard-notificaciones-widget__totales span {font-size:.75rem;overflow-wrap:anywhere;}
+.dashboard-notificaciones-widget__totales strong {font-size:1.5rem;}
+.dashboard-notificaciones-widget small {font-size:.75rem;}
