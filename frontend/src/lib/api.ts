@@ -1076,3 +1076,17 @@ export function guardarBrigadaRecursoProyecto(
     body: JSON.stringify(datos),
   });
 }
+
+export interface EstadoTelegramPerfil {vinculado:boolean;habilitado:boolean;disponible:boolean}
+export function obtenerEstadoTelegram(token:string){
+ return request<EstadoTelegramPerfil>('/notificaciones/telegram',{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}
+export function iniciarVinculacionTelegram(token:string){
+ return request<{url:string;expiraEnSegundos:number}>('/notificaciones/telegram/vincular',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}
+export function guardarPreferenciaTelegram(token:string,habilitado:boolean){
+ return request<void>('/notificaciones/telegram/preferencia',{method:'PUT',headers:{Authorization:'Bearer '+token},body:JSON.stringify({habilitado})});
+}
+export function desvincularTelegram(token:string){
+ return request<void>('/notificaciones/telegram',{method:'DELETE',headers:{Authorization:'Bearer '+token}});
+}
