@@ -62,7 +62,7 @@ app.use(express.json({ limit: '1mb' }));
 app.use('/api/auth', authRouter);
 app.use('/api/perfil', perfilRouter);
 app.use('/api/notificaciones/administracion', crearRouterAdministracionNotificaciones(databasePool));
-app.use('/api/notificaciones', crearRouterVinculaciones(databasePool));
+app.use('/api/notificaciones', crearRouterVinculaciones(databasePool,enviarTelegram));
 app.use('/api/inicializacion-superadministrador', inicializacionSuperadministradorRouter);
 app.use('/api/comunidades', comunidadesRouter);
 app.use('/api/familias/viviendas', asignacionViviendasRouter);
