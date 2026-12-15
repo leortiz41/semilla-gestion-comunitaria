@@ -28,6 +28,8 @@ import { pagosRouter } from './modules/pagos/pagos.routes.js';
 import { gestorContratosRouter } from './modules/contratos/contratos.routes.js';
 import { crearRouterPagosOperaciones } from './modules/pagos/pagos-operaciones.routes.js';
 import { componerPagos } from './modules/pagos/pagos.composition.js';
+import { iniciarWorkerTelegram } from './modules/notificaciones/notificaciones.worker.js';
+import { enviarTelegram } from './infrastructure/notifications/telegram.service.js';
 import { encolarPagoAprobado } from './modules/notificaciones/notificaciones.repository.js';
 import { mapaImpactoRouter } from './modules/mapa-impacto/mapa-impacto.routes.js';
 import { plataformaRouter } from './modules/plataforma/plataforma.routes.js';
@@ -107,4 +109,7 @@ app.use(manejarErrorHTTP);
 
 app.listen(port, host, () => {
   console.log(`Semilla API ejecutándose en http://${host}:${port}`);
+  if(databasePool && process.env.NOTIFICACIONES_OUTBOX_ENABLED==='true' && process.env.TELEGRAM_WORKER_ENABLED==='true' && process.env.TELEGRAM_ENABLED==='true' && process.env.TELEGRAM_BOT_TOKEN?.trim()){
+    iniciarWorkerTelegram(databasePool,enviarTelegram);
+  }
 });
