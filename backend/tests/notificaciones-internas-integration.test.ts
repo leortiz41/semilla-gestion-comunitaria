@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 import type {Pool} from 'pg';
-import {registrarRevisionPago,bandejaInterna,marcarInterna} from '../src/modules/notificaciones/internas.repository.js';
+import {registrarNuevaSolicitudPago,registrarRevisionPago,bandejaInterna,marcarInterna} from '../src/modules/notificaciones/internas.repository.js';
 
 test('notificaciones internas: SQL parametrizado real, duplicados, lectura y aislamiento',async()=>{
  const db=new PGlite();
@@ -33,5 +33,33 @@ test('notificaciones internas: SQL parametrizado real, duplicados, lectura y ais
   assert.equal(await registrarRevisionPago(pool,org,usuario,solicitud,'RECHAZADA'),1);
   assert.equal(await marcarInterna(pool,org,usuario,null),1);
   assert.equal((await bandejaInterna(pool,org,usuario)).noLeidas,0);
+ }finally{await db.close();}
+});
+
+test('nueva solicitud: destinatarios con permisos efectivos, restricciones y aislamiento SQL real',async()=>{
+ const db=new PGlite();
+ try{
+  for(const nombre of ['001_esquema_inicial','002_configurar_roles_permisos','003_multi_organizacion_base','004_aislamiento_territorial','034_restricciones_permisos_usuarios_tenant','035_permisos_roles_tenant','042_notificaciones_multicanal','044_notificaciones_internas']){
+   await db.exec((await readFile(new URL('../../database/sql/'+nombre+'.sql',import.meta.url),'utf8')).replaceAll('CREATE EXTENSION IF NOT EXISTS pgcrypto;',''));
+  }
+  const org=(await db.query<{id:string}>("SELECT id FROM organizaciones WHERE slug='ministerio-sal-y-luz'")).rows[0].id;
+  const otra=(await db.query<{id:string}>("INSERT INTO organizaciones(nombre,slug) VALUES('Otra','otra-notificaciones') RETURNING id")).rows[0].id;
+  async function usuario(nombre:string,rol:string,tenant=org){
+   const id=(await db.query<{id:string}>('INSERT INTO usuarios(email,hash_contrasena,organizacion_id) VALUES($1,$2,$3) RETURNING id',[nombre+'@semilla.test','hash-prueba',tenant])).rows[0].id;
+   await db.query('INSERT INTO usuarios_roles(usuario_id,rol_id) SELECT $1,id FROM roles WHERE nombre=$2',[id,rol]);return id;
+  }
+  const autor=await usuario('autor','ADMINISTRADOR'),admin=await usuario('admin','ADMINISTRADOR'),coord=await usuario('coord','COORDINADOR'),campo=await usuario('campo','CAMPO'),externo=await usuario('externo','ADMINISTRADOR',otra),bloqueado=await usuario('bloqueado','ADMINISTRADOR'),inactivo=await usuario('inactivo','ADMINISTRADOR');
+  await db.query('UPDATE usuarios SET activo=false WHERE id=$1',[inactivo]);
+  await db.query("INSERT INTO usuarios_permisos_restringidos(organizacion_id,usuario_id,permiso_id) SELECT $1,$2,id FROM permisos WHERE codigo='pagos.gestionar'",[org,bloqueado]);
+  const pool={query:async(sql:string,args?:unknown[])=>{const r=await db.query(sql,args);return {...r,rowCount:r.affectedRows??r.rows.length};}} as unknown as Pool;
+  const solicitud='00000000-0000-4000-8000-000000000010';
+  assert.equal(await registrarNuevaSolicitudPago(pool,org,autor,solicitud),2);
+  assert.equal(await registrarNuevaSolicitudPago(pool,org,autor,solicitud),0);
+  for(const id of [admin,coord])assert.equal((await bandejaInterna(pool,org,id)).noLeidas,1);
+  for(const id of [autor,campo,bloqueado,inactivo])assert.equal((await bandejaInterna(pool,org,id)).noLeidas,0);
+  assert.equal((await bandejaInterna(pool,otra,externo)).noLeidas,0);
+  await db.query("INSERT INTO organizaciones_roles_permisos_restringidos(organizacion_id,rol_id,permiso_id) SELECT $1,r.id,p.id FROM roles r CROSS JOIN permisos p WHERE r.nombre='COORDINADOR' AND p.codigo='pagos.ver'",[org]);
+  assert.equal(await registrarNuevaSolicitudPago(pool,org,autor,'00000000-0000-4000-8000-000000000011'),1);
+  assert.equal((await bandejaInterna(pool,org,coord)).noLeidas,1);
  }finally{await db.close();}
 });
