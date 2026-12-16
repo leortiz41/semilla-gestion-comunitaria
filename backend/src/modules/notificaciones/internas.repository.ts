@@ -22,3 +22,23 @@ export async function marcarInterna(db:DB,org:string,usuario:string,id:string|nu
  WHERE organizacion_id=$1 AND usuario_id=$2 AND ($3::uuid IS NULL OR id=$3) AND leido_en IS NULL`,[org,usuario,id]);
  return rowCount??0;
 }
+
+/** Replica los requisitos de la ruta de revisión: roles activos y ambos permisos efectivos. */
+export async function registrarNuevaSolicitudPago(db:DB,org:string,solicitante:string,id:string){
+ const {rowCount}=await db.query(`INSERT INTO notificaciones_internas(organizacion_id,usuario_id,tipo,titulo,mensaje,referencia_id,clave_idempotencia)
+ SELECT u.organizacion_id,u.id,'PAGO_SOLICITADO','Nueva solicitud de pago','Hay una solicitud pendiente de revisión. Consulta el módulo de Pagos.',$3::uuid,$4::varchar
+ FROM usuarios u JOIN organizaciones o ON o.id=u.organizacion_id AND o.activo
+ WHERE u.organizacion_id=$1::uuid AND u.activo AND u.id<>$2::uuid
+ AND EXISTS (SELECT 1 FROM usuarios_roles ur JOIN roles r ON r.id=ur.rol_id AND r.activo
+ WHERE ur.usuario_id=u.id AND r.nombre IN ('ADMINISTRADOR','COORDINADOR'))
+ AND NOT EXISTS (SELECT 1 FROM usuarios_roles ur JOIN roles r ON r.id=ur.rol_id AND r.activo
+ WHERE ur.usuario_id=u.id AND r.nombre IN ('DONANTE','CONSULTA'))
+ AND 2=(SELECT COUNT(DISTINCT p.codigo) FROM usuarios_roles ur
+ JOIN roles r ON r.id=ur.rol_id AND r.activo JOIN roles_permisos rp ON rp.rol_id=r.id
+ JOIN permisos p ON p.id=rp.permiso_id
+ WHERE ur.usuario_id=u.id AND p.codigo IN ('pagos.ver','pagos.gestionar')
+ AND NOT EXISTS (SELECT 1 FROM organizaciones_roles_permisos_restringidos b WHERE b.organizacion_id=u.organizacion_id AND b.rol_id=r.id AND b.permiso_id=p.id)
+ AND NOT EXISTS (SELECT 1 FROM usuarios_permisos_restringidos b WHERE b.organizacion_id=u.organizacion_id AND b.usuario_id=u.id AND b.permiso_id=p.id))
+ ON CONFLICT(organizacion_id,usuario_id,clave_idempotencia) DO NOTHING`,[org,solicitante,id,'PAGO_SOLICITADO:'+id]);
+ return rowCount??0;
+}
