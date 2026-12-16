@@ -51,7 +51,7 @@ export default function CampanaNotificaciones({token,alAbrirPagos}:{token:string
     <strong>{n.titulo}</strong><p>{n.mensaje}</p><small>{new Date(n.creadoEn).toLocaleString('es-HN')}</small>
     <div className="campana-notificaciones__acciones">
      {!n.leidoEn&&<button type="button" className="text-button" disabled={ocupado} onClick={()=>void marcar(n.id)}>Marcar como leída</button>}
-     {alAbrirPagos&&['PAGO_APROBADO','PAGO_RECHAZADO'].includes(n.tipo)&&<button type="button" className="text-button" onClick={()=>{setAbierta(false);alAbrirPagos();}}>Ver pagos →</button>}
+     {alAbrirPagos&&['PAGO_APROBADO','PAGO_RECHAZADO','PAGO_SOLICITADO'].includes(n.tipo)&&<button type="button" className="text-button" onClick={()=>{setAbierta(false);alAbrirPagos();}}>Ver pagos →</button>}
     </div>
    </article>)}</div>
    <small>Se muestran las últimas 30 notificaciones.</small>
