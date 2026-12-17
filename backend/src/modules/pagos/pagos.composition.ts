@@ -34,7 +34,8 @@ const {adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia}=
 const {listarHistorialPagos}=crearControladoresHistorialPagos(db?{
  obtenerHistorialPagos:(...args)=>servicio3.obtenerHistorialPagos(db,...args),
 }:null);
-const {listarResumenPagos}=crearControladoresPagos(db?{
+const {listarResumenPagos,verSolicitud}=crearControladoresPagos(db?{
+ obtenerDetalleSolicitud:(...args)=>servicio4.obtenerDetalleSolicitud(db,...args),
  obtenerResumenFinanciero:(...args)=>servicio4.obtenerResumenFinanciero(db,...args),
 }:null);
 const {crearSolicitud,revisarSolicitud}=crearControladoresSolicitudes(db?{
@@ -42,6 +43,6 @@ const {crearSolicitud,revisarSolicitud}=crearControladoresSolicitudes(db?{
  revisarSolicitudPago:(...args)=>servicio5.revisarSolicitudPago(db,...args,process.env.NOTIFICACIONES_ENABLED==='true'?notificarPagoAprobado:undefined,encolar,registrarInterna),
 }:null);
 
- return {listarOpciones,crearContrato,registrarAbono,confirmarAbono,adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia,listarHistorialPagos,listarResumenPagos,crearSolicitud,revisarSolicitud};
+ return {listarOpciones,crearContrato,registrarAbono,confirmarAbono,adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia,listarHistorialPagos,listarResumenPagos,verSolicitud,crearSolicitud,revisarSolicitud};
 }
-export const {listarOpciones,crearContrato,registrarAbono,confirmarAbono,adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia,listarHistorialPagos,listarResumenPagos,crearSolicitud,revisarSolicitud}=componerPagos(databasePool);
+export const {listarOpciones,crearContrato,registrarAbono,confirmarAbono,adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia,listarHistorialPagos,listarResumenPagos,verSolicitud,crearSolicitud,revisarSolicitud}=componerPagos(databasePool);

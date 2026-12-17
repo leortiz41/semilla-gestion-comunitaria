@@ -1,3 +1,5 @@
+import type {Solicitud} from '../tipos/pagos.types';
+
 const API=import.meta.env.VITE_API_URL||'http://localhost:3000/api';
 export async function solicitarApi<T>(token:string,ruta:string,opciones:RequestInit={},mensaje='No se pudo completar la operación.'):Promise<T>{
  const headers=new Headers(opciones.headers);
@@ -8,6 +10,9 @@ export async function solicitarApi<T>(token:string,ruta:string,opciones:RequestI
  return r.status===204?undefined as T:r.json() as Promise<T>;
 }
 export function solicitarPagos<T>(token:string,ruta:string,opciones:RequestInit={}):Promise<T>{return solicitarApi<T>(token,'/pagos'+ruta,opciones,'No se completó la operación.');}
+export function obtenerSolicitudPago(token:string,id:string,signal:AbortSignal){
+ return solicitarPagos<{solicitud:Solicitud;puedeRevisar:boolean}>(token,'/solicitudes/'+encodeURIComponent(id),{signal});
+}
 export function solicitarRevision<T>(token:string,ruta:string,opciones:RequestInit={}):Promise<T>{return solicitarApi<T>(token,'/pagos'+ruta,opciones,'No se pudo completar la revisión.');}
 export function solicitarContratos<T>(token:string,ruta:string,opciones:RequestInit={}):Promise<T>{return solicitarApi<T>(token,'/pagos/gestor-contratos'+ruta,opciones);}
 

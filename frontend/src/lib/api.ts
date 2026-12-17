@@ -1113,6 +1113,12 @@ export interface DestinoProyecto {
   actividadId: string | null;
   actividad: string | null;
 }
+export interface DestinoPago {
+  solicitudId: string;
+  concepto: string;
+  proyecto: string;
+  estado: string;
+}
 export interface NotificacionInterna {
   id: string;
   tipo: string;
@@ -1122,6 +1128,7 @@ export interface NotificacionInterna {
   creadoEn: string;
   leidoEn: string | null;
   destinoProyecto?: DestinoProyecto | null;
+  destinoPago?: DestinoPago | null;
 }
 export function obtenerBandejaInterna(token:string){
  return request<{notificaciones:NotificacionInterna[];noLeidas:number}>('/notificaciones/internas',{cache:'no-store',headers:{Authorization:'Bearer '+token}});

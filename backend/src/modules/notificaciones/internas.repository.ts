@@ -1,4 +1,5 @@
 import type {Pool} from 'pg';
+import type {AccesoSolicitudes} from '../../domain/autorizacion-pagos.js';
 type DB=Pick<Pool,'query'>;
 export async function registrarRevisionPago(db:DB,org:string,usuario:string,id:string,estado:'APROBADA'|'RECHAZADA'){
  const tipo=estado==='APROBADA'?'PAGO_APROBADO':'PAGO_RECHAZADO';
@@ -9,17 +10,43 @@ export async function registrarRevisionPago(db:DB,org:string,usuario:string,id:s
  ON CONFLICT(organizacion_id,usuario_id,clave_idempotencia) DO NOTHING`,[org,usuario,id,tipo,titulo,titulo+'. Consulta el módulo de Pagos.',tipo+':'+id]);
  return rowCount??0;
 }
-export async function bandejaInterna(db:DB,org:string,usuario:string){
+const tiposPago = new Set(['PAGO_SOLICITADO','PAGO_APROBADO','PAGO_RECHAZADO']);
+
+async function destinosPagos(db:DB,org:string,usuario:string,ids:string[],acceso:AccesoSolicitudes){
+ const destinos=new Map<string,{solicitudId:string;concepto:string;proyecto:string;estado:string}>();
+ if(!ids.length||acceso==='ninguno')return destinos;
+ // El motivo, los datos del beneficiario y los importes se consultan únicamente en Pagos.
+ const {rows}=await db.query(`SELECT n.id, s.id AS "solicitudId", s.concepto, p.nombre AS proyecto, s.estado
+   FROM notificaciones_internas n
+   JOIN solicitudes_pago s ON s.id=n.referencia_id
+   JOIN proyectos p ON p.id=s.proyecto_id
+   JOIN comunidades c ON c.id=p.comunidad_id AND c.organizacion_id=n.organizacion_id
+   WHERE n.organizacion_id=$1 AND n.usuario_id=$2 AND n.id=ANY($3::uuid[])
+     AND ((n.tipo='PAGO_SOLICITADO' AND $4::boolean)
+       OR (n.tipo IN ('PAGO_APROBADO','PAGO_RECHAZADO') AND s.solicitado_por_usuario_id=n.usuario_id))`,
+   [org,usuario,ids,acceso==='gestion']);
+ for(const {id,solicitudId,concepto,proyecto,estado} of rows){
+   destinos.set(id,{solicitudId,concepto,proyecto,estado});
+ }
+ return destinos;
+}
+
+export async function bandejaInterna(db:DB,org:string,usuario:string,accesoPagos:AccesoSolicitudes='ninguno'){
  const [lista,total]=await Promise.all([
  db.query(`SELECT id,tipo,titulo,mensaje,referencia_id AS "referenciaId",creado_en AS "creadoEn",leido_en AS "leidoEn"
  FROM notificaciones_internas WHERE organizacion_id=$1 AND usuario_id=$2 ORDER BY creado_en DESC,id DESC LIMIT 30`,[org,usuario]),
  db.query<{cantidad:number}>(`SELECT COUNT(*)::int AS cantidad FROM notificaciones_internas WHERE organizacion_id=$1 AND usuario_id=$2 AND leido_en IS NULL`,[org,usuario])
  ]);
- const ids = lista.rows.filter(n => tiposProyecto.has(n.tipo)).map(n => n.id);
- const destinos = await destinosProyectos(db, org, usuario, ids);
- const notificaciones = lista.rows.map(n => tiposProyecto.has(n.tipo)
-   ? {...n, destinoProyecto: destinos.get(n.id) ?? null}
-   : n);
+ const ids = (tipos:Set<string>) => lista.rows.filter(n => tipos.has(n.tipo)).map(n => n.id);
+ const [proyectos,pagos] = await Promise.all([
+   destinosProyectos(db,org,usuario,ids(tiposProyecto)),
+   destinosPagos(db,org,usuario,ids(tiposPago),accesoPagos),
+ ]);
+ const notificaciones = lista.rows.map(n => {
+   if(tiposProyecto.has(n.tipo))return {...n,destinoProyecto:proyectos.get(n.id)??null};
+   if(tiposPago.has(n.tipo))return {...n,destinoPago:pagos.get(n.id)??null};
+   return n;
+ });
  return {notificaciones,noLeidas:total.rows[0]?.cantidad??0};
 }
 export async function marcarInterna(db:DB,org:string,usuario:string,id:string|null){

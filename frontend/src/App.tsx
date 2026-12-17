@@ -101,13 +101,18 @@ function rutaPermitida(usuario: UsuarioSesion): SeccionAdministrativa {
 
 function App() {
   const [vista, setVista] = useState<Vista>(() => window.location.pathname.replace(/\/+$/, '') === '/inicio' ? 'inicio' : 'login');
-  const [{seccion: seccionAdministrativa, destinoProyecto, apertura}, navegar] = useState<{
+  const [{seccion: seccionAdministrativa, destinoProyecto, solicitudId, apertura}, navegar] = useState<{
     seccion: SeccionAdministrativa;
     destinoProyecto?: DestinoProyecto;
+    solicitudId?: string;
     apertura: number;
   }>({seccion: 'dashboard', apertura: 0});
   function setSeccionAdministrativa(seccion: SeccionAdministrativa) {
     navegar({seccion, apertura: 0});
+  }
+  function abrirSolicitudDesdeAviso(solicitudId: string) {
+    navegar(actual => ({seccion: 'pagos', solicitudId, apertura: actual.apertura + 1}));
+    window.scrollTo({top: 0, behavior: 'auto'});
   }
   function abrirProyectoDesdeAviso(destinoProyecto: DestinoProyecto) {
     // Cada clic debe abrir el destino, incluso si ya estamos en el mismo proyecto.
@@ -363,7 +368,7 @@ function App() {
             ) : null;
       case 'pagos':
         return !esDonante && usuario && accessToken && usuario.permisos.includes('pagos.ver')
-          ? <PaginaPagos token={accessToken}
+          ? <PaginaPagos key={apertura} token={accessToken} solicitudInicialId={solicitudId}
               puedeSolicitar={usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR'||r==='CAMPO')}
               puedeGestionar={usuario.permisos.includes('pagos.gestionar') && usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR')} /> : null;
       case 'donantes':
@@ -566,7 +571,7 @@ function App() {
               correoUsuario={usuario.email}
               token={esSuperadministrador?null:accessToken}
               identidad={usuario.organizacion.id+':'+usuario.id}
-              alAbrirPagos={!esDonante&&!esSuperadministrador&&usuario.permisos.includes('pagos.ver')?()=>setSeccionAdministrativa('pagos'):undefined}
+              alAbrirPagos={!esDonante&&!esSuperadministrador&&usuario.permisos.includes('pagos.ver')?abrirSolicitudDesdeAviso:undefined}
               alAbrirProyectos={!esDonante&&!esSuperadministrador&&usuario.permisos.includes('proyectos.ver')?abrirProyectoDesdeAviso:undefined}
               procesando={procesando}
               alAbrirPerfil={() => setSeccionAdministrativa('perfil')}

@@ -1,3 +1,4 @@
+import DetalleSolicitud from './componentes/DetalleSolicitud';
 import ModalFinanciero from './componentes/ModalFinanciero';
 import BotonAccion from './componentes/BotonAccion';
 import {useState} from 'react';
@@ -5,10 +6,21 @@ import type {Solicitud} from './tipos/pagos.types';
 import {useAprobaciones,type Vista} from './hooks/useAprobaciones';
 import {dinero,fechaSolicitud} from './utilidades/formatoFinanciero';
 import TablaFinanciera from './componentes/TablaFinanciera';
-export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:{token:string;puedeGestionar:boolean;onActualizar:()=>void}){
- const {vista,setVista,motivos,setMotivos,error,errorRevision,limpiarErrorRevision,mensaje,cargando,procesando,conteos,visibles,revisar}=useAprobaciones(token,onActualizar);
+export default function BandejaAprobaciones({token,puedeGestionar,onActualizar,solicitudAviso,onCerrarAviso}:{
+ token:string;puedeGestionar:boolean;onActualizar:()=>void;
+ solicitudAviso?:Solicitud;onCerrarAviso:()=>void;
+}){
+ const {vista,setVista,motivos,setMotivos,error,errorRevision,limpiarErrorRevision,mensaje,cargando,procesando,conteos,visibles,revisar}=useAprobaciones(token,()=>{
+   cerrarDetalle();
+   onActualizar();
+ });
  const [seleccion,setSeleccion]=useState<string|null>(null);
- const s=visibles.find(x=>x.id===seleccion);
+ const s=solicitudAviso ?? visibles.find(x=>x.id===seleccion);
+ function cerrarDetalle(){
+   limpiarErrorRevision();
+   setSeleccion(null);
+   if(solicitudAviso)onCerrarAviso();
+ }
  return <section className="pagos-bandeja" aria-label="Bandeja de aprobaciones de pagos">
  <header><h2>Bandeja de aprobaciones</h2><p>Consulta y revisa las solicitudes de pago de la organización.</p></header>
  <div className="pagos-bandeja__tabs" role="group" aria-label="Filtrar solicitudes por estado">
@@ -24,18 +36,8 @@ export default function BandejaAprobaciones({token,puedeGestionar,onActualizar}:
  {titulo:'Solicitante',celda:x=>x.solicitante||'—'},
  {titulo:'Acciones',celda:x=><BotonAccion accion={vista==='pendientes'&&puedeGestionar?'revisar':'detalle'} etiqueta={vista==='pendientes'&&puedeGestionar?'Revisar':'Ver detalle'} disabled={procesando!==null} onClick={()=>{limpiarErrorRevision();setSeleccion(x.id);}}/>}
  ]}/>
- {s&&<ModalFinanciero titulo={vista==='pendientes'?'Revisar solicitud':'Detalle de solicitud'} ocupado={procesando!==null} onCerrar={()=>{limpiarErrorRevision();setSeleccion(null);}}><section className="pagos-tabla-detalle">{errorRevision?.id===s.id&&s.estado==='SOLICITADA'&&<p role="alert" className="pagos-error">{errorRevision.mensaje}</p>}
-     <div className="pagos-bandeja__cabecera">
-     <strong>{s.concepto}</strong><span>{s.estado}</span>
-    </div>
-    <p><strong>Proyecto:</strong> {s.proyecto}</p>
-    <p><strong>Beneficiario:</strong> {s.proveedor||s.contratado||'Sin identificar'}</p>
-    <p><strong>Importe solicitado:</strong> {dinero(s.monto)}</p>
-    <p><strong>Solicitante:</strong> {s.solicitante||'No registrado'}</p>
-    <p><strong>Fecha de solicitud:</strong> {fechaSolicitud(s.fecha)}</p>
-    {s.revisor&&<p><strong>Revisó:</strong> {s.revisor}</p>}
-    {s.revisadoEn&&<p><strong>Fecha de revisión:</strong> {new Date(s.revisadoEn).toLocaleString('es-HN')}</p>}
-    {s.motivoRevision&&<p><strong>Motivo:</strong> {s.motivoRevision}</p>}
+ {s&&<ModalFinanciero titulo={vista==='pendientes'?'Revisar solicitud':'Detalle de solicitud'} ocupado={procesando!==null} onCerrar={cerrarDetalle}><section className="pagos-tabla-detalle">{errorRevision?.id===s.id&&s.estado==='SOLICITADA'&&<p role="alert" className="pagos-error">{errorRevision.mensaje}</p>}
+    <DetalleSolicitud solicitud={s}/>
     {s.estado==='SOLICITADA'&&<div className="pagos-indicadores">
      <article><span>Presupuesto asignado</span><strong>{dinero(s.presupuesto)}</strong></article>
      <article><span>Comprometido</span><strong>{dinero(s.comprometido)}</strong></article>

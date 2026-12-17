@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {obtenerBandejaInterna,leerNotificacionInterna,leerTodasNotificacionesInternas,type NotificacionInterna,type DestinoProyecto} from '../../lib/api';
 export default function CampanaNotificaciones({token,alAbrirPagos,alAbrirProyectos}:{
  token:string;
- alAbrirPagos?:()=>void;
+ alAbrirPagos?:(solicitudId:string)=>void;
  alAbrirProyectos?:(destino:DestinoProyecto)=>void;
 }){
  const [abierta,setAbierta]=useState(false);
@@ -53,16 +53,26 @@ export default function CampanaNotificaciones({token,alAbrirPagos,alAbrirProyect
    {datos&&!datos.notificaciones.length&&<p role="status">No tienes notificaciones todavía.</p>}
    <div className="campana-notificaciones__lista">{datos?.notificaciones.map(n=>{
     const destino = alAbrirProyectos && n.destinoProyecto;
+    const pago = alAbrirPagos && n.destinoPago;
+    const accionPago = pago?.estado === 'SOLICITADA' && n.tipo === 'PAGO_SOLICITADO'
+      ? 'Revisar solicitud' : 'Ver solicitud';
     return <article key={n.id} className={'campana-notificaciones__item'+(n.leidoEn?'':' no-leida')}>
     <strong>{n.titulo}</strong>
     {destino ? <>
       {destino.actividad && <p>Actividad: <b>{destino.actividad}</b></p>}
       <p>Proyecto: {destino.proyecto} · {destino.comunidad}</p>
-    </> : <p>{n.destinoProyecto !== undefined ? 'El detalle de este aviso ya no está disponible.' : n.mensaje}</p>}
+    </> : pago ? <>
+      <p><b>{pago.concepto}</b></p>
+      <p>Proyecto: {pago.proyecto}</p>
+      {n.tipo==='PAGO_SOLICITADO' && pago.estado!=='SOLICITADA' && <p>Estado actual: {pago.estado}</p>}
+    </> : <p>{n.destinoProyecto !== undefined || n.destinoPago !== undefined
+      ? 'El detalle de este aviso ya no está disponible.' : n.mensaje}</p>}
     <small>{new Date(n.creadoEn).toLocaleString('es-HN')}</small>
     <div className="campana-notificaciones__acciones">
      {!n.leidoEn&&<button type="button" className="text-button" disabled={ocupado} onClick={()=>void marcar(n.id)}>Marcar como leída</button>}
-     {alAbrirPagos&&['PAGO_APROBADO','PAGO_RECHAZADO','PAGO_SOLICITADO'].includes(n.tipo)&&<button type="button" className="text-button" onClick={()=>{setAbierta(false);alAbrirPagos();}}>Ver pagos →</button>}
+     {alAbrirPagos && pago && <button type="button" className="text-button"
+       aria-label={`${accionPago} de ${pago.concepto}, ${pago.proyecto}`}
+       onClick={()=>{setAbierta(false);alAbrirPagos(pago.solicitudId);}}>{accionPago} →</button>}
      {alAbrirProyectos && destino && <button type="button" className="text-button"
        aria-label={`Ver proyecto ${destino.proyecto}, ${destino.comunidad}${destino.actividad ? ', actividad ' + destino.actividad : ''}`}
        onClick={()=>{setAbierta(false);alAbrirProyectos(destino);}}>Ver proyecto →</button>}

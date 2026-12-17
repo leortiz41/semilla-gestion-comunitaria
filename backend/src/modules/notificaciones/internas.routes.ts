@@ -1,12 +1,16 @@
 import {Router} from 'express';
 import type {Pool} from 'pg';
-import {authenticateAccessToken} from '../../middleware/auth.middleware.js';
+import {crearAutenticacion} from '../../middleware/auth.middleware.js';
+import {accesoSolicitudes} from '../../domain/autorizacion-pagos.js';
 import {bandejaInterna,marcarInterna} from './internas.repository.js';
 export function crearRouterInternas(db:Pool|null){
  const router=Router();
- router.use(authenticateAccessToken);
+ router.use(crearAutenticacion(db));
  router.use((_req,res,next)=>{res.set('Cache-Control','no-store');if(!db){res.sendStatus(503);return;}next();});
- router.get('/',async(req,res)=>{res.json(await bandejaInterna(db!,req.auth!.organizacionId,req.auth!.sub));});
+ router.get('/',async(req,res)=>{
+   const actor=req.auth!;
+   res.json(await bandejaInterna(db!,actor.organizacionId,actor.sub,accesoSolicitudes(actor)));
+ });
  router.patch('/leer-todas',async(req,res)=>{await marcarInterna(db!,req.auth!.organizacionId,req.auth!.sub,null);res.sendStatus(204);});
  router.patch('/:id/leer',async(req,res)=>{
  const id=req.params.id;

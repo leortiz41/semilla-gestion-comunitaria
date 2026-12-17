@@ -1,16 +1,37 @@
 import HistorialPagos from './componentes/HistorialPagos';
+import ModalFinanciero from './componentes/ModalFinanciero';
+import DetalleSolicitud from './componentes/DetalleSolicitud';
 import { useEffect, useState, type FormEvent } from 'react';
 import FlujoPagos from './FlujoPagos';
 import BandejaAprobaciones from './BandejaAprobaciones';
 import GestorContratos from './GestorContratos';
 import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/pagos/pagos.css';
-import {solicitarApi as api} from './servicios/pagos.api';
-import type {TipoProveedor,Proveedor,Formulario,Resumen} from './tipos/pagos.types';
+import {solicitarApi as api,obtenerSolicitudPago} from './servicios/pagos.api';
+import type {TipoProveedor,Proveedor,Formulario,Resumen,Solicitud} from './tipos/pagos.types';
 import {dinero} from './utilidades/formatoFinanciero';
 const vacio:Formulario={nombre:'',tipo:'PROVEEDOR',categoria:'',telefono:'',email:'',rtn:'',propietario:'',direccion:'',observaciones:'',activo:true};
-export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token:string;puedeSolicitar:boolean;puedeGestionar:boolean}){
+type AvisoSolicitud = {tipo:'cargando'} | {tipo:'error';mensaje:string}
+ | {tipo:'detalle'|'revision';solicitud:Solicitud};
+export default function PaginaPagos({token,puedeSolicitar,puedeGestionar,solicitudInicialId}:{
+ token:string;puedeSolicitar:boolean;puedeGestionar:boolean;solicitudInicialId?:string;
+}){
  const [vista,setVista]=useState<'pagos'|'aprobaciones'|'desembolsos'|'historial'|'proveedores'|'contratos'>('pagos');
+ const [aviso,setAviso]=useState<AvisoSolicitud|null>(solicitudInicialId?{tipo:'cargando'}:null);
+ const consultarAviso=aviso?.tipo==='cargando';
+ useEffect(()=>{
+  if(!consultarAviso||!solicitudInicialId)return;
+  const control=new AbortController();
+  obtenerSolicitudPago(token,solicitudInicialId,control.signal).then(({solicitud,puedeRevisar})=>{
+   if(control.signal.aborted)return;
+   const revisar=puedeGestionar&&puedeRevisar&&solicitud.estado==='SOLICITADA';
+   setVista(revisar?'aprobaciones':'pagos');
+   setAviso({tipo:revisar?'revision':'detalle',solicitud});
+  }).catch((e:Error)=>{
+   if(!control.signal.aborted)setAviso({tipo:'error',mensaje:e.message});
+  });
+  return()=>control.abort();
+ },[consultarAviso,solicitudInicialId,token,puedeGestionar]);
  const [proveedores,setProveedores]=useState<Proveedor[]>([]);
  const [tipos,setTipos]=useState<TipoProveedor[]>([]);
  const [nuevoTipo,setNuevoTipo]=useState(false);
@@ -81,7 +102,14 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token
   {error&&<p className="pagos-error" role="alert">{error}</p>}
   {mensaje&&<p className="pagos-aviso" role="status">{mensaje}</p>}
   {cargando&&<p role="status">Cargando información…</p>}
-  {vista==='pagos'&&resumen&&<>
+  {aviso&&aviso.tipo!=='revision'&&<ModalFinanciero titulo="Detalle de solicitud" onCerrar={()=>setAviso(null)}>
+   {aviso.tipo==='cargando'&&<p role="status">Consultando solicitud…</p>}
+   {aviso.tipo==='error'&&<p role="alert" className="pagos-error">{aviso.mensaje}</p>}
+   {aviso.tipo==='detalle'&&<section className="pagos-tabla-detalle">
+     <DetalleSolicitud solicitud={aviso.solicitud}/>
+   </section>}
+  </ModalFinanciero>}
+  {vista==='pagos'&&!consultarAviso&&resumen&&<>
    <div className="pagos-indicadores">
     <article><span>Solicitudes registradas</span><strong>{resumen.solicitudes.length}</strong></article>
     <article><span>Pendientes de aprobación</span><strong>{resumen.solicitudes.filter(s=>s.estado==='SOLICITADA').length}</strong></article>
@@ -92,7 +120,9 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token
   </>}
   {vista==='desembolsos'&&puedeGestionar&&<FlujoPagos key="desembolsos" vista="desembolsos" token={token} puedeSolicitar={false} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
   {vista==='historial'&&puedeGestionar&&resumen&&<HistorialPagos token={token}/>}
-  {vista==='aprobaciones'&&puedeGestionar&&<BandejaAprobaciones token={token} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
+  {vista==='aprobaciones'&&puedeGestionar&&<BandejaAprobaciones token={token} puedeGestionar={puedeGestionar}
+    solicitudAviso={aviso?.tipo==='revision'?aviso.solicitud:undefined}
+    onCerrarAviso={()=>setAviso(null)} onActualizar={()=>setVersion(n=>n+1)}/>}
   {vista==='contratos'&&<GestorContratos token={token} puedeGestionar={puedeGestionar}/>}
   {vista==='proveedores'&&<>
    <div className="pagos-herramientas">

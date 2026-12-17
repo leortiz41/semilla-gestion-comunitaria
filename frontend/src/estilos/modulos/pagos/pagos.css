@@ -158,6 +158,8 @@
 .pagos-tabla-vacia{padding:1rem;color:#59725e;margin:0}
 .pagos-tabla-detalle{display:grid;gap:.6rem;min-width:0;background:#fff;border:1px solid #d5e6d4;border-radius:.85rem;padding:1rem}
 .pagos-tabla-detalle p{margin:0;overflow-wrap:anywhere}
+.pagos-tabla-detalle .pagos-bandeja__cabecera strong{overflow-wrap:anywhere}
+.pagos-tabla-detalle .pagos-motivo-rechazo{padding:.8rem 1rem;border-left:3px solid #a33b32;background:#fff4f1;color:#742d25;white-space:pre-wrap}
 .pagos-tabla-detalle .pagos-indicadores{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 .pagos-tabla-detalle .pagos-indicadores strong{font-size:1.1rem;overflow-wrap:anywhere}
 .pagos-tabla-detalle .pagos-bandeja__acciones button:first-child{background:#28734c;color:#fff}

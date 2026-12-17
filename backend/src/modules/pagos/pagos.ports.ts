@@ -20,6 +20,7 @@ export interface CasosUsoHistorialPagos {
  obtenerHistorialPagos:SinConexion<typeof import('./historial-pagos.service.js').obtenerHistorialPagos>;
 }
 export interface CasosUsoPagos {
+ obtenerDetalleSolicitud:SinConexion<typeof import('./pagos.service.js').obtenerDetalleSolicitud>;
  obtenerResumenFinanciero:SinConexion<typeof import('./pagos.service.js').obtenerResumenFinanciero>;
 }
 export interface CasosUsoSolicitudes {

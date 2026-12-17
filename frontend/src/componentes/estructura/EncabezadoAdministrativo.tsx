@@ -6,7 +6,7 @@ interface PropiedadesEncabezadoAdministrativo {
   correoUsuario: string;
   token?: string|null;
   identidad?: string;
-  alAbrirPagos?:()=>void;
+  alAbrirPagos?: (solicitudId: string) => void;
   alAbrirProyectos?: (destino: DestinoProyecto) => void;
   procesando?: boolean;
   alAbrirPerfil?: () => void;
