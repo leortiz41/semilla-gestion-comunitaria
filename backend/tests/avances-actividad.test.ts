@@ -435,7 +435,11 @@ test('HU-12: conserva avances legados y audita estados, permisos, resultados e a
     assert.equal((await enviar(actividad, primerAvance.id)).status, 204);
     assert.equal((await enviar(actividad, primerAvance.id)).status, 409);
     assert.equal((await bandejaInterna(pool,org,revisor)).noLeidas,1);
-    assert.equal((await bandejaInterna(pool,org,revisor)).notificaciones[0].tipo,'AVANCE_ENVIADO');
+    const avisoRevision=(await bandejaInterna(pool,org,revisor)).notificaciones[0];
+    assert.equal(avisoRevision.tipo,'AVANCE_ENVIADO');
+    const destinoAvance={proyectoId:proyecto,proyecto:'Proyecto uno',comunidad:'Comunidad uno',
+      actividadId:actividad,actividad:'Taller comunitario'};
+    assert.deepEqual(avisoRevision.destinoProyecto,destinoAvance);
     for(const id of [usuario,restringido])assert.equal((await bandejaInterna(pool,org,id)).noLeidas,0);
     assert.equal((await bandejaInterna(pool,otraOrg,revisorExterno)).noLeidas,0);
     const eventoEnvio=(await db.query<{id:string}>("SELECT id FROM bitacora_auditoria WHERE entidad_id=$1 AND accion='ENVIAR_AVANCE'",[primerAvance.id])).rows[0].id;
@@ -469,6 +473,9 @@ test('HU-12: conserva avances legados y audita estados, permisos, resultados e a
     assert.equal((await bandejaInterna(pool,org,revisor)).noLeidas,2);
     assert.equal((await bandejaInterna(pool,org,usuario)).noLeidas,2);
     assert.deepEqual((await bandejaInterna(pool,org,usuario)).notificaciones.map(n=>n.tipo).sort(),['AVANCE_DEVUELTO','AVANCE_VALIDADO']);
+    for(const aviso of (await bandejaInterna(pool,org,usuario)).notificaciones){
+      assert.deepEqual(aviso.destinoProyecto,destinoAvance);
+    }
 
     const segundoAvanceResponse = await crearAvance(actividad, tokenCampo, datosEstimacion(80));
     assert.equal(segundoAvanceResponse.status, 201);

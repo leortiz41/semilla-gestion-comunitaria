@@ -1,5 +1,5 @@
 import { LayoutDashboard, CalendarDays, Users, ClipboardList, ChartNoAxesCombined } from 'lucide-react';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import FotografiasAvance from './FotografiasAvance';
 import BrigadasRecursosProyecto from './BrigadasRecursosProyecto';
 import CierreProyecto from './CierreProyecto';
@@ -52,6 +52,7 @@ const nuevaClaveIdempotencia = () => globalThis.crypto.randomUUID();
 export default function DetalleProyecto({
   token,
   proyectoId,
+  actividadInicialId,
   nombreProyecto,
   comunidadProyecto,
   estadoProyecto,
@@ -67,6 +68,7 @@ export default function DetalleProyecto({
 }: {
   token: string;
   proyectoId: string;
+  actividadInicialId?: string | null;
   nombreProyecto: string;
   comunidadProyecto: string;
   estadoProyecto: string;
@@ -84,7 +86,17 @@ export default function DetalleProyecto({
   const [porcentajeProyecto, setPorcentajeProyecto] = useState<number | null>(null);
   const [pesoConfigurado, setPesoConfigurado] = useState(0);
   const [responsables, setResponsables] = useState<{ id: string; nombre: string }[]>([]);
-  const [vista, setVista] = useState<'resumen' | 'planificacion' | 'brigadas' | 'ejecucion' | 'resultados'>('resumen');
+  const [vista, setVista] = useState<'resumen' | 'planificacion' | 'brigadas' | 'ejecucion' | 'resultados'>(
+    actividadInicialId ? 'ejecucion' : 'resumen',
+  );
+  const tarjetaAviso = useRef<HTMLElement>(null);
+  const avisoAtendido = useRef(false);
+  useEffect(() => {
+    if (!actividades || !actividadInicialId || avisoAtendido.current) return;
+    avisoAtendido.current = true;
+    tarjetaAviso.current?.focus({preventScroll: true});
+    tarjetaAviso.current?.scrollIntoView({block: 'start'});
+  }, [actividades, actividadInicialId]);
   const [formularioActividad, setFormularioActividad] = useState<ActividadProyecto | 'nueva' | null>(null);
   const [avanceFormulario, setAvanceFormulario] = useState<{ actividad: ActividadProyecto; avance?: AvanceActividadProyecto; corregir?: boolean } | null>(null);
   const [devolucion, setDevolucion] = useState<{ actividad: ActividadProyecto; avance: AvanceActividadProyecto } | null>(null);
@@ -492,10 +504,15 @@ export default function DetalleProyecto({
   }
 
   function tarjetaActividad(actividad: ActividadProyecto, vistaActiva: 'planificacion' | 'ejecucion') {
+    const destacada = vistaActiva === 'ejecucion' && actividad.id === actividadInicialId;
     return (
-      <article className="brigadas-tarjeta actividad-detalle" key={actividad.id}>
+      <article key={actividad.id} ref={destacada ? tarjetaAviso : undefined}
+        tabIndex={destacada ? -1 : undefined}
+        aria-label={destacada ? `${actividad.nombre} · ${nombreProyecto}` : undefined}
+        className={`brigadas-tarjeta actividad-detalle${destacada ? ' actividad-detalle--aviso' : ''}`}>
         <header className="actividad-detalle__encabezado">
           <div>
+            {destacada && <small>{nombreProyecto} · {comunidadProyecto}</small>}
             <h4>{actividad.nombre}</h4>
             <span className="pagina-modulo__estado">{estadosActividad[actividad.estado] ?? actividad.estado}</span>
           </div>
@@ -715,6 +732,8 @@ export default function DetalleProyecto({
             {vista === 'ejecucion' && (
               <>
                 <h3>Ejecución</h3>
+                {actividadInicialId && !actividades.some(a => a.id === actividadInicialId) &&
+                  <p role="alert">La actividad de la notificación ya no está disponible en este proyecto.</p>}
                 <section className="ejecucion-progreso" aria-label="Progreso validado del proyecto">
                   <div className="ejecucion-progreso__encabezado">
                     <div>

@@ -36,11 +36,23 @@ test('Proyectos: asignaciones, vencimientos y cierre con aislamiento, idempotenc
   assert.equal(creado.tipo,'OK');
   if(creado.tipo!=='OK')throw new Error('Actividad no creada');
   const actividad=String(creado.actividad.id);
-  assert.equal((await bandejaInterna(pool,org,campo)).noLeidas,1);
+  const asignacion=await bandejaInterna(pool,org,campo);
+  const destino={proyectoId:proyecto,proyecto:'Proyecto',comunidad:'Comunidad',actividadId:actividad,actividad:'Visitas'};
+  assert.equal(asignacion.noLeidas,1);
+  assert.equal(asignacion.notificaciones[0].referenciaId,actividad);
+  assert.deepEqual(asignacion.notificaciones[0].destinoProyecto,destino);
+  // Incluso una referencia inválida en el historial no debe revelar nombres de otra organización.
+  await db.exec('BEGIN');
+  await db.query(`INSERT INTO notificaciones_internas(organizacion_id,usuario_id,tipo,titulo,mensaje,referencia_id,clave_idempotencia)
+    VALUES($1,$2,'PROYECTO_FINALIZADO','Aviso','Prueba',$3,'aislamiento')`,[otra,externo,proyecto]);
+  assert.equal((await bandejaInterna(pool,otra,externo)).notificaciones[0].destinoProyecto,null);
+  await db.exec('ROLLBACK');
   assert.equal((await guardar(actividad,campo)).tipo,'OK');
   assert.equal((await bandejaInterna(pool,org,campo)).noLeidas,1);
   assert.equal((await guardar(actividad,externo)).tipo,'RESPONSABLE_INVALIDO');
   assert.equal((await guardar(actividad,otroCampo)).tipo,'OK');
+  assert.equal((await bandejaInterna(pool,org,campo)).notificaciones[0].destinoProyecto,null);
+  assert.deepEqual((await bandejaInterna(pool,org,otroCampo)).notificaciones[0].destinoProyecto,destino);
   assert.equal((await guardar(actividad,campo)).tipo,'OK');
   assert.equal((await bandejaInterna(pool,org,campo)).noLeidas,2);
   assert.equal((await bandejaInterna(pool,org,otroCampo)).noLeidas,1);
@@ -56,13 +68,16 @@ test('Proyectos: asignaciones, vencimientos y cierre con aislamiento, idempotenc
   assert.equal(await registrarVencimientosActividades(pool,'2026-12-17'),0);
   await db.query("UPDATE actividades_programadas SET estado='PLANIFICADA' WHERE id=$1",[actividad]);
   await db.query("INSERT INTO usuarios_permisos_restringidos(organizacion_id,usuario_id,permiso_id,actualizado_por_usuario_id) SELECT $1,$2,id,$3 FROM permisos WHERE codigo='proyectos.ver'",[org,campo,admin]);
+  assert.ok((await bandejaInterna(pool,org,campo)).notificaciones.every(n=>n.destinoProyecto===null));
   assert.equal(await registrarVencimientosActividades(pool,'2026-12-17'),0);
   await db.query("DELETE FROM usuarios_permisos_restringidos WHERE usuario_id=$1",[campo]);
   assert.equal(await registrarVencimientosActividades(pool,'2026-12-17'),1);
   assert.equal(await registrarVencimientosActividades(pool,'2026-12-20'),0);
   assert.equal(await registrarVencimientosActividades(pool,'2026-12-21'),1);
   assert.equal(await registrarVencimientosActividades(pool,'2026-12-22'),0);
-  assert.equal((await bandejaInterna(pool,org,campo)).noLeidas,4);
+  const avisos=await bandejaInterna(pool,org,campo);
+  assert.equal(avisos.noLeidas,4);
+  for(const aviso of avisos.notificaciones)assert.deepEqual(aviso.destinoProyecto,destino);
   const avance=(await db.query<{id:string}>(`INSERT INTO avances_proyecto(proyecto_id,actividad_id,responsable_usuario_id,porcentaje_avance,comentarios,estado_revision,revisor_usuario_id,revisado_en)
     VALUES($1,$2,$3,100,'Completado','VALIDADO',$4,NOW()) RETURNING id`,[proyecto,actividad,otroCampo,admin])).rows[0].id;
   await db.query("INSERT INTO evidencias(proyecto_id,avance_proyecto_id,tipo_evidencia,archivo_url,tipo_mime) VALUES($1,$2,'FOTOGRAFIA','r2:foto','image/jpeg')",[proyecto,avance]);
@@ -71,7 +86,10 @@ test('Proyectos: asignaciones, vencimientos y cierre con aislamiento, idempotenc
   assert.equal((await bandejaInterna(pool,org,campo)).noLeidas,4);
   assert.equal((await finalizarProyecto(pool,proyecto,org,admin,true,true,registrarEventoProyecto)).tipo,'OK');
   assert.equal((await finalizarProyecto(pool,proyecto,org,admin,true,true,registrarEventoProyecto)).tipo,'YA_FINALIZADO');
-  assert.equal((await bandejaInterna(pool,org,campo)).noLeidas,5);
+  const cierre=await bandejaInterna(pool,org,campo);
+  assert.equal(cierre.noLeidas,5);
+  assert.deepEqual(cierre.notificaciones.find(n=>n.tipo==='PROYECTO_FINALIZADO')?.destinoProyecto,
+    {...destino,actividadId:null,actividad:null});
   assert.equal((await bandejaInterna(pool,org,otroCampo)).noLeidas,2);
   assert.equal((await bandejaInterna(pool,org,admin)).noLeidas,0);
   assert.equal(await registrarVencimientosActividades(pool,'2026-12-23'),0);

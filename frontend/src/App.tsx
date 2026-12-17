@@ -11,6 +11,7 @@ import {
   iniciarSesion,
   renovarSesion,
   obtenerEstadoInicializacionSuperadministrador,
+  type DestinoProyecto,
   type UsuarioSesion,
 } from './lib/api';
 
@@ -100,7 +101,19 @@ function rutaPermitida(usuario: UsuarioSesion): SeccionAdministrativa {
 
 function App() {
   const [vista, setVista] = useState<Vista>(() => window.location.pathname.replace(/\/+$/, '') === '/inicio' ? 'inicio' : 'login');
-  const [seccionAdministrativa, setSeccionAdministrativa] = useState<SeccionAdministrativa>('dashboard');
+  const [{seccion: seccionAdministrativa, destinoProyecto, apertura}, navegar] = useState<{
+    seccion: SeccionAdministrativa;
+    destinoProyecto?: DestinoProyecto;
+    apertura: number;
+  }>({seccion: 'dashboard', apertura: 0});
+  function setSeccionAdministrativa(seccion: SeccionAdministrativa) {
+    navegar({seccion, apertura: 0});
+  }
+  function abrirProyectoDesdeAviso(destinoProyecto: DestinoProyecto) {
+    // Cada clic debe abrir el destino, incluso si ya estamos en el mismo proyecto.
+    navegar(actual => ({seccion: 'proyectos', destinoProyecto, apertura: actual.apertura + 1}));
+    window.scrollTo({top: 0, behavior: 'auto'});
+  }
   const [subseccionComunidades, setSubseccionComunidades] = useState<SubseccionComunidades>('listado');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -327,6 +340,8 @@ function App() {
           ? <SeguimientoDonante tokenAcceso={accessToken} vista="proyectos" />
           : usuario && accessToken ? (
             <PaginaProyectos
+              key={apertura}
+              destinoInicial={destinoProyecto}
               token={accessToken}
               usuarioEmail={usuario.email}
               puedeVer={usuario.permisos.includes('proyectos.ver')}
@@ -552,7 +567,7 @@ function App() {
               token={esSuperadministrador?null:accessToken}
               identidad={usuario.organizacion.id+':'+usuario.id}
               alAbrirPagos={!esDonante&&!esSuperadministrador&&usuario.permisos.includes('pagos.ver')?()=>setSeccionAdministrativa('pagos'):undefined}
-              alAbrirProyectos={!esDonante&&!esSuperadministrador&&usuario.permisos.includes('proyectos.ver')?()=>setSeccionAdministrativa('proyectos'):undefined}
+              alAbrirProyectos={!esDonante&&!esSuperadministrador&&usuario.permisos.includes('proyectos.ver')?abrirProyectoDesdeAviso:undefined}
               procesando={procesando}
               alAbrirPerfil={() => setSeccionAdministrativa('perfil')}
               alCerrarSesion={handleLogout}

@@ -1,4 +1,5 @@
 import CampanaNotificaciones from './CampanaNotificaciones';
+import type { DestinoProyecto } from '../../lib/api';
 import '../../estilos/estructura/encabezadoAdministrativo.css';
 
 interface PropiedadesEncabezadoAdministrativo {
@@ -6,7 +7,7 @@ interface PropiedadesEncabezadoAdministrativo {
   token?: string|null;
   identidad?: string;
   alAbrirPagos?:()=>void;
-  alAbrirProyectos?:()=>void;
+  alAbrirProyectos?: (destino: DestinoProyecto) => void;
   procesando?: boolean;
   alAbrirPerfil?: () => void;
   alCerrarSesion: () => void;

@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Check, RefreshCw, Plus, LayoutGrid, CheckCircle, List } from 'lucide-react';
 import {
   guardarProyectoAdministrativo, obtenerProyectosAdministrativos, obtenerAvancesPendientesRevision, revisarAvanceActividadProyecto,
-  type AvancePendienteRevision, type ProyectoAdministrativo, type AreaVisionDesarrollo,
+  type AvancePendienteRevision, type ProyectoAdministrativo, type AreaVisionDesarrollo, type DestinoProyecto,
 } from '../../lib/api';
 import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/roles.css';
@@ -30,8 +30,10 @@ const estados: Record<string, string> = {
 };
 
 function PaginaProyectos({
+  destinoInicial,
   token, usuarioEmail, puedeVer, puedeGestionar, puedeRegistrarAvance, puedeRevisarAvance, puedeCorregirAvance,
 }: {
+  destinoInicial?: DestinoProyecto;
   token: string;
   usuarioEmail: string;
   puedeVer: boolean;
@@ -46,7 +48,7 @@ function PaginaProyectos({
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
   const [recarga, setRecarga] = useState(0);
-  const [proyectoAbierto, setProyectoAbierto] = useState<string | null>(null);
+  const [proyectoAbierto, setProyectoAbierto] = useState<Pick<DestinoProyecto, 'proyectoId' | 'actividadId'> | null>(destinoInicial ?? null);
   const [filtroProyectos, setFiltroProyectos] = useState<'activos' | 'finalizados' | 'todos'>('activos');
   const [verPendientes, setVerPendientes] = useState(false);
   const [pendientes, setPendientes] = useState<AvancePendienteRevision[]>([]);
@@ -78,7 +80,7 @@ function PaginaProyectos({
       (filtroProyectos === 'finalizados' ? finalizado : !finalizado);
     return coincideEstado;
   });
-  const proyectoSeleccionado = datos?.proyectos.find((item) => item.id === proyectoAbierto);
+  const proyectoSeleccionado = datos?.proyectos.find((item) => item.id === proyectoAbierto?.proyectoId);
   const cantidadActivos = datos?.proyectos.filter((item) => item.estado !== 'FINALIZADO').length ?? 0;
   const cantidadFinalizados = datos?.proyectos.filter((item) => item.estado === 'FINALIZADO').length ?? 0;
 
@@ -181,7 +183,10 @@ function PaginaProyectos({
           setRecarga((actual) => actual + 1);
         }}>Volver a cargar</button>
       )}
-      {puedeVer && !proyectoSeleccionado && puedeRevisarAvance && (
+      {puedeVer && datos && proyectoAbierto && !proyectoSeleccionado && (
+        <p role="alert">El proyecto ya no está disponible para tu cuenta.</p>
+      )}
+      {puedeVer && !proyectoSeleccionado && (!proyectoAbierto || datos) && puedeRevisarAvance && (
         <section className="revision-centro" aria-label="Centro de revisión de avances">
           <div className="revision-centro__cabecera">
             <div>
@@ -418,7 +423,7 @@ function PaginaProyectos({
               <button type="button" aria-pressed={filtroProyectos==='finalizados'} onClick={()=>setFiltroProyectos('finalizados')}><CheckCircle size={17} aria-hidden="true"/>Finalizados ({cantidadFinalizados})</button>
               <button type="button" aria-pressed={filtroProyectos==='todos'} onClick={()=>setFiltroProyectos('todos')}><List size={17} aria-hidden="true"/>Todos ({datos.proyectos.length})</button>
             </div>
-            <TablaProyectos proyectos={proyectosVisibles} moneda={datos.moneda} categorias={categorias} estados={estados} puedeGestionar={puedeGestionar} guardando={guardando} onActualizar={()=>setRecarga(n=>n+1)} onAbrir={item=>{setProyectoAbierto(item.id);window.scrollTo({top:0,behavior:'auto'});}} onEditar={item=>{setError('');setMensaje('');setFormulario(item);}}/>
+            <TablaProyectos proyectos={proyectosVisibles} moneda={datos.moneda} categorias={categorias} estados={estados} puedeGestionar={puedeGestionar} guardando={guardando} onActualizar={()=>setRecarga(n=>n+1)} onAbrir={item=>{setProyectoAbierto({proyectoId:item.id,actividadId:null});window.scrollTo({top:0,behavior:'auto'});}} onEditar={item=>{setError('');setMensaje('');setFormulario(item);}}/>
           </section>
           </>}
           {proyectoSeleccionado && (
@@ -438,6 +443,7 @@ function PaginaProyectos({
                 key={proyectoSeleccionado.id}
                 token={token}
                 proyectoId={proyectoSeleccionado.id}
+                actividadInicialId={proyectoAbierto?.actividadId}
                 nombreProyecto={proyectoSeleccionado.nombre}
                 comunidadProyecto={proyectoSeleccionado.comunidad}
                 estadoProyecto={proyectoSeleccionado.estado}

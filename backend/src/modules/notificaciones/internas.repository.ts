@@ -15,7 +15,12 @@ export async function bandejaInterna(db:DB,org:string,usuario:string){
  FROM notificaciones_internas WHERE organizacion_id=$1 AND usuario_id=$2 ORDER BY creado_en DESC,id DESC LIMIT 30`,[org,usuario]),
  db.query<{cantidad:number}>(`SELECT COUNT(*)::int AS cantidad FROM notificaciones_internas WHERE organizacion_id=$1 AND usuario_id=$2 AND leido_en IS NULL`,[org,usuario])
  ]);
- return {notificaciones:lista.rows,noLeidas:total.rows[0]?.cantidad??0};
+ const ids = lista.rows.filter(n => tiposProyecto.has(n.tipo)).map(n => n.id);
+ const destinos = await destinosProyectos(db, org, usuario, ids);
+ const notificaciones = lista.rows.map(n => tiposProyecto.has(n.tipo)
+   ? {...n, destinoProyecto: destinos.get(n.id) ?? null}
+   : n);
+ return {notificaciones,noLeidas:total.rows[0]?.cantidad??0};
 }
 export async function marcarInterna(db:DB,org:string,usuario:string,id:string|null){
  const {rowCount}=await db.query(`UPDATE notificaciones_internas SET leido_en=COALESCE(leido_en,NOW())
@@ -96,6 +101,42 @@ const accesoProyectos = `u.activo AND o.activo
    WHERE ur.usuario_id=u.id AND p.codigo='proyectos.ver'
    AND NOT EXISTS (SELECT 1 FROM organizaciones_roles_permisos_restringidos b WHERE b.organizacion_id=u.organizacion_id AND b.rol_id=r.id AND b.permiso_id=p.id)
    AND NOT EXISTS (SELECT 1 FROM usuarios_permisos_restringidos b WHERE b.organizacion_id=u.organizacion_id AND b.usuario_id=u.id AND b.permiso_id=p.id))`;
+
+const tiposProyecto = new Set([
+ 'ACTIVIDAD_ASIGNADA', 'ACTIVIDAD_POR_VENCER', 'ACTIVIDAD_VENCIDA',
+ 'AVANCE_ENVIADO', 'AVANCE_VALIDADO', 'AVANCE_DEVUELTO', 'PROYECTO_FINALIZADO',
+]);
+
+// Resuelve también los avisos históricos, sin guardar nombres ni enlaces en el mensaje.
+// Una sola consulta para la página de la bandeja, con los permisos actuales del destinatario.
+async function destinosProyectos(db: DB, org: string, usuario: string, ids: string[]) {
+ const destinos = new Map<string, {
+   proyectoId: string; proyecto: string; comunidad: string;
+   actividadId: string | null; actividad: string | null;
+ }>();
+ if (!ids.length) return destinos;
+ const {rows} = await db.query(`SELECT n.id, p.id AS "proyectoId", p.nombre AS proyecto,
+     c.nombre AS comunidad, a.id AS "actividadId", a.nombre AS actividad
+   FROM notificaciones_internas n
+   JOIN usuarios u ON u.id=n.usuario_id AND u.organizacion_id=n.organizacion_id
+   JOIN organizaciones o ON o.id=u.organizacion_id
+   LEFT JOIN avances_proyecto av ON n.tipo IN ('AVANCE_ENVIADO','AVANCE_VALIDADO','AVANCE_DEVUELTO')
+     AND av.id=n.referencia_id
+   LEFT JOIN actividades_programadas a ON a.id=CASE
+     WHEN n.tipo IN ('ACTIVIDAD_ASIGNADA','ACTIVIDAD_POR_VENCER','ACTIVIDAD_VENCIDA') THEN n.referencia_id
+     ELSE av.actividad_id END
+   JOIN proyectos p ON p.id=CASE WHEN n.tipo='PROYECTO_FINALIZADO' THEN n.referencia_id
+     ELSE a.proyecto_id END
+   JOIN comunidades c ON c.id=p.comunidad_id AND c.organizacion_id=n.organizacion_id
+   WHERE n.organizacion_id=$1 AND n.usuario_id=$2 AND n.id=ANY($3::uuid[])
+     AND (av.id IS NULL OR av.proyecto_id=p.id)
+     AND (av.id IS NOT NULL OR n.tipo='PROYECTO_FINALIZADO' OR a.responsable_asignado_usuario_id=u.id)
+     AND ${accesoProyectos}`, [org, usuario, ids]);
+ for (const {id, proyectoId, proyecto, comunidad, actividadId, actividad} of rows) {
+   destinos.set(id, {proyectoId, proyecto, comunidad, actividadId, actividad});
+ }
+ return destinos;
+}
 
 /** Eventos transaccionales: una notificación por auditoría y usuario. */
 export async function registrarEventoProyecto(db:DB,org:string,auditoriaId:string){

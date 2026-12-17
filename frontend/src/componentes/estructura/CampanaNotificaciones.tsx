@@ -1,6 +1,10 @@
 import {useEffect,useRef,useState} from 'react';
-import {obtenerBandejaInterna,leerNotificacionInterna,leerTodasNotificacionesInternas,type NotificacionInterna} from '../../lib/api';
-export default function CampanaNotificaciones({token,alAbrirPagos,alAbrirProyectos}:{token:string;alAbrirPagos?:()=>void;alAbrirProyectos?:()=>void}){
+import {obtenerBandejaInterna,leerNotificacionInterna,leerTodasNotificacionesInternas,type NotificacionInterna,type DestinoProyecto} from '../../lib/api';
+export default function CampanaNotificaciones({token,alAbrirPagos,alAbrirProyectos}:{
+ token:string;
+ alAbrirPagos?:()=>void;
+ alAbrirProyectos?:(destino:DestinoProyecto)=>void;
+}){
  const [abierta,setAbierta]=useState(false);
  const [datos,setDatos]=useState<{notificaciones:NotificacionInterna[];noLeidas:number}|null>(null);
  const [error,setError]=useState('');
@@ -47,14 +51,24 @@ export default function CampanaNotificaciones({token,alAbrirPagos,alAbrirProyect
    {error&&<p role="alert">{error}</p>}
    {!datos&&!error&&<p role="status">Consultando notificaciones…</p>}
    {datos&&!datos.notificaciones.length&&<p role="status">No tienes notificaciones todavía.</p>}
-   <div className="campana-notificaciones__lista">{datos?.notificaciones.map(n=><article key={n.id} className={'campana-notificaciones__item'+(n.leidoEn?'':' no-leida')}>
-    <strong>{n.titulo}</strong><p>{n.mensaje}</p><small>{new Date(n.creadoEn).toLocaleString('es-HN')}</small>
+   <div className="campana-notificaciones__lista">{datos?.notificaciones.map(n=>{
+    const destino = alAbrirProyectos && n.destinoProyecto;
+    return <article key={n.id} className={'campana-notificaciones__item'+(n.leidoEn?'':' no-leida')}>
+    <strong>{n.titulo}</strong>
+    {destino ? <>
+      {destino.actividad && <p>Actividad: <b>{destino.actividad}</b></p>}
+      <p>Proyecto: {destino.proyecto} · {destino.comunidad}</p>
+    </> : <p>{n.destinoProyecto !== undefined ? 'El detalle de este aviso ya no está disponible.' : n.mensaje}</p>}
+    <small>{new Date(n.creadoEn).toLocaleString('es-HN')}</small>
     <div className="campana-notificaciones__acciones">
      {!n.leidoEn&&<button type="button" className="text-button" disabled={ocupado} onClick={()=>void marcar(n.id)}>Marcar como leída</button>}
      {alAbrirPagos&&['PAGO_APROBADO','PAGO_RECHAZADO','PAGO_SOLICITADO'].includes(n.tipo)&&<button type="button" className="text-button" onClick={()=>{setAbierta(false);alAbrirPagos();}}>Ver pagos →</button>}
-     {alAbrirProyectos&&['AVANCE_ENVIADO','AVANCE_VALIDADO','AVANCE_DEVUELTO','ACTIVIDAD_ASIGNADA','ACTIVIDAD_POR_VENCER','ACTIVIDAD_VENCIDA','PROYECTO_FINALIZADO'].includes(n.tipo)&&<button type="button" className="text-button" onClick={()=>{setAbierta(false);alAbrirProyectos();}}>Ver proyectos →</button>}
+     {alAbrirProyectos && destino && <button type="button" className="text-button"
+       aria-label={`Ver proyecto ${destino.proyecto}, ${destino.comunidad}${destino.actividad ? ', actividad ' + destino.actividad : ''}`}
+       onClick={()=>{setAbierta(false);alAbrirProyectos(destino);}}>Ver proyecto →</button>}
     </div>
-   </article>)}</div>
+   </article>;
+   })}</div>
    <small>Se muestran las últimas 30 notificaciones.</small>
   </section>}
  </div>;

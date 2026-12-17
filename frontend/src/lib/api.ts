@@ -1106,7 +1106,23 @@ export function confirmarVinculacionTelegram(token:string,codigo:string){
  return request<void>('/notificaciones/telegram/confirmar',{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify({codigo})});
 }
 
-export interface NotificacionInterna {id:string;tipo:string;titulo:string;mensaje:string;referenciaId:string|null;creadoEn:string;leidoEn:string|null}
+export interface DestinoProyecto {
+  proyectoId: string;
+  proyecto: string;
+  comunidad: string;
+  actividadId: string | null;
+  actividad: string | null;
+}
+export interface NotificacionInterna {
+  id: string;
+  tipo: string;
+  titulo: string;
+  mensaje: string;
+  referenciaId: string | null;
+  creadoEn: string;
+  leidoEn: string | null;
+  destinoProyecto?: DestinoProyecto | null;
+}
 export function obtenerBandejaInterna(token:string){
  return request<{notificaciones:NotificacionInterna[];noLeidas:number}>('/notificaciones/internas',{cache:'no-store',headers:{Authorization:'Bearer '+token}});
 }
