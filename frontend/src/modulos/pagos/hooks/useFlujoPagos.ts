@@ -2,6 +2,12 @@ import {useEffect,useState,type FormEvent} from 'react';
 import {solicitarPagos as api} from '../servicios/pagos.api';
 import type {Opciones,Resumen} from '../tipos/pagos.types';
 import {saldo} from '../utilidades/formatoFinanciero';
+export const filtrosSolicitud = [
+ ['TODAS','Todas'], ['SOLICITADA','Pendientes'], ['APROBADA','Aprobadas'],
+ ['RECHAZADA','Rechazadas'], ['PAGADA','Pagadas'], ['CANCELADA','Canceladas'],
+] as const;
+type FiltroSolicitud = typeof filtrosSolicitud[number][0];
+
 export function useFlujoPagos(token:string,onActualizar:()=>void){
  const [opciones,setOpciones]=useState<Opciones|null>(null);
  const [resumen,setResumen]=useState<Resumen|null>(null);
@@ -12,6 +18,7 @@ export function useFlujoPagos(token:string,onActualizar:()=>void){
  const [version,setVersion]=useState(0);
  const [formulario,setFormulario]=useState<'contrato'|'solicitud'|'abono'|null>(null);
  const [contrato,setContrato]=useState({proyectoId:'',primerNombre:'',primerApellido:'',cargo:'',tipoContrato:'Por obra',valorContrato:''});
+ const [filtroSolicitud,setFiltroSolicitud]=useState<FiltroSolicitud>('TODAS');
  const [solicitud,setSolicitud]=useState({proyectoId:'',destinatarioTipo:'PROVEEDOR',destinatarioId:'',concepto:'',monto:''});
  const [abono,setAbono]=useState({solicitudId:'',monto:'',metodo:'TRANSFERENCIA',referencia:''});
  useEffect(()=>{
@@ -39,7 +46,10 @@ export function useFlujoPagos(token:string,onActualizar:()=>void){
    setError('Seleccioná un proyecto y un beneficiario de los resultados de búsqueda.');return;
   }
   const ok=await ejecutar('/solicitudes',{...solicitud,monto:Number(solicitud.monto)},'Solicitud registrada. Pendiente de revisión por COORDINADOR o ADMINISTRADOR.');
-  if(ok)setFormulario(null);
+  if(ok){
+   setFiltroSolicitud('SOLICITADA');
+   setFormulario(null);
+  }
  }
  async function enviarAbono(e:FormEvent){e.preventDefault();
   if(!abono.solicitudId){setError('Seleccioná una solicitud aprobada de la lista.');return;}
@@ -54,5 +64,5 @@ export function useFlujoPagos(token:string,onActualizar:()=>void){
   opciones?.proveedores||[]:(opciones?.personal||[]).filter(p=>p.proyectoId===solicitud.proyectoId)
    .map(p=>({id:p.id,nombre:`${p.nombre} · ${p.cargo}`}));
 
- return {opciones,resumen,cargando,error,mensaje,guardando,formulario,setFormulario,contrato,setContrato,solicitud,setSolicitud,abono,setAbono,ejecutar,enviarContrato,enviarSolicitud,enviarAbono,destinatarios};
+ return {filtroSolicitud,setFiltroSolicitud,opciones,resumen,cargando,error,mensaje,guardando,formulario,setFormulario,contrato,setContrato,solicitud,setSolicitud,abono,setAbono,ejecutar,enviarContrato,enviarSolicitud,enviarAbono,destinatarios};
 }

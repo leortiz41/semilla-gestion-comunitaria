@@ -3,7 +3,7 @@ import ModalFinanciero from './componentes/ModalFinanciero';
 import FormularioConfirmacion from './formularios/FormularioConfirmacion';
 import {useState} from 'react';
 import EvidenciasDesembolso from './componentes/EvidenciasDesembolso';
-import {useFlujoPagos} from './hooks/useFlujoPagos';
+import {filtrosSolicitud,useFlujoPagos} from './hooks/useFlujoPagos';
 import TarjetaSolicitud from './componentes/TarjetaSolicitud';
 import TablasDesembolsos from './componentes/TablasDesembolsos';
 import FormularioContratacion from './formularios/FormularioContratacion';
@@ -16,6 +16,9 @@ export default function FlujoPagos({token,puedeSolicitar,puedeGestionar,onActual
  const [pagoDocumental,setPagoDocumental]=useState<string|null>(null);
  const flujo=useFlujoPagos(token,onActualizar);
  const {opciones,resumen,cargando,error,mensaje,guardando,formulario,setFormulario,setAbono,ejecutar}=flujo;
+ const {filtroSolicitud,setFiltroSolicitud}=flujo;
+ const solicitudes=resumen?.solicitudes??[];
+ const visibles=filtroSolicitud==='TODAS'?solicitudes:solicitudes.filter(s=>s.estado===filtroSolicitud);
  const seleccionado=resumen?.pagos.find(p=>p.id===pagoConfirmar&&p.estado==='REGISTRADO');
  return <section className="pagos-flujo" aria-label="Ciclo de pagos por proyecto">
   <div className="pagos-flujo__cabecera">
@@ -35,7 +38,21 @@ export default function FlujoPagos({token,puedeSolicitar,puedeGestionar,onActual
    {formulario==='solicitud'&&<FormularioSolicitud flujo={flujo}/>}
    {formulario==='abono'&&<FormularioDesembolso flujo={flujo}/>}
   </div></ModalFinanciero>}
-  {resumen&&vista==='solicitudes'&&<><h3>Solicitudes registradas</h3><div className="pagos-listado">{resumen.solicitudes.map(s=><TarjetaSolicitud key={s.id} solicitud={s}/>)}</div></>}
+  {resumen&&vista==='solicitudes'&&<>
+   <h3>Solicitudes registradas</h3>
+   <div className="pagos-bandeja__tabs" role="group" aria-label="Filtrar solicitudes por estado">
+    {filtrosSolicitud.map(([estado,nombre])=>{
+     const cantidad=estado==='TODAS'?solicitudes.length:solicitudes.filter(s=>s.estado===estado).length;
+     return <button key={estado} type="button" aria-pressed={filtroSolicitud===estado}
+      onClick={()=>setFiltroSolicitud(estado)}>{nombre} ({cantidad})</button>;
+    })}
+   </div>
+   {solicitudes.length===250&&<small className="pagos-nota">Los filtros se aplican a las 250 solicitudes más recientes.</small>}
+   {visibles.length>0
+    ? <div className="pagos-listado">{visibles.map(s=><TarjetaSolicitud key={s.id} solicitud={s}/>)}</div>
+    : !cargando&&<p role="status" className="pagos-nota">{solicitudes.length
+       ? 'No hay solicitudes en este estado.' : 'Todavía no hay solicitudes registradas.'}</p>}
+  </>}
   {resumen&&vista==='desembolsos'&&<>
    {seleccionado&&puedeGestionar&&<ModalFinanciero titulo="Confirmación de desembolso" ocupado={guardando} onCerrar={()=>setPagoConfirmar(null)}>{error&&<p role="alert" className="pagos-error">{error}</p>}<FormularioConfirmacion key={seleccionado.id} token={token} pago={seleccionado} guardando={guardando} onCancelar={()=>setPagoConfirmar(null)} onConfirmar={async d=>{const ok=await ejecutar(`/abonos/${seleccionado.id}/confirmar`,d,'Abono confirmado y contabilizado.');if(ok)setPagoConfirmar(null);return ok;}}/></ModalFinanciero>}
    {pagoDocumental&&puedeGestionar&&<ModalFinanciero titulo="Documentos de respaldo" ocupado={guardando} onCerrar={()=>setPagoDocumental(null)}><EvidenciasDesembolso key={pagoDocumental} token={token} pagoId={pagoDocumental} editable={resumen.pagos.some(p=>p.id===pagoDocumental&&p.estado==='REGISTRADO')} onCerrar={()=>setPagoDocumental(null)}/></ModalFinanciero>}
