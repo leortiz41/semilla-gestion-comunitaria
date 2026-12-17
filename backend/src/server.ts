@@ -22,14 +22,14 @@ import { usuariosRouter } from './modules/usuarios/usuarios.routes.js';
 import { auditoriaRouter } from './modules/auditoria/auditoria.routes.js';
 import { configuracionInstitucionalRouter } from './modules/configuracion/configuracion.routes.js';
 import { administracionAccesosRouter } from './modules/usuarios/accesos.routes.js';
-import { proyectosRouter } from './modules/proyectos/proyectos.routes.js';
+import { crearRouterProyectos } from './modules/proyectos/proyectos.routes.js';
 import { proveedoresRouter } from './modules/proveedores/proveedores.routes.js';
 import { pagosRouter } from './modules/pagos/pagos.routes.js';
 import { gestorContratosRouter } from './modules/contratos/contratos.routes.js';
 import { crearRouterPagosOperaciones } from './modules/pagos/pagos-operaciones.routes.js';
 import { componerPagos } from './modules/pagos/pagos.composition.js';
 import { crearRouterInternas } from './modules/notificaciones/internas.routes.js';
-import { registrarRevisionPago, registrarNuevaSolicitudPago } from './modules/notificaciones/internas.repository.js';
+import { registrarRevisionPago, registrarNuevaSolicitudPago, registrarEventoAvance } from './modules/notificaciones/internas.repository.js';
 import { crearRouterAdministracionNotificaciones } from './modules/notificaciones/administracion.routes.js';
 import { crearRouterVinculaciones } from './modules/notificaciones/vinculaciones.routes.js';
 import { iniciarWorkerTelegram } from './modules/notificaciones/notificaciones.worker.js';
@@ -82,7 +82,8 @@ app.use('/api/auditoria', auditoriaRouter);
 app.use('/api/configuracion-institucional', configuracionInstitucionalRouter);
 app.use('/api/plataforma', plataformaRouter);
 app.use('/api/donantes', donantesRouter);
-app.use('/api/proyectos', proyectosRouter);
+app.use('/api/proyectos', crearRouterProyectos(
+  process.env.NOTIFICACIONES_INTERNAS_ENABLED === 'true' ? registrarEventoAvance : undefined));
 app.use('/api/proveedores', proveedoresRouter);
 app.use('/api/pagos/gestor-contratos', gestorContratosRouter);
 app.use('/api/pagos', crearRouterPagosOperaciones(undefined, componerPagos(databasePool, undefined,

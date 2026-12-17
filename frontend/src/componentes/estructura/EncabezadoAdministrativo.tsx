@@ -6,13 +6,14 @@ interface PropiedadesEncabezadoAdministrativo {
   token?: string|null;
   identidad?: string;
   alAbrirPagos?:()=>void;
+  alAbrirProyectos?:()=>void;
   procesando?: boolean;
   alAbrirPerfil?: () => void;
   alCerrarSesion: () => void;
 }
 
 function EncabezadoAdministrativo({
-  correoUsuario,token,identidad,alAbrirPagos,
+  correoUsuario,token,identidad,alAbrirPagos,alAbrirProyectos,
   procesando = false,
   alAbrirPerfil,
   alCerrarSesion,
@@ -25,7 +26,7 @@ function EncabezadoAdministrativo({
       </div>
 
       <div className="encabezado-administrativo__acciones">
-        {token&&<CampanaNotificaciones key={identidad} token={token} alAbrirPagos={alAbrirPagos}/>}
+        {token&&<CampanaNotificaciones key={identidad} token={token} alAbrirPagos={alAbrirPagos} alAbrirProyectos={alAbrirProyectos}/>}
         <button
           className="encabezado-administrativo__usuario"
           type="button"

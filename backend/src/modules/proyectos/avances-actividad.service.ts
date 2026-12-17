@@ -96,6 +96,8 @@ export async function registrarAvanceActividad(
   return rows[0] ?? null;
 }
 
+export type NotificarAvance = (db: Consultable, organizacionId: string, auditoriaId: string) => Promise<number>;
+
 export type AccionRevisionAvance = 'ENVIAR' | 'VALIDAR' | 'DEVOLVER';
 
 export async function transicionarAvanceActividad(
@@ -108,8 +110,13 @@ export async function transicionarAvanceActividad(
   accion: AccionRevisionAvance,
   motivo?: string,
   permitirAutoRevision = false,
+  notificar?: NotificarAvance,
 ): Promise<boolean> {
-  const { rowCount } = await actualizarEstadoAvance(pool, proyectoId, actividadId, avanceId, organizacionId, usuarioId, accion, motivo, permitirAutoRevision);
+  const { rowCount, auditoriaId } = await actualizarEstadoAvance(pool, proyectoId, actividadId, avanceId, organizacionId, usuarioId, accion, motivo, permitirAutoRevision);
+  if (rowCount === 1 && notificar) {
+    if (!auditoriaId) throw new Error('La transición no registró auditoría.');
+    await notificar(pool, organizacionId, auditoriaId);
+  }
   return rowCount === 1;
 }
 
@@ -123,8 +130,13 @@ export async function editarAvanceActividad(
   datos: DatosAvanceActividad,
   correccionValidada = false,
   motivoCorreccion?: string,
+  notificar?: NotificarAvance,
 ): Promise<boolean> {
-  const { rowCount } = await modificarAvance(pool, proyectoId, actividadId, avanceId, organizacionId, usuarioId, datos, correccionValidada, motivoCorreccion);
+  const { rowCount, auditoriaId } = await modificarAvance(pool, proyectoId, actividadId, avanceId, organizacionId, usuarioId, datos, correccionValidada, motivoCorreccion);
+  if (rowCount === 1 && correccionValidada && notificar) {
+    if (!auditoriaId) throw new Error('La corrección no registró auditoría.');
+    await notificar(pool, organizacionId, auditoriaId);
+  }
   return rowCount === 1;
 }
 

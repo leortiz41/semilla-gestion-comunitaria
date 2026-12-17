@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import {obtenerBandejaInterna,leerNotificacionInterna,leerTodasNotificacionesInternas,type NotificacionInterna} from '../../lib/api';
-export default function CampanaNotificaciones({token,alAbrirPagos}:{token:string;alAbrirPagos?:()=>void}){
+export default function CampanaNotificaciones({token,alAbrirPagos,alAbrirProyectos}:{token:string;alAbrirPagos?:()=>void;alAbrirProyectos?:()=>void}){
  const [abierta,setAbierta]=useState(false);
  const [datos,setDatos]=useState<{notificaciones:NotificacionInterna[];noLeidas:number}|null>(null);
  const [error,setError]=useState('');
@@ -52,6 +52,7 @@ export default function CampanaNotificaciones({token,alAbrirPagos}:{token:string
     <div className="campana-notificaciones__acciones">
      {!n.leidoEn&&<button type="button" className="text-button" disabled={ocupado} onClick={()=>void marcar(n.id)}>Marcar como leída</button>}
      {alAbrirPagos&&['PAGO_APROBADO','PAGO_RECHAZADO','PAGO_SOLICITADO'].includes(n.tipo)&&<button type="button" className="text-button" onClick={()=>{setAbierta(false);alAbrirPagos();}}>Ver pagos →</button>}
+     {alAbrirProyectos&&['AVANCE_ENVIADO','AVANCE_VALIDADO','AVANCE_DEVUELTO'].includes(n.tipo)&&<button type="button" className="text-button" onClick={()=>{setAbierta(false);alAbrirProyectos();}}>Ver proyectos →</button>}
     </div>
    </article>)}</div>
    <small>Se muestran las últimas 30 notificaciones.</small>

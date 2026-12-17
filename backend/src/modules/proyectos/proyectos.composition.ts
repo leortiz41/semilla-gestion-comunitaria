@@ -10,11 +10,28 @@ import {crearControladoresPlanificacionActividad} from './planificacion-activida
 import * as servicio3 from './planificacion-actividad.service.js';
 
 const db=databasePool;
-export function componerControladoresAvances(pool:Pool|null){
+async function enTransaccion<T>(pool:Pool, ejecutar:(db:Pick<Pool,'query'>)=>Promise<T>):Promise<T>{
+  const cliente=await pool.connect();
+  try{
+    await cliente.query('BEGIN');
+    const resultado=await ejecutar(cliente);
+    await cliente.query('COMMIT');
+    return resultado;
+  }catch(error){await cliente.query('ROLLBACK');throw error;}
+  finally{cliente.release();}
+}
+
+export function componerControladoresAvances(pool:Pool|null,notificar?:servicio0.NotificarAvance){
   return crearControladoresAvances(pool?{
     registrarAvanceActividad:(...args)=>servicio0.registrarAvanceActividad(pool,...args),
-    editarAvanceActividad:(...args)=>servicio0.editarAvanceActividad(pool,...args),
-    transicionarAvanceActividad:(...args)=>servicio0.transicionarAvanceActividad(pool,...args),
+    editarAvanceActividad:(proyecto,actividad,avance,org,usuario,datos,correccion,motivo)=>
+      notificar && correccion
+        ? enTransaccion(pool,db=>servicio0.editarAvanceActividad(db,proyecto,actividad,avance,org,usuario,datos,correccion,motivo,notificar))
+        : servicio0.editarAvanceActividad(pool,proyecto,actividad,avance,org,usuario,datos,correccion,motivo),
+    transicionarAvanceActividad:(proyecto,actividad,avance,org,usuario,accion,motivo,autorrevision)=>
+      notificar
+        ? enTransaccion(pool,db=>servicio0.transicionarAvanceActividad(db,proyecto,actividad,avance,org,usuario,accion,motivo,autorrevision,notificar))
+        : servicio0.transicionarAvanceActividad(pool,proyecto,actividad,avance,org,usuario,accion,motivo,autorrevision),
     comprobarTipoDeMetaAvance:(...args)=>servicio0.comprobarTipoDeMetaAvance(pool,...args),
     consultarExcesoDeMeta:(...args)=>servicio0.consultarExcesoDeMeta(pool,...args),
   }:null);

@@ -42,3 +42,46 @@ export async function registrarNuevaSolicitudPago(db:DB,org:string,solicitante:s
  ON CONFLICT(organizacion_id,usuario_id,clave_idempotencia) DO NOTHING`,[org,solicitante,id,'PAGO_SOLICITADO:'+id]);
  return rowCount??0;
 }
+
+
+/** Un aviso por transición auditada, no por avance: permite ciclos de revisión sucesivos. */
+export async function registrarEventoAvance(db:DB,org:string,auditoriaId:string){
+ const {rowCount}=await db.query(`WITH evento AS (
+   SELECT b.id AS auditoria_id,b.usuario_id AS actor_id,av.id AS avance_id,av.responsable_usuario_id,
+     CASE WHEN b.accion IN ('ENVIAR_AVANCE','CORREGIR_AVANCE_VALIDADO') THEN 'AVANCE_ENVIADO'
+          WHEN b.accion IN ('VALIDAR_AVANCE','AUTOVALIDAR_AVANCE') THEN 'AVANCE_VALIDADO'
+          ELSE 'AVANCE_DEVUELTO' END AS tipo
+   FROM bitacora_auditoria b JOIN avances_proyecto av ON av.id=b.entidad_id
+   JOIN proyectos pr ON pr.id=av.proyecto_id JOIN comunidades c ON c.id=pr.comunidad_id
+   JOIN usuarios actor ON actor.id=b.usuario_id AND actor.organizacion_id=c.organizacion_id AND actor.activo
+   WHERE b.id=$2::uuid AND c.organizacion_id=$1::uuid AND b.nombre_entidad='avances_proyecto'
+     AND b.accion IN ('ENVIAR_AVANCE','CORREGIR_AVANCE_VALIDADO','VALIDAR_AVANCE','AUTOVALIDAR_AVANCE','DEVOLVER_AVANCE','AUTODEVOLVER_AVANCE')
+ ), destinatarios AS (
+   SELECT u.id,u.organizacion_id,e.tipo,e.avance_id,e.auditoria_id
+   FROM evento e CROSS JOIN usuarios u JOIN organizaciones o ON o.id=u.organizacion_id AND o.activo
+   WHERE u.organizacion_id=$1::uuid AND u.activo AND u.id<>e.actor_id
+     AND (e.tipo='AVANCE_ENVIADO' OR u.id=e.responsable_usuario_id)
+     AND (e.tipo<>'AVANCE_ENVIADO' OR u.id IS DISTINCT FROM e.responsable_usuario_id OR EXISTS (
+       SELECT 1 FROM usuarios_roles ur JOIN roles r ON r.id=ur.rol_id AND r.activo
+       WHERE ur.usuario_id=u.id AND r.nombre IN ('ADMINISTRADOR','COORDINADOR')))
+     AND NOT EXISTS (SELECT 1 FROM usuarios_roles ur JOIN roles r ON r.id=ur.rol_id AND r.activo
+       WHERE ur.usuario_id=u.id AND r.nombre IN ('DONANTE','CONSULTA'))
+     AND (CASE WHEN e.tipo='AVANCE_ENVIADO' THEN 2 ELSE 1 END)=(
+       SELECT COUNT(DISTINCT p.codigo) FROM usuarios_roles ur
+       JOIN roles r ON r.id=ur.rol_id AND r.activo JOIN roles_permisos rp ON rp.rol_id=r.id
+       JOIN permisos p ON p.id=rp.permiso_id
+       WHERE ur.usuario_id=u.id AND (p.codigo='proyectos.ver' OR (e.tipo='AVANCE_ENVIADO' AND p.codigo='actividades.avance.revisar'))
+         AND NOT EXISTS (SELECT 1 FROM organizaciones_roles_permisos_restringidos b WHERE b.organizacion_id=u.organizacion_id AND b.rol_id=r.id AND b.permiso_id=p.id)
+         AND NOT EXISTS (SELECT 1 FROM usuarios_permisos_restringidos b WHERE b.organizacion_id=u.organizacion_id AND b.usuario_id=u.id AND b.permiso_id=p.id))
+ )
+ INSERT INTO notificaciones_internas(organizacion_id,usuario_id,tipo,titulo,mensaje,referencia_id,clave_idempotencia)
+ SELECT organizacion_id,id,tipo,
+   CASE tipo WHEN 'AVANCE_ENVIADO' THEN 'Avance pendiente de revisión' WHEN 'AVANCE_VALIDADO' THEN 'Avance validado' ELSE 'Avance devuelto' END,
+   CASE tipo WHEN 'AVANCE_ENVIADO' THEN 'Hay un avance pendiente de revisión. Consulta el módulo de Proyectos.'
+             WHEN 'AVANCE_VALIDADO' THEN 'Tu avance fue validado. Consulta el módulo de Proyectos.'
+             ELSE 'Tu avance fue devuelto para corrección. Consulta el módulo de Proyectos.' END,
+   avance_id,'AVANCE:'||auditoria_id::text
+ FROM destinatarios
+ ON CONFLICT(organizacion_id,usuario_id,clave_idempotencia) DO NOTHING`,[org,auditoriaId]);
+ return rowCount??0;
+}

@@ -552,6 +552,7 @@ function App() {
               token={esSuperadministrador?null:accessToken}
               identidad={usuario.organizacion.id+':'+usuario.id}
               alAbrirPagos={!esDonante&&!esSuperadministrador&&usuario.permisos.includes('pagos.ver')?()=>setSeccionAdministrativa('pagos'):undefined}
+              alAbrirProyectos={!esDonante&&!esSuperadministrador&&usuario.permisos.includes('proyectos.ver')?()=>setSeccionAdministrativa('proyectos'):undefined}
               procesando={procesando}
               alAbrirPerfil={() => setSeccionAdministrativa('perfil')}
               alCerrarSesion={handleLogout}
