@@ -39,7 +39,7 @@ test('notificaciones internas: SQL parametrizado real, duplicados, lectura y ais
 test('nueva solicitud: destinatarios con permisos efectivos, restricciones y aislamiento SQL real',async()=>{
  const db=new PGlite();
  try{
-  for(const nombre of ['001_esquema_inicial','002_configurar_roles_permisos','003_multi_organizacion_base','004_aislamiento_territorial','034_restricciones_permisos_usuarios_tenant','035_permisos_roles_tenant','042_notificaciones_multicanal','044_notificaciones_internas']){
+  for(const nombre of ['001_esquema_inicial','002_configurar_roles_permisos','003_multi_organizacion_base','004_aislamiento_territorial','034_restricciones_permisos_usuarios_tenant','035_permisos_roles_tenant','039_solicitudes_pago_por_roles','042_notificaciones_multicanal','044_notificaciones_internas']){
    await db.exec((await readFile(new URL('../../database/sql/'+nombre+'.sql',import.meta.url),'utf8')).replaceAll('CREATE EXTENSION IF NOT EXISTS pgcrypto;',''));
   }
   const org=(await db.query<{id:string}>("SELECT id FROM organizaciones WHERE slug='ministerio-sal-y-luz'")).rows[0].id;
@@ -50,7 +50,7 @@ test('nueva solicitud: destinatarios con permisos efectivos, restricciones y ais
   }
   const autor=await usuario('autor','ADMINISTRADOR'),admin=await usuario('admin','ADMINISTRADOR'),coord=await usuario('coord','COORDINADOR'),campo=await usuario('campo','CAMPO'),externo=await usuario('externo','ADMINISTRADOR',otra),bloqueado=await usuario('bloqueado','ADMINISTRADOR'),inactivo=await usuario('inactivo','ADMINISTRADOR');
   await db.query('UPDATE usuarios SET activo=false WHERE id=$1',[inactivo]);
-  await db.query("INSERT INTO usuarios_permisos_restringidos(organizacion_id,usuario_id,permiso_id) SELECT $1,$2,id FROM permisos WHERE codigo='pagos.gestionar'",[org,bloqueado]);
+  assert.equal((await db.query("INSERT INTO usuarios_permisos_restringidos(organizacion_id,usuario_id,permiso_id,actualizado_por_usuario_id) SELECT $1,$2,id,$3 FROM permisos WHERE codigo='pagos.gestionar'",[org,bloqueado,admin])).affectedRows,1);
   const pool={query:async(sql:string,args?:unknown[])=>{const r=await db.query(sql,args);return {...r,rowCount:r.affectedRows??r.rows.length};}} as unknown as Pool;
   const solicitud='00000000-0000-4000-8000-000000000010';
   assert.equal(await registrarNuevaSolicitudPago(pool,org,autor,solicitud),2);
@@ -58,8 +58,9 @@ test('nueva solicitud: destinatarios con permisos efectivos, restricciones y ais
   for(const id of [admin,coord])assert.equal((await bandejaInterna(pool,org,id)).noLeidas,1);
   for(const id of [autor,campo,bloqueado,inactivo])assert.equal((await bandejaInterna(pool,org,id)).noLeidas,0);
   assert.equal((await bandejaInterna(pool,otra,externo)).noLeidas,0);
-  await db.query("INSERT INTO organizaciones_roles_permisos_restringidos(organizacion_id,rol_id,permiso_id) SELECT $1,r.id,p.id FROM roles r CROSS JOIN permisos p WHERE r.nombre='COORDINADOR' AND p.codigo='pagos.ver'",[org]);
+  assert.equal((await db.query("INSERT INTO organizaciones_roles_permisos_restringidos(organizacion_id,rol_id,permiso_id,actualizado_por_usuario_id) SELECT $1,r.id,p.id,$2 FROM roles r CROSS JOIN permisos p WHERE r.nombre='COORDINADOR' AND p.codigo='pagos.ver'",[org,admin])).affectedRows,1);
   assert.equal(await registrarNuevaSolicitudPago(pool,org,autor,'00000000-0000-4000-8000-000000000011'),1);
   assert.equal((await bandejaInterna(pool,org,coord)).noLeidas,1);
+  assert.equal((await bandejaInterna(pool,org,admin)).noLeidas,2);
  }finally{await db.close();}
 });
