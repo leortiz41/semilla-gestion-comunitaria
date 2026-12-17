@@ -16,9 +16,9 @@ export interface SolicitudFinalizacion {
 }
 
 /** Caso de uso independiente de Express: conserva verificación atómica y auditoría en el repositorio. */
-export function ejecutarFinalizacionProyecto(pool: Pool, solicitud: SolicitudFinalizacion) {
+export function ejecutarFinalizacionProyecto(pool: Pool, solicitud: SolicitudFinalizacion, notificar?:(db:Consultable,org:string,auditoriaId:string)=>Promise<number>) {
   return finalizarProyecto(pool, solicitud.proyectoId, solicitud.organizacionId, solicitud.usuarioId,
-    solicitud.evidenciasRevisadas, solicitud.recursosRevisados);
+    solicitud.evidenciasRevisadas, solicitud.recursosRevisados,notificar);
 }
 
 export interface SolicitudReapertura {

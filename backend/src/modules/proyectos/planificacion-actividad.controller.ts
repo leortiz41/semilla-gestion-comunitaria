@@ -16,7 +16,7 @@ export function crearControladoresPlanificacionActividad(casos:CasosUsoPlanifica
     }
     try {
       if (!casos) throw new Error('Base de datos no disponible');
-      const resultado = await casos.guardarPlanificacionActividad(proyectoId, actividadId ?? null, req.auth!.organizacionId, datos,
+      const resultado = await casos.guardarPlanificacionActividad(proyectoId, actividadId ?? null, req.auth!.organizacionId, datos, req.auth!.sub,
       );
       switch (resultado.tipo) {
         case 'NO_ENCONTRADO':

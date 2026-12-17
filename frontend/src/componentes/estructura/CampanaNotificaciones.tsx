@@ -52,7 +52,7 @@ export default function CampanaNotificaciones({token,alAbrirPagos,alAbrirProyect
     <div className="campana-notificaciones__acciones">
      {!n.leidoEn&&<button type="button" className="text-button" disabled={ocupado} onClick={()=>void marcar(n.id)}>Marcar como leída</button>}
      {alAbrirPagos&&['PAGO_APROBADO','PAGO_RECHAZADO','PAGO_SOLICITADO'].includes(n.tipo)&&<button type="button" className="text-button" onClick={()=>{setAbierta(false);alAbrirPagos();}}>Ver pagos →</button>}
-     {alAbrirProyectos&&['AVANCE_ENVIADO','AVANCE_VALIDADO','AVANCE_DEVUELTO'].includes(n.tipo)&&<button type="button" className="text-button" onClick={()=>{setAbierta(false);alAbrirProyectos();}}>Ver proyectos →</button>}
+     {alAbrirProyectos&&['AVANCE_ENVIADO','AVANCE_VALIDADO','AVANCE_DEVUELTO','ACTIVIDAD_ASIGNADA','ACTIVIDAD_POR_VENCER','ACTIVIDAD_VENCIDA','PROYECTO_FINALIZADO'].includes(n.tipo)&&<button type="button" className="text-button" onClick={()=>{setAbierta(false);alAbrirProyectos();}}>Ver proyectos →</button>}
     </div>
    </article>)}</div>
    <small>Se muestran las últimas 30 notificaciones.</small>

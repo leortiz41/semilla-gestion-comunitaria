@@ -2,9 +2,11 @@ import type { Pool } from 'pg';
 import type { DatosPlanificacionActividad } from './planificacion-actividad.domain.js';
 import {
   guardarActividadEnRepositorio, existeProyectoEnOrganizacion, consultarSaldoActividad,
+  consultarAsignacionPrevia, auditarAsignacionActividad,
 } from './proyectos.repository.js';
 
 type Consultable = Pick<Pool, 'query'>;
+export type NotificarProyecto = (db:Consultable, org:string, auditoriaId:string)=>Promise<number>;
 
 export type ResultadoPlanificacion =
   | { tipo: 'OK'; actividad: Record<string, unknown> }
@@ -15,7 +17,7 @@ export type ResultadoPlanificacion =
 /** Orquesta el caso de uso y traduce fallos de persistencia a resultados de negocio. */
 export async function guardarPlanificacionActividad(
   pool: Consultable, proyectoId: string, actividadId: string | null,
-  organizacionId: string, datos: DatosPlanificacionActividad,
+  organizacionId: string, datos: DatosPlanificacionActividad, actor?:string, notificar?:NotificarProyecto,
 ): Promise<ResultadoPlanificacion> {
   const valores = [
     proyectoId, organizacionId, datos.nombre, datos.descripcion,
@@ -23,8 +25,15 @@ export async function guardarPlanificacionActividad(
     datos.presupuestoEstimado, datos.responsableAsignadoId, datos.metaCantidad,
     datos.unidadMedida, datos.pesoResultado,
   ];
+  const anterior = actor && notificar ? await consultarAsignacionPrevia(pool,proyectoId,organizacionId,actividadId) : null;
   const rows = await guardarActividadEnRepositorio(pool, actividadId, valores);
-  if (rows.length) return { tipo: 'OK', actividad: rows[0] };
+  if (rows.length) {
+    if(actor && notificar && datos.responsableAsignadoId && anterior !== datos.responsableAsignadoId){
+      const evento=await auditarAsignacionActividad(pool,rows[0].id,actor,anterior,datos.responsableAsignadoId);
+      await notificar(pool,organizacionId,evento);
+    }
+    return { tipo: 'OK', actividad: rows[0] };
+  }
   const existe = await existeProyectoEnOrganizacion(pool, proyectoId, organizacionId);
   if (!existe) return { tipo: 'NO_ENCONTRADO' };
   const saldos = await consultarSaldoActividad(pool, proyectoId, organizacionId, actividadId);

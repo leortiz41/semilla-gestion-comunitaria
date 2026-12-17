@@ -85,3 +85,73 @@ export async function registrarEventoAvance(db:DB,org:string,auditoriaId:string)
  ON CONFLICT(organizacion_id,usuario_id,clave_idempotencia) DO NOTHING`,[org,auditoriaId]);
  return rowCount??0;
 }
+
+
+// Requisitos del portal administrativo: acceso vigente al módulo de Proyectos.
+const accesoProyectos = `u.activo AND o.activo
+ AND NOT EXISTS (SELECT 1 FROM usuarios_roles ur JOIN roles r ON r.id=ur.rol_id AND r.activo
+   WHERE ur.usuario_id=u.id AND r.nombre IN ('DONANTE','CONSULTA'))
+ AND EXISTS (SELECT 1 FROM usuarios_roles ur JOIN roles r ON r.id=ur.rol_id AND r.activo
+   JOIN roles_permisos rp ON rp.rol_id=r.id JOIN permisos p ON p.id=rp.permiso_id
+   WHERE ur.usuario_id=u.id AND p.codigo='proyectos.ver'
+   AND NOT EXISTS (SELECT 1 FROM organizaciones_roles_permisos_restringidos b WHERE b.organizacion_id=u.organizacion_id AND b.rol_id=r.id AND b.permiso_id=p.id)
+   AND NOT EXISTS (SELECT 1 FROM usuarios_permisos_restringidos b WHERE b.organizacion_id=u.organizacion_id AND b.usuario_id=u.id AND b.permiso_id=p.id))`;
+
+/** Eventos transaccionales: una notificación por auditoría y usuario. */
+export async function registrarEventoProyecto(db:DB,org:string,auditoriaId:string){
+ const {rowCount}=await db.query(`WITH evento AS (
+   SELECT b.id,b.usuario_id AS actor_id,b.entidad_id AS referencia_id,p.id AS proyecto_id,
+     'ACTIVIDAD_ASIGNADA'::text AS tipo,a.responsable_asignado_usuario_id AS responsable
+   FROM bitacora_auditoria b JOIN actividades_programadas a ON a.id=b.entidad_id
+   JOIN proyectos p ON p.id=a.proyecto_id JOIN comunidades c ON c.id=p.comunidad_id
+   WHERE b.id=$2::uuid AND c.organizacion_id=$1::uuid AND b.accion='ASIGNAR_ACTIVIDAD'
+     AND b.nombre_entidad='actividades_programadas'
+     AND a.estado IN ('PLANIFICADA','EN_PROCESO') AND p.estado NOT IN ('FINALIZADO','CANCELADO')
+     AND a.responsable_asignado_usuario_id=(b.valores_nuevos->>'responsable_usuario_id')::uuid
+   UNION ALL
+   SELECT b.id,b.usuario_id,b.entidad_id,p.id,'PROYECTO_FINALIZADO'::text,NULL::uuid
+   FROM bitacora_auditoria b JOIN proyectos p ON p.id=b.entidad_id
+   JOIN comunidades c ON c.id=p.comunidad_id
+   WHERE b.id=$2::uuid AND c.organizacion_id=$1::uuid AND b.accion='FINALIZAR_PROYECTO'
+     AND b.nombre_entidad='proyectos' AND p.estado='FINALIZADO'
+ )
+ INSERT INTO notificaciones_internas(organizacion_id,usuario_id,tipo,titulo,mensaje,referencia_id,clave_idempotencia)
+ SELECT u.organizacion_id,u.id,e.tipo,
+   CASE e.tipo WHEN 'ACTIVIDAD_ASIGNADA' THEN 'Nueva actividad asignada' ELSE 'Proyecto finalizado' END,
+   CASE e.tipo WHEN 'ACTIVIDAD_ASIGNADA' THEN 'Se te asignó una actividad. Consulta el módulo de Proyectos.'
+     ELSE 'Ha finalizado un proyecto en el que participaste. Consulta el módulo de Proyectos.' END,
+   e.referencia_id,'PROYECTO_EVENTO:'||e.id::text
+ FROM evento e CROSS JOIN usuarios u JOIN organizaciones o ON o.id=u.organizacion_id
+ JOIN usuarios actor ON actor.id=e.actor_id AND actor.organizacion_id=u.organizacion_id AND actor.activo
+ WHERE u.organizacion_id=$1::uuid AND u.id<>e.actor_id AND ${accesoProyectos}
+ AND ((e.tipo='ACTIVIDAD_ASIGNADA' AND u.id=e.responsable) OR (e.tipo='PROYECTO_FINALIZADO' AND (
+   EXISTS (SELECT 1 FROM actividades_programadas a WHERE a.proyecto_id=e.proyecto_id AND a.responsable_asignado_usuario_id=u.id AND a.estado<>'CANCELADA')
+   OR EXISTS (SELECT 1 FROM avances_proyecto av WHERE av.proyecto_id=e.proyecto_id AND av.responsable_usuario_id=u.id AND av.estado_revision='VALIDADO'))))
+ ON CONFLICT(organizacion_id,usuario_id,clave_idempotencia) DO NOTHING`,[org,auditoriaId]);
+ return rowCount??0;
+}
+
+/** Un aviso por fase, fecha límite y responsable. Usa fecha civil de Honduras. */
+export async function registrarVencimientosActividades(db:DB,fecha?:string){
+ const {rowCount}=await db.query(`WITH reloj AS (
+   SELECT COALESCE($1::date,(NOW() AT TIME ZONE 'America/Tegucigalpa')::date) AS hoy
+ ), candidatas AS (
+   SELECT a.id,a.fecha_fin,u.organizacion_id,u.id AS usuario_id,
+     CASE WHEN a.fecha_fin<r.hoy THEN 'ACTIVIDAD_VENCIDA' ELSE 'ACTIVIDAD_POR_VENCER' END AS tipo
+   FROM actividades_programadas a JOIN proyectos pr ON pr.id=a.proyecto_id
+   JOIN comunidades c ON c.id=pr.comunidad_id
+   JOIN usuarios u ON u.id=a.responsable_asignado_usuario_id AND u.organizacion_id=c.organizacion_id
+   JOIN organizaciones o ON o.id=u.organizacion_id CROSS JOIN reloj r
+   WHERE a.estado IN ('PLANIFICADA','EN_PROCESO') AND pr.estado IN ('PLANIFICADO','EN_EJECUCION')
+     AND a.fecha_fin<=r.hoy+3 AND ${accesoProyectos}
+ )
+ INSERT INTO notificaciones_internas(organizacion_id,usuario_id,tipo,titulo,mensaje,referencia_id,clave_idempotencia)
+ SELECT organizacion_id,usuario_id,tipo,
+   CASE tipo WHEN 'ACTIVIDAD_VENCIDA' THEN 'Actividad vencida' ELSE 'Actividad próxima a vencer' END,
+   CASE tipo WHEN 'ACTIVIDAD_VENCIDA' THEN 'Una actividad asignada superó su fecha límite. Consulta Proyectos.'
+     ELSE 'Una actividad asignada vence en tres días o menos. Consulta Proyectos.' END,
+   id,tipo||':'||id::text||':'||fecha_fin::text
+ FROM candidatas
+ ON CONFLICT(organizacion_id,usuario_id,clave_idempotencia) DO NOTHING`,[fecha??null]);
+ return rowCount??0;
+}

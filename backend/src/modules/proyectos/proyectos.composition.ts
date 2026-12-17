@@ -36,15 +36,19 @@ export function componerControladoresAvances(pool:Pool|null,notificar?:servicio0
     consultarExcesoDeMeta:(...args)=>servicio0.consultarExcesoDeMeta(pool,...args),
   }:null);
 }
-export const {obtenerEstadoCierre,confirmarFinalizacionProyecto,confirmarReaperturaProyecto}=crearControladoresCierreProyecto(db?{
+export function componerCierreProyecto(db:Pool|null,notificar?:servicio3.NotificarProyecto){return crearControladoresCierreProyecto(db?{
   consultarEstadoCierre:(...args)=>servicio1.consultarEstadoCierre(db,...args),
-  ejecutarFinalizacionProyecto:(...args)=>servicio1.ejecutarFinalizacionProyecto(db,...args),
+  ejecutarFinalizacionProyecto:(solicitud)=>servicio1.ejecutarFinalizacionProyecto(db,solicitud,notificar),
   ejecutarReaperturaProyecto:(...args)=>servicio1.ejecutarReaperturaProyecto(db,...args),
-}:null);
+}:null);}
+export const {obtenerEstadoCierre,confirmarFinalizacionProyecto,confirmarReaperturaProyecto}=componerCierreProyecto(db);
 export const {listarAvancesPendientesRevision,listarCatalogoProyectos}=crearControladoresConsultasProyectos(db?{
   obtenerCatalogoInstitucional:(...args)=>servicio2.obtenerCatalogoInstitucional(db,...args),
   obtenerRevisionPendienteInstitucional:(...args)=>servicio2.obtenerRevisionPendienteInstitucional(db,...args),
 }:null);
-export const {guardarActividadPlanificada}=crearControladoresPlanificacionActividad(db?{
-  guardarPlanificacionActividad:(...args)=>servicio3.guardarPlanificacionActividad(db,...args),
-}:null);
+export function componerPlanificacionProyecto(db:Pool|null,notificar?:servicio3.NotificarProyecto){return crearControladoresPlanificacionActividad(db?{
+  guardarPlanificacionActividad:(proyecto,actividad,org,datos,actor)=>notificar
+    ? enTransaccion(db,cliente=>servicio3.guardarPlanificacionActividad(cliente,proyecto,actividad,org,datos,actor,notificar))
+    : servicio3.guardarPlanificacionActividad(db,proyecto,actividad,org,datos,actor),
+}:null);}
+export const {guardarActividadPlanificada}=componerPlanificacionProyecto(db);

@@ -29,9 +29,10 @@ import { gestorContratosRouter } from './modules/contratos/contratos.routes.js';
 import { crearRouterPagosOperaciones } from './modules/pagos/pagos-operaciones.routes.js';
 import { componerPagos } from './modules/pagos/pagos.composition.js';
 import { crearRouterInternas } from './modules/notificaciones/internas.routes.js';
-import { registrarRevisionPago, registrarNuevaSolicitudPago, registrarEventoAvance } from './modules/notificaciones/internas.repository.js';
+import { registrarRevisionPago, registrarNuevaSolicitudPago, registrarEventoAvance, registrarEventoProyecto } from './modules/notificaciones/internas.repository.js';
 import { crearRouterAdministracionNotificaciones } from './modules/notificaciones/administracion.routes.js';
 import { crearRouterVinculaciones } from './modules/notificaciones/vinculaciones.routes.js';
+import { iniciarWorkerVencimientos } from './modules/notificaciones/vencimientos.worker.js';
 import { iniciarWorkerTelegram } from './modules/notificaciones/notificaciones.worker.js';
 import { enviarTelegram } from './infrastructure/notifications/telegram.service.js';
 import { encolarPagoAprobado } from './modules/notificaciones/notificaciones.repository.js';
@@ -83,7 +84,8 @@ app.use('/api/configuracion-institucional', configuracionInstitucionalRouter);
 app.use('/api/plataforma', plataformaRouter);
 app.use('/api/donantes', donantesRouter);
 app.use('/api/proyectos', crearRouterProyectos(
-  process.env.NOTIFICACIONES_INTERNAS_ENABLED === 'true' ? registrarEventoAvance : undefined));
+  process.env.NOTIFICACIONES_INTERNAS_ENABLED === 'true' ? registrarEventoAvance : undefined,
+  process.env.NOTIFICACIONES_INTERNAS_ENABLED === 'true' ? registrarEventoProyecto : undefined));
 app.use('/api/proveedores', proveedoresRouter);
 app.use('/api/pagos/gestor-contratos', gestorContratosRouter);
 app.use('/api/pagos', crearRouterPagosOperaciones(undefined, componerPagos(databasePool, undefined,
@@ -119,6 +121,9 @@ app.use(manejarErrorHTTP);
 
 app.listen(port, host, () => {
   console.log(`Semilla API ejecutándose en http://${host}:${port}`);
+  if(databasePool && process.env.NOTIFICACIONES_INTERNAS_ENABLED==='true' && process.env.NOTIFICACIONES_VENCIMIENTOS_ENABLED==='true'){
+    iniciarWorkerVencimientos(databasePool);
+  }
   if(databasePool && process.env.NOTIFICACIONES_OUTBOX_ENABLED==='true' && process.env.TELEGRAM_WORKER_ENABLED==='true' && process.env.TELEGRAM_ENABLED==='true' && process.env.TELEGRAM_BOT_TOKEN?.trim()){
     iniciarWorkerTelegram(databasePool,enviarTelegram);
   }

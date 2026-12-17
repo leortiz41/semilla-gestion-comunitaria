@@ -4,9 +4,9 @@ import { firmarObjetoR2, r2Disponible, verificarObjetoR2, cargarObjetoR2, leerOb
 import { databasePool } from '../../config/database.js';
 import { consultarAccesoEvidenciaAvance, consultarIndiceEvidencias, consultarResponsablesProyecto, consultarEvidenciasAvance, consultarClaveEvidencia, guardarProyectoEnRepositorio, registrarEvidenciaEnRepositorio } from './proyectos.repository.js';
 import { listarBrigadasRecursos, guardarRecursosBrigada } from './brigadas-recursos.repository.js';
-import { obtenerEstadoCierre, confirmarFinalizacionProyecto, confirmarReaperturaProyecto } from './proyectos.composition.js';
+import { componerCierreProyecto } from './proyectos.composition.js';
 import { listarCatalogoProyectos, listarAvancesPendientesRevision } from './proyectos.composition.js';
-import { guardarActividadPlanificada } from './proyectos.composition.js';
+import { componerPlanificacionProyecto } from './proyectos.composition.js';
 import { areasNecesidad } from '../../domain/necesidades.js';
 import { esUuid } from '../../domain/expediente.js';
 import { esFecha } from '../../domain/fecha.js';
@@ -14,7 +14,9 @@ import { componerControladoresAvances } from './proyectos.composition.js';
 import { authenticateAccessToken, requirePermission } from '../../middleware/auth.middleware.js';
 import { listarActividadesProyecto, type NotificarAvance } from './avances-actividad.service.js';
 
-export function crearRouterProyectos(notificar?: NotificarAvance) {
+export function crearRouterProyectos(notificar?: NotificarAvance,notificarProyecto?:NotificarAvance) {
+const {obtenerEstadoCierre,confirmarFinalizacionProyecto,confirmarReaperturaProyecto}=componerCierreProyecto(databasePool,notificarProyecto);
+const {guardarActividadPlanificada}=componerPlanificacionProyecto(databasePool,notificarProyecto);
 const proyectosRouter = Router();
 const estados = ['PLANIFICADO', 'EN_EJECUCION', 'PAUSADO', 'CANCELADO'];
 
