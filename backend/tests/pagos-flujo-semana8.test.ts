@@ -29,7 +29,7 @@ test('Semana 8 E2E Pagos: solicitud, aprobación, evidencia, confirmación, sald
   eliminar:async clave=>{objetos.delete(clave);},
  };
  try{
-  for(const nombre of ['001_esquema_inicial','002_configurar_roles_permisos','003_multi_organizacion_base','004_aislamiento_territorial','030_proveedores_multitenant','031_tipos_proveedores_personalizados','032_flujo_autorizacion_pagos','034_restricciones_permisos_usuarios_tenant','035_permisos_roles_tenant','039_solicitudes_pago_por_roles','040_evidencias_desembolsos','041_confirmacion_documentada_desembolsos','042_notificaciones_multicanal','044_notificaciones_internas']){
+  for(const nombre of ['001_esquema_inicial','002_configurar_roles_permisos','003_multi_organizacion_base','004_aislamiento_territorial','030_proveedores_multitenant','031_tipos_proveedores_personalizados','032_flujo_autorizacion_pagos','034_restricciones_permisos_usuarios_tenant','035_permisos_roles_tenant','037_perfiles_usuarios','039_solicitudes_pago_por_roles','040_evidencias_desembolsos','041_confirmacion_documentada_desembolsos','042_notificaciones_multicanal','044_notificaciones_internas']){
    await db.exec(readFileSync(new URL('../../database/sql/'+nombre+'.sql',import.meta.url),'utf8').replaceAll('CREATE EXTENSION IF NOT EXISTS pgcrypto;',''));
   }
   const id=async(sql:string,args:unknown[]=[])=>{
@@ -73,6 +73,15 @@ test('Semana 8 E2E Pagos: solicitud, aprobación, evidencia, confirmación, sald
   await esperar(await http('/solicitudes',campo,'POST',{...datos,destinatarioId:proveedorAjeno}),409);
   await esperar(await http('/solicitudes',otro,'POST',datos),404);
   const solicitud=(await (await esperar(await http('/solicitudes',campo,'POST',datos),201)).json()).id;
+  const resumenCampo=async()=> (await consultarResumenPagos(pool,org)).solicitudes.find(s=>s.id===solicitud);
+  assert.equal((await resumenCampo()).solicitanteNombre,null);
+  await db.query(`INSERT INTO perfiles_usuarios(usuario_id,organizacion_id,nombre_visible)
+   SELECT id,$1,'María López' FROM usuarios WHERE email='campo@pagos.test'`,[externa]);
+  assert.equal((await resumenCampo()).solicitanteNombre,null);
+  await db.query('UPDATE perfiles_usuarios SET organizacion_id=$1 WHERE organizacion_id=$2',[org,externa]);
+  const autor=await resumenCampo();
+  assert.equal(autor.solicitanteNombre,'María López');
+  assert.equal(autor.solicitante,'campo@pagos.test');
   const avisos=async(actor:string)=>{
    const res=await fetch(new URL('/api/notificaciones/internas',base),{headers:{Authorization:'Bearer '+actor}});
    await esperar(res,200);

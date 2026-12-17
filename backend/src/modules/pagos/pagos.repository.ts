@@ -13,6 +13,7 @@ const consultaSolicitudes = `SELECT sp.id,sp.proyecto_id AS "proyectoId",p.nombr
          sp.solicitado_por_usuario_id AS "solicitanteId",
          sp.revisado_por_usuario_id AS "revisorId",
          solicitante.email AS solicitante,
+         NULLIF(BTRIM(perfil.nombre_visible),'') AS "solicitanteNombre",
          revisor.email AS revisor,
          sp.revisado_en AS "revisadoEn",sp.motivo_revision AS "motivoRevision",
          prov.nombre_comercial AS proveedor,
@@ -22,6 +23,8 @@ const consultaSolicitudes = `SELECT sp.id,sp.proyecto_id AS "proyectoId",p.nombr
        JOIN comunidades c ON c.id=p.comunidad_id AND c.organizacion_id=$1
        LEFT JOIN usuarios solicitante ON solicitante.id=sp.solicitado_por_usuario_id
          AND solicitante.organizacion_id=$1
+       LEFT JOIN perfiles_usuarios perfil ON perfil.usuario_id=solicitante.id
+         AND perfil.organizacion_id=c.organizacion_id
        LEFT JOIN usuarios revisor ON revisor.id=sp.revisado_por_usuario_id
          AND revisor.organizacion_id=$1
        LEFT JOIN proveedores prov ON prov.id=sp.proveedor_id AND prov.organizacion_id=$1

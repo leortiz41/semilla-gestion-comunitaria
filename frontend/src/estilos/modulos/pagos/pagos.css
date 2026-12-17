@@ -202,3 +202,17 @@ button.pagos-accion:focus-visible,.pagos-dialogo button:focus-visible{outline:2p
 .pagos-selector-buscable__control>button.pagos-selector-buscable__chevron:disabled{cursor:not-allowed;opacity:.5}
 
 .pagos-dialogo__contenido>.pagos-flujo__formulario,.pagos-dialogo__contenido>.pagos-tabla-detalle{border:0;padding:0;margin:0;box-shadow:none}
+
+.pagos-solicitudes{display:grid;gap:1rem;min-width:0;container-type:inline-size}
+.pagos-solicitudes header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.pagos-solicitudes h3,.pagos-solicitudes p{margin:0}
+.pagos-solicitudes .pagos-listado article{min-width:0;overflow-wrap:anywhere}
+.pagos-solicitudes .pagos-historial__filtros{grid-template-columns:1fr}
+.pagos-solicitudes :is(select,input,button){height:2.8rem}
+.pagos-solicitudes :is(select,input,button):focus-visible{outline:2px solid #28734c;outline-offset:2px}
+@container (min-width: 26rem){
+ .pagos-solicitudes .pagos-historial__filtros{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (min-width: 46rem){
+ .pagos-solicitudes .pagos-historial__filtros{grid-template-columns:1fr 1fr 1.7fr auto}
+}
