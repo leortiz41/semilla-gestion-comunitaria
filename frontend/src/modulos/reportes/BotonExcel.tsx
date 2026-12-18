@@ -1,4 +1,5 @@
-import {descargarArchivo,useRegistrarInforme} from './HistorialReportes';
+import { descargarArchivo } from './archivoReporte';
+import {useRegistrarInforme} from './SesionReportes';
 import { useState } from 'react';
 import { hojasReporte, type DatosExcel } from './libroReporte';
 

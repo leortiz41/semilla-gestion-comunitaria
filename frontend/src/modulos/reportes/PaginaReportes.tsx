@@ -1,5 +1,7 @@
+import { descargarArchivo } from './archivoReporte';
 import ResumenCartera,{estadoCartera,formatoMonto} from './ResumenCartera';
-import HistorialReportes,{descargarArchivo,useRegistrarInforme} from './HistorialReportes';
+import HistorialReportes from './HistorialReportes';
+import {useRegistrarInforme} from './SesionReportes';
 import BotonExcel from './BotonExcel';
 import {useEffect,useMemo,useState} from 'react';
 import BotonDocumento from '../../componentes/documentos/BotonDocumento';

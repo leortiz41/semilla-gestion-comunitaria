@@ -1,4 +1,4 @@
-import {useRegistrarInforme} from './HistorialReportes';
+import {useRegistrarInforme} from './SesionReportes';
 import BotonExcel from './BotonExcel';
 import {useEffect,useMemo,useState} from 'react';
 import {listarFotosStudio,descargarFotoStudio,type AvanceConFotografias} from '../../lib/api';

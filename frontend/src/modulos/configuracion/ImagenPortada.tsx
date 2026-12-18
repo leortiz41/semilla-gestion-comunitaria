@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Paisaje } from '../../componentes/documentos/PortadaInforme';
+import { Paisaje } from '../../componentes/documentos/Paisaje';
 
 async function preparar(archivo: File) {
   if (!['image/jpeg','image/png','image/webp'].includes(archivo.type) || archivo.size > 10 * 1024 * 1024)

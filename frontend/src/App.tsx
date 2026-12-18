@@ -1,4 +1,4 @@
-import {SesionReportes} from './modulos/reportes/HistorialReportes';
+import {SesionReportes} from './modulos/reportes/SesionReportes';
 import {IdentidadDocumentalProvider} from './contextos/IdentidadDocumental';
 import NotificacionesProvider from './contextos/NotificacionesProvider';
 import { FormEvent, lazy, Suspense, useEffect, useState } from 'react';
