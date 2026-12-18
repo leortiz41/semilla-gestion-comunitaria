@@ -9,6 +9,8 @@ import {
   type ActividadProyecto, type AvanceConFotografias,
 } from '../../lib/api';
 import FotografiasAvance from '../proyectos/FotografiasAvance';
+import InformeFotografico from './InformeFotografico';
+import BotonDocumento from '../../componentes/documentos/BotonDocumento';
 import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/evidencias.css';
 
@@ -273,6 +275,7 @@ export default function PaginaEvidencias({
                 ? 'Elegí un proyecto finalizado arriba para mostrar sus expedientes.'
                 : enVista.length ? 'No hay avances con estos filtros.' : 'Todavía no existen avances en esta sección.'}
             </p>}
+          {!cargando&&!error&&visibles.length>0&&<BotonDocumento titulo="Índice de evidencias" etiqueta="Imprimir índice filtrado" disabled={visibles.length>200}><p>Registros: {visibles.length} · {vista==='finalizados'?'Proyectos finalizados':'En seguimiento'}</p><table><thead><tr><th>Proyecto / comunidad</th><th>Actividad</th><th>Fecha</th><th>Revisión</th><th>Fotos</th></tr></thead><tbody>{visibles.map(r=><tr key={r.avanceId}><td>{r.proyecto} · {r.comunidad}</td><td>{r.actividad}</td><td>{fechaCorta(r.fecha)}</td><td>{estados[r.estadoRevision]}</td><td>{r.cantidadEvidencias}</td></tr>)}</tbody></table><p>Índice de registros, no contiene fotografías ni acredita validación independiente.</p></BotonDocumento>}{visibles.length>200&&<p>Reducí los filtros a 200 registros o menos para imprimir el índice.</p>}
           <div className="evidencias-centro__registros">
             {visibles.map((registro) => (
               <button key={registro.avanceId} type="button"
@@ -316,6 +319,7 @@ export default function PaginaEvidencias({
                 {estados[seleccionado.estadoRevision]}</span>
             </div>
             <p className="evidencias-centro__ruta">{seleccionado.comunidad} / {seleccionado.proyecto}</p>
+            <InformeFotografico key={seleccionado.avanceId+':'+recarga} token={token} avance={seleccionado}/>
             <div className="evidencias-centro__bloque">
               <h3><ClipboardCheck size={17} aria-hidden="true"/> Trabajo reportado</h3>
               <p>{seleccionado.descripcion?.trim() || 'Sin descripción registrada.'}</p>

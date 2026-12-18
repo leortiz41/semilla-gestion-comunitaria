@@ -34,3 +34,6 @@ Prueba de impresión del borrador mediante ventana aislada y CSS de impresión, 
 
 ## Vista temporal de evidencias reales
 Solo en Vista previa, selección de un avance validado de un proyecto autorizado y hasta 12 fotos, asignadas en orden a los espacios. Reutiliza índice y endpoint autenticado de imagen; no usa caché global ni guarda URL/archivo en plantilla. Descarga secuencial, aborta al cambiar selección y revoca Blob URLs. Impresión de prueba deshabilitada mientras se usa Vista previa para no confundir datos de ejemplo con emisión real. No es aún un reporte operativo, no incluye selección multiavance ni optimización de miniaturas. Validar permisos, cambios de selección, sesión, errores R2 y rendimiento real.
+
+## Impresión operativa desde Evidencias
+Índice filtrado hasta 200 registros y reporte fotográfico de un avance seleccionado, con hasta 12 imágenes autorizadas, una/dos columnas, estado de revisión y metadatos reales. Usa motor institucional existente y espera decodificación de imágenes antes de imprimir. No usa aún plantilla publicada del Studio ni registra emisión verificable; no publica a donantes. Pruebas manuales pendientes: R2, PDF multipágina, filtros, cambio de avance y permisos. Sin nuevas dependencias ni migración.

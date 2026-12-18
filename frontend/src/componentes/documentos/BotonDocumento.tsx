@@ -36,9 +36,10 @@ export default function BotonDocumento({titulo,etiqueta,disabled,children}:{titu
    copia.removeAttribute('hidden');
    copia.querySelectorAll('img').forEach((img,i)=>{const original=contenido.current?.querySelectorAll('img')[i];if(original)img.src=original.src;});
    const barra=doc.createElement('nav');barra.className='documento-barra';
-   const imprimir=doc.createElement('button');imprimir.type='button';imprimir.textContent='Imprimir / Guardar PDF';imprimir.addEventListener('click',()=>vista.print());
+   const imprimir=doc.createElement('button');imprimir.type='button';imprimir.textContent='Imprimir / Guardar PDF';imprimir.disabled=true;imprimir.addEventListener('click',()=>vista.print());
    const cerrar=doc.createElement('button');cerrar.type='button';cerrar.textContent='Cerrar vista previa';cerrar.addEventListener('click',()=>vista.close());
    barra.append(imprimir,cerrar);doc.body.replaceChildren(barra,copia);
+   const imagenes=Array.from(copia.querySelectorAll('img'));void Promise.all(imagenes.map(img=>img.decode())).then(()=>{if(!vista.closed)imprimir.disabled=false;}).catch(()=>{if(!vista.closed){const aviso=doc.createElement('p');aviso.setAttribute('role','alert');aviso.textContent='No se pudieron cargar todas las imágenes. Cerrá y prepará nuevamente el documento.';barra.append(aviso);}});
    vista.focus();
   }catch{
    vista.close();setError('No se pudo preparar la vista previa del documento.');
