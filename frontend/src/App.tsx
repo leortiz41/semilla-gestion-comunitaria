@@ -21,6 +21,7 @@ import {
 const CentroPersonalNotificaciones = lazy(() => import('./modulos/notificaciones/CentroPersonalNotificaciones'));
 const PaginaReportes = lazy(() => import('./modulos/reportes/PaginaReportes'));
 const PaginaDonantes = lazy(() => import('./modulos/donantes/PaginaDonantes'));
+const PaginaMapaDonante = lazy(() => import('./modulos/mapa-impacto/PaginaMapaDonante'));
 const SeguimientoDonante = lazy(() => import('./modulos/proyectos/SeguimientoDonante'));
 const PaginaAuditoria = lazy(() => import('./modulos/auditoria/PaginaAuditoria'));
 const PaginaConfiguracion = lazy(() => import('./modulos/configuracion/PaginaConfiguracion'));
@@ -366,7 +367,7 @@ function App() {
           ? <PaginaMapaImpacto token={accessToken} usuarioId={usuario.id} /> : null;
       case 'evidencias':
         return esDonante && accessToken
-          ? <SeguimientoDonante tokenAcceso={accessToken} vista="evidencias" usuarioId={usuario?.id} />
+          ? <SeguimientoDonante tokenAcceso={accessToken} vista="evidencias" mapa={usuario ? <PaginaMapaDonante token={accessToken} usuarioId={usuario.id} /> : null} />
           : usuario && accessToken ? (
               <PaginaEvidencias token={accessToken} usuarioEmail={usuario.email}
                 puedeGestionar={usuario.permisos.includes('evidencias.gestionar')} />

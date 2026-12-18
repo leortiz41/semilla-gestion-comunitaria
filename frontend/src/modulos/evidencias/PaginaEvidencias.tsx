@@ -8,7 +8,7 @@ import {
   obtenerActividadesProyecto, obtenerIndiceFotografias,
   type ActividadProyecto, type AvanceConFotografias,
 } from '../../lib/api';
-import FotografiasAvance from '../proyectos/FotografiasAvance';
+import FotografiasAvance from '../../componentes/evidencias/FotografiasAvance';
 import InformeFotografico from './InformeFotografico';
 import BotonDocumento from '../../componentes/documentos/BotonDocumento';
 import '../../estilos/modulos/paginaModuloBase.css';

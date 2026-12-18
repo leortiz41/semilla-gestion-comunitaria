@@ -1,6 +1,6 @@
 import { LayoutDashboard, CalendarDays, Users, ClipboardList, ChartNoAxesCombined } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import FotografiasAvance from './FotografiasAvance';
+import FotografiasAvance from '../../componentes/evidencias/FotografiasAvance';
 import BrigadasRecursosProyecto from './BrigadasRecursosProyecto';
 import CierreProyecto from './CierreProyecto';
 import ReporteProyecto from './ReporteProyecto';

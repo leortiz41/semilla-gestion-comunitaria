@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import PaginaMapaDonante from '../mapa-impacto/PaginaMapaDonante';
+import type { ReactNode } from 'react';
 import { obtenerProyectosDonante, type ProyectoDonante } from '../../lib/api';
 import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/roles.css';
@@ -13,8 +13,8 @@ const estados: Record<string, string> = {
 };
 
 export default function SeguimientoDonante({
-  tokenAcceso, vista, usuarioId,
-}: { tokenAcceso: string; vista: 'proyectos' | 'evidencias'; usuarioId?: string }) {
+  tokenAcceso, vista, mapa,
+}: { tokenAcceso: string; vista: 'proyectos' | 'evidencias'; mapa?: ReactNode }) {
   const [proyectos, setProyectos] = useState<ProyectoDonante[] | null>(null);
   const [error, setError] = useState('');
   const [seccionEvidencias, setSeccionEvidencias] = useState<'fotografias' | 'mapa'>('fotografias');
@@ -38,7 +38,7 @@ export default function SeguimientoDonante({
           {vista === 'proyectos' ? 'Proyectos' : 'Evidencias'}
         </h1>
       </div>
-      {vista === 'evidencias' && (
+      {vista === 'evidencias' && mapa && (
         <div role="group" aria-label="Vistas de evidencias" className="mapa-impacto__herramientas">
           <button type="button" aria-pressed={seccionEvidencias === 'fotografias'}
             onClick={() => setSeccionEvidencias('fotografias')}>Fotografías</button>
@@ -46,8 +46,8 @@ export default function SeguimientoDonante({
             onClick={() => setSeccionEvidencias('mapa')}>Mapa de Impacto</button>
         </div>
       )}
-      {vista === 'evidencias' && seccionEvidencias === 'mapa' && usuarioId ? (
-        <PaginaMapaDonante token={tokenAcceso} usuarioId={usuarioId} />
+      {vista === 'evidencias' && seccionEvidencias === 'mapa' && mapa ? (
+        mapa
       ) : (
         <>
       {error && <p role="alert">{error}</p>}

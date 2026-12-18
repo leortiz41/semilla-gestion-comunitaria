@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { obtenerFotosAvance, subirFotoAvance, type EvidenciaFotografica } from '../../lib/api';
-import '../../estilos/modulos/proyectos/fotografiasAvance.css';
+import '../../estilos/componentes/fotografiasAvance.css';
 
 type FotoPendiente = { id: string; archivo: File; vista: string };
 

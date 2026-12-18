@@ -10,7 +10,7 @@ import '../donantes/donantes.css';
 import TablaProyectos from './componentes/TablaProyectos';
 import ModalOperativo from '../../shared/componentes/ModalOperativo';
 import ActividadesProyecto from './ActividadesProyecto';
-import FotografiasAvance from './FotografiasAvance';
+import FotografiasAvance from '../../componentes/evidencias/FotografiasAvance';
 import '../../estilos/modulos/proyectos/centroRevision.css';
 import '../../estilos/modulos/proyectos/proyectos.css';
 

@@ -68,22 +68,6 @@
         "responsable": "Mantenimiento SEMILLA",
         "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
       }
-    ],
-    "dependenciasEntreModulos": [
-      {
-        "archivo": "frontend/src/modulos/evidencias/PaginaEvidencias.tsx",
-        "detalle": "frontend/src/modulos/proyectos/FotografiasAvance.tsx",
-        "motivo": "Migrar a contrato público o componente compartido",
-        "responsable": "Mantenimiento SEMILLA",
-        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
-      },
-      {
-        "archivo": "frontend/src/modulos/proyectos/SeguimientoDonante.tsx",
-        "detalle": "frontend/src/modulos/mapa-impacto/PaginaMapaDonante.tsx",
-        "motivo": "Migrar a composición de aplicación o interfaz pública",
-        "responsable": "Mantenimiento SEMILLA",
-        "retiro": "Eliminar al completar la fase correspondiente del ADR-006"
-      }
     ]
   }
 }
