@@ -37,3 +37,18 @@ test('incluye el índice únicamente con selección y respeta el orden elegido',
   const [, , indice] = hojasReporte({ ...base, fotos }, fecha);
   assert.deepEqual(indice.data.slice(1).map(f => f[1].value), ['Taller', 'Visita']);
 });
+
+test('Excel financiero conserva importes numéricos y subtotales ponderados', async () => {
+  const columnas = ['Proyecto','Comunidad', ...['Presupuesto','Comprometido','Registrado','Confirmado','Pendiente de confirmar','Pendiente de registrar','Saldo presupuestario','Saldo por comprometer'].map(c=>c+' (HNL)'), 'Ejecución (%)','Estado'];
+  const filas = [['A','Zona 1','1000.00','500.00','300.00','250.00','50.00','200.00','750.00','500.00','25.00','Sin alertas']];
+  const hojas = hojasReporte({...base,titulo:'Reporte financiero',columnas,filas},fecha);
+  const [resumen,detalle] = hojas;
+  assert.equal(detalle.data[1][3].value,500);
+  assert.equal(detalle.data[1][10].value,.25);
+  assert.equal(detalle.data[1][10].format,'0.00%');
+  assert.equal(detalle.data.at(-1)[5].value,'SUBTOTAL(109,F2:F2)');
+  assert.equal(detalle.autoFilter.to.row,2);
+  assert.equal(resumen.data.at(-1)[1].value,.25);
+  const archivo = await escribir(hojas,{worker:false}).toArrayBuffer();
+  assert.deepEqual([...new Uint8Array(archivo,0,4)],[80,75,3,4]);
+});
