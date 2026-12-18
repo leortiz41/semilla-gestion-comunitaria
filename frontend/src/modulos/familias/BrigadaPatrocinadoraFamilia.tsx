@@ -42,7 +42,7 @@ export default function BrigadaPatrocinadoraFamilia({token,familiaId,perfilId,pu
     }catch(e){setError(e instanceof Error?e.message:'No fue posible guardar la asignación.');}
     finally{setGuardando(false);}
   }
-  return <section className="familias-brigada">
+  return <section data-modal-ocupado={guardando} className="familias-brigada">
     <h4>Brigada patrocinadora de esta familia</h4>
     <p className="familias-nota">Solo se pueden asignar brigadas vinculadas al proyecto de vivienda de esta familia.
       El acceso del donante nunca incluye identidad ni PDF privados.</p>

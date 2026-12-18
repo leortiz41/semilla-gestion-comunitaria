@@ -1,6 +1,7 @@
+import {useModalTeclado} from '../../shared/componentes/modal-operativo/useModalTeclado';
 import Boton from '../../shared/componentes/boton/Boton';
 import PlanBrigada, { type ComunidadBrigada, type ProyectoBrigada } from './PlanBrigada';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   actualizarEstadoDonante, guardarFichaDonante, obtenerAdministracionDonantes, obtenerFichasDonantes, type FichaDonante,
 } from '../../lib/api';
@@ -20,17 +21,11 @@ export default function PaginaDonantes({ token }: { token: string }) {
   const [comunidades, setComunidades] = useState<ComunidadBrigada[]>([]);
   const [paginas, setPaginas] = useState<Record<string, number>>({});
   const [ventana, setVentana] = useState<VentanaBrigada | null>(null);
-  const dialogo = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const elemento = dialogo.current;
-    if (ventana && elemento && !elemento.open) elemento.showModal();
-    if (!ventana && elemento?.open) elemento.close();
-  }, [ventana]);
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
   const [ocupado, setOcupado] = useState(false);
   const [cargando, setCargando] = useState(true);
+  const {ref:dialogo,cerrar}=useModalTeclado<HTMLDialogElement>({abierto:Boolean(ventana),ocupado,onCerrar:()=>setVentana(null),nativo:true});
 
   useEffect(() => {
     let vigente = true;
@@ -193,14 +188,14 @@ export default function PaginaDonantes({ token }: { token: string }) {
         </Boton>
       )}
       <dialog ref={dialogo} className="brigadas-dialogo" aria-labelledby="titulo-ventana-brigada"
-        onClose={() => setVentana(null)} onCancel={(evento) => { if (ocupado) evento.preventDefault(); }}>
+        >
         {ventana && (
           <>
             <header className="brigadas-encabezado">
               <h2 id="titulo-ventana-brigada">
                 {ventana.tipo === 'alta' ? (ventana.brigada ? 'Editar brigada' : 'Agregar brigada') : `Brigada de ${ventana.brigada.lider}`}
               </h2>
-              <Boton variante="secundario" type="button" disabled={ocupado} onClick={() => setVentana(null)}>Cerrar</Boton>
+              <Boton variante="secundario" type="button" disabled={ocupado} onClick={cerrar}>Cerrar</Boton>
             </header>
             {ventana.tipo === 'alta' ? (
               <>

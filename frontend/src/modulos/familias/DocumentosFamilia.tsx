@@ -102,7 +102,7 @@ export default function DocumentosFamilia({
   }
 
   return (
-    <section className="familias-documentos-aviso" aria-label={fotos?"Fotografías privadas":"Expediente documental privado"}>
+    <section data-modal-ocupado={cargandoArchivo||procesandoId!==null} className="familias-documentos-aviso" aria-label={fotos?"Fotografías privadas":"Expediente documental privado"}>
       <h3>{fotos?'Evidencia fotográfica del hogar':'Documentación acreditativa — PDF'}</h3>
       <p>{fotos?'Conservá fotografías de la familia y de la vivienda en su condición actual. Confirmá su autorización antes de subirlas.':'Adjuntá el documento que respalda la propiedad o tenencia del solar donde vive la familia.'} Solo el equipo autorizado puede consultar estos archivos.</p>
       <div className="familias-evidencia-resumen">{(fotos?['FOTO_FAMILIA','FOTO_VIVIENDA_ACTUAL']:['TENENCIA_TERRENO']).map(c=>{

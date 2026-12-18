@@ -1,3 +1,4 @@
+import {useModalTeclado} from '../../shared/componentes/modal-operativo/useModalTeclado';
 import Boton from '../../shared/componentes/boton/Boton';
 import TarjetaIndicador from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
 import {Users,ClipboardCheck,MapPin} from 'lucide-react';
@@ -80,6 +81,9 @@ export default function PaginaFamilias({
   const [familiaPerfil, setFamiliaPerfil] = useState<Familia | null>(null);
   const [recarga, setRecarga] = useState(0);
   const [vista, setVista] = useState<'familias'|'asignaciones'>('familias');
+
+  const modalEstado=useModalTeclado({abierto:Boolean(confirmarEstado)&&puedeGestionar,ocupado:cambiandoEstado,onCerrar:()=>setConfirmarEstado(null)});
+  const modalFormulario=useModalTeclado({abierto:Boolean(formulario)&&puedeGestionar,ocupado:guardando,onCerrar:()=>setFormulario(null)});
 
   useEffect(() => {
     let vigente=true;
@@ -256,14 +260,13 @@ export default function PaginaFamilias({
       </>}
       {confirmarEstado && puedeGestionar && (
         <div className="familias-modal-fondo" role="presentation">
-          <section className="familias-modal" role="dialog" aria-modal="true" aria-labelledby="familias-estado-titulo"
-            onKeyDown={e => { if (e.key === 'Escape' && !cambiandoEstado) setConfirmarEstado(null); }}>
+          <section ref={modalEstado.ref} tabIndex={-1} className="familias-modal" role="dialog" aria-modal="true" aria-labelledby="familias-estado-titulo">
             <h2 id="familias-estado-titulo">{confirmarEstado.activo ? 'Desactivar familia' : 'Activar familia'}</h2>
             <p>¿Confirmás el cambio de estado de <strong>{confirmarEstado.nombreReferencia}</strong>?</p>
             <p className="familias-nota">Se conservarán su expediente, integrantes, documentos, evaluaciones y asignaciones existentes.</p>
             {errorEstado && <p role="alert" className="familias-error">{errorEstado}</p>}
             <footer>
-              <Boton variante="secundario" type="button" autoFocus disabled={cambiandoEstado} onClick={() => setConfirmarEstado(null)}>Cancelar</Boton>
+              <Boton variante="secundario" type="button" data-modal-foco disabled={cambiandoEstado} onClick={modalEstado.cerrar}>Cancelar</Boton>
               <Boton variante={confirmarEstado.activo?'destructivo':'primario'} type="button" disabled={cambiandoEstado}
                 className={confirmarEstado.activo ? 'familias-boton-desactivar' : 'familias-boton-principal'}
                 onClick={() => void cambiarEstado()}>
@@ -275,14 +278,14 @@ export default function PaginaFamilias({
       )}
       {formulario && puedeGestionar && (
         <div className="familias-modal-fondo" role="presentation"
-          onMouseDown={(e) => { if (e.target === e.currentTarget && !guardando) setFormulario(null); }}>
-          <section className="familias-modal" role="dialog" aria-modal="true" aria-labelledby="familias-form-titulo">
+          onMouseDown={(e) => { if (e.target === e.currentTarget) modalFormulario.cerrar(); }}>
+          <section ref={modalFormulario.ref} tabIndex={-1} className="familias-modal" role="dialog" aria-modal="true" aria-labelledby="familias-form-titulo">
             <header>
               <div>
                 <span className="familias-tarjeta__etiqueta">Ficha inicial</span>
                 <h2 id="familias-form-titulo">{editandoId ? 'Editar familia' : 'Registrar familia'}</h2>
               </div>
-              <Boton variante="secundario" tamano="icono" type="button" onClick={() => setFormulario(null)} disabled={guardando}
+              <Boton variante="secundario" tamano="icono" type="button" onClick={modalFormulario.cerrar} disabled={guardando}
                 aria-label="Cerrar formulario">✕</Boton>
             </header>
             <form onSubmit={(e) => void guardar(e)}>
@@ -312,7 +315,7 @@ export default function PaginaFamilias({
               {error&&<p role="alert" className="familias-error">{error}</p>}
               <p className="familias-nota">No ingresés números de identidad ni documentos personales en observaciones. La documentación tendrá una sección protegida.</p>
               <footer>
-                <Boton variante="secundario" type="button" onClick={() => setFormulario(null)} disabled={guardando}>Cancelar</Boton>
+                <Boton variante="secundario" type="button" onClick={modalFormulario.cerrar} disabled={guardando}>Cancelar</Boton>
                 <Boton variante="primario" type="submit" className="familias-boton-principal" disabled={guardando}>
                   {guardando ? 'Guardando…' : 'Guardar expediente'}
                 </Boton>

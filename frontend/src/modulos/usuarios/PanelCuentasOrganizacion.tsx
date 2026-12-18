@@ -1,3 +1,4 @@
+import {useModalTeclado} from '../../shared/componentes/modal-operativo/useModalTeclado';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   cambiarCorreoCuenta, cambiarNombreCuenta, cambiarRolesCuenta, cambiarEstadoCuentaOrganizacion, crearCuentaOrganizacion, obtenerCuentasOrganizacion,
@@ -37,6 +38,7 @@ export default function PanelCuentasOrganizacion({
   const [menuCuenta, setMenuCuenta] = useState<string | null>(null);
   const [temporal, setTemporal] = useState<{ correo: string; clave: string } | null>(null);
   const [guardando, setGuardando] = useState(false);
+  const modalCuenta=useModalTeclado<HTMLDivElement>({abierto:crearVisible,ocupado:guardando,onCerrar:()=>setCrearVisible(false)});
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
   const [version, setVersion] = useState(0);
@@ -179,11 +181,11 @@ export default function PanelCuentasOrganizacion({
       </div>
       {error && <p role="alert" className="cuentas-org__error">{error}</p>}
       {mensaje && <p role="status" className="cuentas-org__mensaje">{mensaje}</p>}
-      {crearVisible && <div className="cuentas-org__modal-fondo" onMouseDown={(e) => { if (e.target === e.currentTarget && !guardando) setCrearVisible(false); }}>
-        <div className="cuentas-org__modal" role="dialog" aria-modal="true" aria-labelledby="titulo-crear-cuenta">
+      {crearVisible && <div className="cuentas-org__modal-fondo" onMouseDown={(e) => { if (e.target === e.currentTarget) modalCuenta.cerrar(); }}>
+        <div ref={modalCuenta.ref} tabIndex={-1} className="cuentas-org__modal" role="dialog" aria-modal="true" aria-labelledby="titulo-crear-cuenta">
           <div className="cuentas-org__modal-encabezado">
             <div><h3 id="titulo-crear-cuenta">Crear nueva cuenta</h3><p>La cuenta pertenecerá a tu organización actual.</p></div>
-            <button type="button" className="cuentas-org__secundario" disabled={guardando} onClick={() => setCrearVisible(false)} aria-label="Cerrar formulario">Cerrar</button>
+            <button type="button" className="cuentas-org__secundario" disabled={guardando} onClick={modalCuenta.cerrar} aria-label="Cerrar formulario">Cerrar</button>
           </div>
           <form className="cuentas-org__formulario" onSubmit={(evento) => void crear(evento)}>
         {error && <p role="alert" className="cuentas-org__error">{error}</p>}
@@ -218,7 +220,7 @@ export default function PanelCuentasOrganizacion({
         <button type="submit" disabled={!seleccion.length || guardando || Boolean(temporal)}>
           {guardando ? 'Creando cuenta…' : 'Crear cuenta y contraseña temporal'}
         </button>
-          <div className="cuentas-org__acciones"><button type="button" className="cuentas-org__secundario" disabled={guardando} onClick={() => setCrearVisible(false)}>Cancelar</button></div>
+          <div className="cuentas-org__acciones"><button type="button" className="cuentas-org__secundario" disabled={guardando} onClick={modalCuenta.cerrar}>Cancelar</button></div>
           </form>
         </div>
       </div>}

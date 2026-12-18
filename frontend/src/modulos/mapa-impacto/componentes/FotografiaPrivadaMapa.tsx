@@ -1,3 +1,4 @@
+import {useModalTeclado} from '../../../shared/componentes/modal-operativo/useModalTeclado';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { renovarEnlaceFotografiaMapa } from '../../../servicios/mapa-impacto/servicioMapaImpacto';
@@ -21,8 +22,7 @@ export default function FotografiaPrivadaMapa({
   const reintento = useRef(false);
   const reintentoModal = useRef(false);
   const vigente = useRef(true);
-  const botonAbrir = useRef<HTMLButtonElement>(null);
-  const botonCerrar = useRef<HTMLButtonElement>(null);
+  const modal=useModalTeclado({abierto:modalAbierto,onCerrar:()=>setModalAbierto(false)});
   const idTitulo = `foto-mapa-${evidenciaId}`;
 
   const renovar = useCallback(async () => {
@@ -47,27 +47,6 @@ export default function FotografiaPrivadaMapa({
     });
     return () => { vigente.current = false; };
   }, [renovar]);
-
-  useEffect(() => {
-    if (!modalAbierto) return;
-    botonCerrar.current?.focus();
-    const alTeclado = (evento: KeyboardEvent) => {
-      if (evento.key === 'Escape') {
-        evento.preventDefault();
-        setModalAbierto(false);
-      }
-      // La ventana contiene un solo control interactivo: mantener el foco dentro del diálogo.
-      if (evento.key === 'Tab') {
-        evento.preventDefault();
-        botonCerrar.current?.focus();
-      }
-    };
-    document.addEventListener('keydown', alTeclado);
-    return () => {
-      document.removeEventListener('keydown', alTeclado);
-      botonAbrir.current?.focus();
-    };
-  }, [modalAbierto]);
 
   function imagenFallida() {
     if (!reintento.current) {
@@ -126,19 +105,19 @@ export default function FotografiaPrivadaMapa({
       {!url && <div className="mapa-impacto__foto-estado" role="status">
         {cargando ? 'Cargando imagen…' : (error || 'Imagen no disponible')}
       </div>}
-      <button ref={botonAbrir} type="button" onClick={abrir}>
+      <button type="button" onClick={abrir}>
         Ver fotografía
       </button>
       {error && url && <small role="alert">{error}</small>}
       {modalAbierto && createPortal(
         <div className="mapa-impacto__visor-modal" onMouseDown={(evento) => {
-          if (evento.target === evento.currentTarget) setModalAbierto(false);
+          if (evento.target === evento.currentTarget) modal.cerrar();
         }}>
-          <section className="mapa-impacto__visor-modal-contenido" role="dialog" aria-modal="true"
+          <section ref={modal.ref} tabIndex={-1} className="mapa-impacto__visor-modal-contenido" role="dialog" aria-modal="true"
             aria-labelledby={idTitulo}>
             <header className="mapa-impacto__visor-modal-cabecera">
               <h2 id={idTitulo}>{titulo}</h2>
-              <button ref={botonCerrar} type="button" onClick={() => setModalAbierto(false)}
+              <button data-modal-foco type="button" onClick={modal.cerrar}
                 aria-label="Cerrar fotografía">Cerrar ✕</button>
             </header>
             <div className="mapa-impacto__visor-modal-imagen">

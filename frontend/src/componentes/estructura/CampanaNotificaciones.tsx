@@ -1,3 +1,4 @@
+import {hayModalActivo} from '../../shared/componentes/modal-operativo/tecladoModal';
 import {useEffect,useRef,useState} from 'react';
 import type {DestinoProyecto} from '../../lib/api';
 import {useNotificacionesInternas} from '../../contextos/NotificacionesProvider';
@@ -14,7 +15,7 @@ export default function CampanaNotificaciones({alAbrirPagos,alAbrirProyectos,alA
  useEffect(()=>{
   if(!abierta)return;
   function fuera(e:PointerEvent){if(!raiz.current?.contains(e.target as Node))setAbierta(false);}
-  function teclado(e:KeyboardEvent){if(e.key==='Escape'){setAbierta(false);boton.current?.focus();}}
+  function teclado(e:KeyboardEvent){if(e.key==='Escape'&&!e.defaultPrevented&&!hayModalActivo()){setAbierta(false);boton.current?.focus();}}
   document.addEventListener('pointerdown',fuera);document.addEventListener('keydown',teclado);
   return()=>{document.removeEventListener('pointerdown',fuera);document.removeEventListener('keydown',teclado);};
  },[abierta]);

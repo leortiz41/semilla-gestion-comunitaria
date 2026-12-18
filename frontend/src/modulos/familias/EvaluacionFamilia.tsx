@@ -1,3 +1,4 @@
+import {useModalTeclado} from '../../shared/componentes/modal-operativo/useModalTeclado';
 import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState, type FormEvent } from 'react';
 import IntegrantesFamilia from './IntegrantesFamilia';
@@ -112,6 +113,7 @@ export default function EvaluacionFamilia({
   const [mensaje, setMensaje] = useState('');
   const [cargando, setCargando] = useState(true);
   const [guardando, setGuardando] = useState(false);
+  const modal=useModalTeclado({ocupado:guardando,onCerrar});
   const [recarga, setRecarga] = useState(0);
   const [motivos, setMotivos] = useState<Record<string, string>>({});
 
@@ -204,17 +206,17 @@ export default function EvaluacionFamilia({
 
   return (
     <div className="familias-modal-fondo" role="presentation"
-      onMouseDown={(e) => { if (e.target === e.currentTarget) onCerrar(); }}>
-      <section className="familias-modal familias-modal--amplio" role="dialog" aria-modal="true"
+      onMouseDown={(e) => { if (e.target === e.currentTarget) modal.cerrar(); }}>
+      <section ref={modal.ref} tabIndex={-1} className="familias-modal familias-modal--amplio" role="dialog" aria-modal="true"
         aria-labelledby="perfil-familia-titulo">
         <header>
           <div>
             <span className="familias-tarjeta__etiqueta">Expediente familiar · {datosGenerales.codigo}</span>
             <h2 id="perfil-familia-titulo">{nombreFamilia}</h2>
           </div>
-          <div className="familias-acciones"><ImprimirFichaFamilia token={token} familiaId={familiaId} nombreFamilia={nombreFamilia} datosGenerales={datosGenerales}/><ImprimirExpedienteFamilia token={token} familiaId={familiaId} nombreFamilia={nombreFamilia} datosGenerales={datosGenerales}/><Boton variante="secundario" type="button" onClick={onCerrar}>Cerrar ×</Boton></div>
+          <div className="familias-acciones"><ImprimirFichaFamilia token={token} familiaId={familiaId} nombreFamilia={nombreFamilia} datosGenerales={datosGenerales}/><ImprimirExpedienteFamilia token={token} familiaId={familiaId} nombreFamilia={nombreFamilia} datosGenerales={datosGenerales}/><Boton variante="secundario" type="button" data-modal-foco aria-keyshortcuts="Escape" title="Cerrar (Esc)" onClick={modal.cerrar}>Cerrar ×</Boton></div>
         </header>
-        <nav className="familias-expediente-nav" aria-label="Secciones del expediente">{secciones.map(([id,titulo])=><Boton key={id} variante={seccion===id?'primario':'secundario'} aria-pressed={seccion===id} onClick={()=>setSeccion(id)}>{titulo}</Boton>)}</nav>
+        <nav className="familias-expediente-nav" aria-label="Secciones del expediente">{secciones.map(([id,titulo])=><Boton key={id} variante={seccion===id?'primario':'secundario'} aria-pressed={seccion===id} onClick={()=>{if(!modal.estaOcupado())setSeccion(id);}}>{titulo}</Boton>)}</nav>
         {seccion==='general'&&<section className="familias-expediente-general"><h3>Datos del hogar</h3><dl>
           <div><dt>Código</dt><dd>{datosGenerales.codigo}</dd></div><div><dt>Comunidad</dt><dd>{datosGenerales.comunidad}</dd></div>
           <div><dt>Casa</dt><dd>{datosGenerales.numeroCasa||'Sin asignar'}</dd></div><div><dt>Dirección</dt><dd>{datosGenerales.direccionReferencia||'Sin registrar'}</dd></div>

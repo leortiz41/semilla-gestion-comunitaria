@@ -94,7 +94,7 @@ export default function IntegrantesFamilia({token,familiaId,puedeGestionar,onAct
     catch(e){setError(e instanceof Error?e.message:'No fue posible asignar el referente.');}finally{setGuardando(false);}
   }
   const campo=(nombre:keyof Formulario,valor:string|boolean)=>setFormulario(actual=>actual?{...actual,[nombre]:valor}:null);
-  return <section className="familias-integrantes" aria-label="Integrantes del hogar">
+  return <section data-modal-ocupado={guardando} className="familias-integrantes" aria-label="Integrantes del hogar">
     <header><h3>Integrantes del hogar</h3>{puedeGestionar&&!formulario&&<Boton variante="primario" type="button" onClick={()=>{setFormulario({...nuevo});setEditando(null);setMensaje('');}}>+ Agregar integrante</Boton>}</header>
     <p className="familias-nota">Se registran todos los integrantes del hogar, independientemente de su parentesco. Los números de identidad se gestionarán únicamente mediante documentación privada.</p>
     {error&&<p role="alert" className="familias-error">{error}</p>}

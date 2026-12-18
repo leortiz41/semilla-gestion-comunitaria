@@ -106,3 +106,7 @@
     box-sizing: border-box;
   }
 }
+
+.fotos-avance__navegacion{display:flex;justify-content:center;align-items:center;gap:.75rem;flex-wrap:wrap}
+.fotos-avance__navegacion button{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:.5rem;padding:.45rem .8rem;cursor:pointer}
+.fotos-avance__navegacion button:disabled{opacity:.45;cursor:not-allowed}

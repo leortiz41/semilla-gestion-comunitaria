@@ -1,3 +1,4 @@
+import {useModalTeclado} from '../../shared/componentes/modal-operativo/useModalTeclado';
 import Boton from '../../shared/componentes/boton/Boton';
 import TarjetaIndicador from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
 import {ClipboardList,Clock3,BadgeCheck} from 'lucide-react';
@@ -48,6 +49,7 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar,solicit
  const [mensaje,setMensaje]=useState('');
  const [cargando,setCargando]=useState(true);
  const [guardando,setGuardando]=useState(false);
+ const modalProveedor=useModalTeclado({abierto:Boolean(formulario)&&puedeGestionar,ocupado:guardando,onCerrar:()=>setFormulario(null)});
  const [version,setVersion]=useState(0);
  useEffect(()=>{let activo=true;setCargando(true);setError('');
   Promise.all([
@@ -138,8 +140,8 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar,solicit
       {puedeGestionar&&<Boton variante="advertencia" type="button" onClick={()=>abrir(p)}>Editar ficha</Boton>}</article>)}
     {!cargando&&!proveedores.length&&<p>No existen proveedores registrados.</p>}</div>
   </>}
-  {formulario&&puedeGestionar&&<div className="pagos-modal-fondo" role="presentation" onMouseDown={e=>{if(e.currentTarget===e.target&&!guardando)setFormulario(null);}}>
-   <section className="pagos-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-proveedor">
+  {formulario&&puedeGestionar&&<div className="pagos-modal-fondo" role="presentation" onMouseDown={e=>{if(e.currentTarget===e.target)modalProveedor.cerrar();}}>
+   <section ref={modalProveedor.ref} tabIndex={-1} className="pagos-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-proveedor">
     <h2 id="titulo-proveedor">{editando?'Editar':'Registrar'} proveedor o contratista</h2>
     <form onSubmit={e=>void guardar(e)}>
      <label>Nombre comercial o completo *
@@ -201,7 +203,7 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar,solicit
         } as const)[k]}</small>
       </label>)}
      {editando&&<label><input type="checkbox" checked={formulario.activo} onChange={e=>setFormulario({...formulario,activo:e.target.checked})}/> Activo</label>}
-     <footer><Boton variante="secundario" type="button" disabled={guardando} onClick={()=>setFormulario(null)}>Cancelar</Boton>
+     <footer><Boton variante="secundario" type="button" disabled={guardando} onClick={modalProveedor.cerrar}>Cancelar</Boton>
       <Boton variante="primario" type="submit" disabled={guardando||nuevoTipo}>{guardando?'Guardando…':'Guardar'}</Boton></footer>
     </form>
    </section>
