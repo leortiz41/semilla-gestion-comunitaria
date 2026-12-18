@@ -1,4 +1,4 @@
-import Boton from '../../shared/componentes/Boton';
+import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState, type FormEvent } from 'react';
 const API=import.meta.env.VITE_API_URL||'http://localhost:3000/api';
 type Integrante={id:string;primerNombre:string;segundoNombre:string|null;primerApellido:string;segundoApellido:string|null;parentesco:string|null;esJefeHogar:boolean;fechaNacimiento:string|null;ocupacion:string|null;fechaSalida:string|null;parentescoId:string|null;asisteEscuela:boolean|null;gradoEstudioId:string|null;gradoEstudio:string|null;nivelEstudio:string|null};

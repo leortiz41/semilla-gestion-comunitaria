@@ -1,5 +1,5 @@
-import Boton from '../../shared/componentes/Boton';
-import TarjetaIndicador, {type TonoIndicador} from '../../componentes/TarjetaIndicador';
+import Boton from '../../shared/componentes/boton/Boton';
+import TarjetaIndicador, {type TonoIndicador} from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
 import {MapPin,Users,CheckCircle,FolderOpen,ClipboardCheck,Wallet,Camera,Folder} from 'lucide-react';
 import WidgetNotificacionesInternas from './componentes/WidgetNotificacionesInternas';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';

@@ -1,4 +1,4 @@
-import Boton from './Boton';
+import Boton from '../boton/Boton';
 import {X} from 'lucide-react';
 import './modalOperativo.css';
 import {useEffect,useId,useRef,type ReactNode} from 'react';

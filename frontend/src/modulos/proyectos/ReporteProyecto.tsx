@@ -1,4 +1,4 @@
-import Boton from '../../shared/componentes/Boton';
+import Boton from '../../shared/componentes/boton/Boton';
 import type { ActividadProyecto } from '../../lib/api';
 
 const celda = (valor: string | number | null | undefined) => {

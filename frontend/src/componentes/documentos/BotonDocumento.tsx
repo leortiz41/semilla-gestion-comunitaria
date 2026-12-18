@@ -1,4 +1,4 @@
-import Boton from '../../shared/componentes/Boton';
+import Boton from '../../shared/componentes/boton/Boton';
 import {useImpresion} from './useImpresion';
 import PortadaInforme,{type Portada} from './PortadaInforme';
 import type {Captura} from './vistaImpresion';

@@ -2,8 +2,8 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const leer = ruta => readFileSync(new URL(ruta, import.meta.url), 'utf8');
-const boton = leer('../src/shared/componentes/Boton.tsx');
-const css = leer('../src/shared/componentes/boton.css');
+const boton = leer('../src/shared/componentes/boton/Boton.tsx');
+const css = leer('../src/shared/componentes/boton/boton.css');
 test('boton compartido conserva tipo seguro y bloqueo durante carga', () => {
   assert.match(boton, /type='button'/);
   assert.match(boton, /disabled=\{disabled\|\|ocupado\}/);

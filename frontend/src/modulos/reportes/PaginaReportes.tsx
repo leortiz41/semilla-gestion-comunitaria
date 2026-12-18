@@ -1,4 +1,4 @@
-import Boton from '../../shared/componentes/Boton';
+import Boton from '../../shared/componentes/boton/Boton';
 import InformeFinancieroPDF,{CifrasFinancierasPDF} from './InformeFinancieroPDF';
 import PanelFinanciero from './PanelFinanciero';
 import PanelFiltrosReporte from './PanelFiltrosReporte';

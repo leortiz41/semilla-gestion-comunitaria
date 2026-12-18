@@ -1,4 +1,4 @@
-import Boton from '../../shared/componentes/Boton';
+import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Check, RefreshCw, Plus, LayoutGrid, CheckCircle, List } from 'lucide-react';
 import {
@@ -9,7 +9,7 @@ import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/roles.css';
 import '../donantes/donantes.css';
 import TablaProyectos from './componentes/TablaProyectos';
-import ModalOperativo from '../../shared/componentes/ModalOperativo';
+import ModalOperativo from '../../shared/componentes/modal-operativo/ModalOperativo';
 import ActividadesProyecto from './ActividadesProyecto';
 import FotografiasAvance from '../../componentes/evidencias/FotografiasAvance';
 import '../../estilos/modulos/proyectos/centroRevision.css';

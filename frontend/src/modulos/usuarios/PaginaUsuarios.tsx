@@ -1,4 +1,4 @@
-import Boton from '../../shared/componentes/Boton';
+import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState } from 'react';
 import PanelAccesoDonantes from './PanelAccesoDonantes';
 import PanelCuentasOrganizacion from './PanelCuentasOrganizacion';

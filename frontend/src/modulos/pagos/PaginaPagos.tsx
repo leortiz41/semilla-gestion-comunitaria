@@ -1,5 +1,5 @@
-import Boton from '../../shared/componentes/Boton';
-import TarjetaIndicador from '../../componentes/TarjetaIndicador';
+import Boton from '../../shared/componentes/boton/Boton';
+import TarjetaIndicador from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
 import {ClipboardList,Clock3,BadgeCheck} from 'lucide-react';
 import HistorialPagos from './componentes/HistorialPagos';
 import ModalFinanciero from './componentes/ModalFinanciero';

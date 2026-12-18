@@ -1,4 +1,4 @@
-import Boton from '../../shared/componentes/Boton';
+import Boton from '../../shared/componentes/boton/Boton';
 import PlanBrigada, { type ComunidadBrigada, type ProyectoBrigada } from './PlanBrigada';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {

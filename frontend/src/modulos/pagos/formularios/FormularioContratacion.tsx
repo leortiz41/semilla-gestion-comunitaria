@@ -1,4 +1,4 @@
-import Boton from '../../../shared/componentes/Boton';
+import Boton from '../../../shared/componentes/boton/Boton';
 import SelectorBuscable from '../SelectorBuscable';
 import type {useFlujoPagos} from '../hooks/useFlujoPagos';
 

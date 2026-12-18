@@ -1,4 +1,4 @@
-import Boton from '../../shared/componentes/Boton';
+import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState, type FormEvent } from 'react';
 import '../../estilos/modulos/proyectos/brigadas-recursos.css';
 import {

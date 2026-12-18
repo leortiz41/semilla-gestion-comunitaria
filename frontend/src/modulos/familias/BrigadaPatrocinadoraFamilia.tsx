@@ -1,4 +1,4 @@
-import Boton from '../../shared/componentes/Boton';
+import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState } from 'react';
 const API=import.meta.env.VITE_API_URL||'http://localhost:3000/api';
 type Brigada={id:string;donante:string;lider:string;asignada:boolean};

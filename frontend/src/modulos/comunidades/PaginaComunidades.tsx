@@ -1,5 +1,5 @@
-import Boton from '../../shared/componentes/Boton';
-import TarjetaIndicador,{type TonoIndicador} from '../../componentes/TarjetaIndicador';
+import Boton from '../../shared/componentes/boton/Boton';
+import TarjetaIndicador,{type TonoIndicador} from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/comunidades/comunidades.css';

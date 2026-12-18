@@ -1,4 +1,4 @@
-import TarjetaIndicador from '../../../componentes/TarjetaIndicador';
+import TarjetaIndicador from '../../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
 import {ClipboardList,Clock3,BadgeCheck} from 'lucide-react';
 import ModalFinanciero from './ModalFinanciero';
 import BotonAccion from './BotonAccion';

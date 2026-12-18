@@ -1,1 +1,1 @@
-export {default} from '../../../shared/componentes/ModalOperativo';
+export {default} from '../../../shared/componentes/modal-operativo/ModalOperativo';

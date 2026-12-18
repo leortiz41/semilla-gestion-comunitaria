@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import '../estilos/componentes/tarjetaIndicador.css';
+import './tarjetaIndicador.css';
 
 export type TonoIndicador = 'naranja'|'verde'|'azul'|'marron';
 export default function TarjetaIndicador({etiqueta,valor,detalle,tono='verde',icono,negativo=false,children}:{

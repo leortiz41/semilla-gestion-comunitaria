@@ -1,4 +1,4 @@
-import Boton from '../../shared/componentes/Boton';
+import Boton from '../../shared/componentes/boton/Boton';
 import { descargarArchivo } from './archivoReporte';
 import {useRegistrarInforme} from './SesionReportes';
 import { useState } from 'react';

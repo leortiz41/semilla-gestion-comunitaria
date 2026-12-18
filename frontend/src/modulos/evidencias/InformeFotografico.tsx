@@ -1,4 +1,4 @@
-import Boton from '../../shared/componentes/Boton';
+import Boton from '../../shared/componentes/boton/Boton';
 import {RefreshCw, X, Camera, LoaderCircle} from 'lucide-react';
 import './informeFotografico.css';
 import {useEffect,useState} from 'react';

@@ -1,4 +1,4 @@
-import Boton from '../../../shared/componentes/Boton';
+import Boton from '../../../shared/componentes/boton/Boton';
 import {useState,useRef} from 'react';
 import type {Abono} from '../tipos/pagos.types';
 import {dinero} from '../utilidades/formatoFinanciero';

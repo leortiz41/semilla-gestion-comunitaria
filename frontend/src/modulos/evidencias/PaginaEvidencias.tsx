@@ -1,4 +1,4 @@
-import Boton from '../../shared/componentes/Boton';
+import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Archive, BadgeCheck, Camera, ChevronRight, ClipboardCheck, Clock3,
@@ -9,7 +9,7 @@ import {
   obtenerActividadesProyecto, obtenerIndiceFotografias,
   type ActividadProyecto, type AvanceConFotografias,
 } from '../../lib/api';
-import TarjetaIndicador from '../../componentes/TarjetaIndicador';
+import TarjetaIndicador from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
 import FotografiasAvance from '../../componentes/evidencias/FotografiasAvance';
 import InformeFotografico from './InformeFotografico';
 import BotonDocumento from '../../componentes/documentos/BotonDocumento';

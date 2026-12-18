@@ -1,5 +1,5 @@
-import Boton from '../../shared/componentes/Boton';
-import TarjetaIndicador from '../../componentes/TarjetaIndicador';
+import Boton from '../../shared/componentes/boton/Boton';
+import TarjetaIndicador from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
 import {Users,ClipboardCheck,MapPin} from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import EvaluacionFamilia from './EvaluacionFamilia';

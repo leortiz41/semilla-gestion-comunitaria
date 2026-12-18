@@ -1,5 +1,5 @@
-import Boton from '../../shared/componentes/Boton';
-import TarjetaIndicador from '../../componentes/TarjetaIndicador';
+import Boton from '../../shared/componentes/boton/Boton';
+import TarjetaIndicador from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
 import {ClipboardList,CalendarDays,Clock3,Users} from 'lucide-react';
 import {useState} from 'react';
 import '../../estilos/modulos/paginaModuloBase.css';

@@ -1,4 +1,4 @@
-import Boton from '../../shared/componentes/Boton';
+import Boton from '../../shared/componentes/boton/Boton';
 import { LayoutDashboard, CalendarDays, Users, ClipboardList, ChartNoAxesCombined } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import FotografiasAvance from '../../componentes/evidencias/FotografiasAvance';

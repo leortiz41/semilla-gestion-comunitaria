@@ -97,6 +97,7 @@ frontend/src/
 **Reglas de dependencia del frontend:**
 
 - `app` compone módulos; una funcionalidad depende de `shared` y de sus propios archivos.
+- Los controles reutilizables de interfaz en `frontend/src/shared/componentes/` se agrupan por componente (carpeta en kebab-case con el componente y sus estilos locales), sin depender de módulos de negocio ni mantener copias en carpetas antiguas.
 - Módulos distintos se integran mediante API pública tipada, hooks públicos o estado de aplicación, no mediante importaciones arbitrarias de componentes internos.
 - `shared/components` no importa funciones del negocio de Proyectos, Donantes, etc.
 - `shared/api/httpClient.ts` centraliza URL base, serialización, autenticación/renovación de sesión, errores HTTP y política de reintentos segura. Cada feature conserva endpoints, tipos y adaptadores propios.

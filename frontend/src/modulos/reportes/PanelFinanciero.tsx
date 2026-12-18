@@ -1,4 +1,4 @@
-import TarjetaIndicador,{type TonoIndicador} from '../../componentes/TarjetaIndicador';
+import TarjetaIndicador,{type TonoIndicador} from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
 import {Wallet,ClipboardCheck,Banknote,Landmark,Clock,ChartNoAxesCombined} from 'lucide-react';
 import {formatoFinanciero,resumenFinanciero} from './resumenFinanciero';
 export default function PanelFinanciero({filas,moneda,indicadores}:{filas:string[][];moneda:string;indicadores:{etiqueta:string;valor:number}[]}){
