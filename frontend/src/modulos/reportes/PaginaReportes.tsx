@@ -1,3 +1,4 @@
+import { useFiltrosReporte } from './useFiltrosReporte';
 import { exportar } from './archivoReporte';
 import {estadoCartera,formatoMonto,resumirCartera} from './cartera';
 import {catalogo,consultar,type Id,type Informe,type Fila} from './consultarReporte';
@@ -18,10 +19,6 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
  const [id,setId]=useState<Id|null>(opciones[0]?.id??null);
  const [resultado,setResultado]=useState<{id:Id;token:string;informe:Informe}|null>(null);
  const [error,setError]=useState('');
- const [busqueda,setBusqueda]=useState('');
- const [filtros,setFiltros]=useState<Record<string,string>>({});
- const [desde,setDesde]=useState(''),[hasta,setHasta]=useState('');
- const [pagina,setPagina]=useState(1);
  const [revision,setRevision]=useState(0);
  const autorizado=opciones.some(c=>c.id===id);
  useEffect(()=>{let activo=true;setResultado(null);setError('');
@@ -29,15 +26,7 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
   return()=>{activo=false;};
  },[id,token,revision,autorizado]);
  const informe=autorizado&&resultado?.id===id&&resultado.token===token?resultado.informe:null;
- const columnasFiltro=useMemo(()=>informe?.columnas.map((nombre,i)=>({nombre,i})).filter(c=>['Proyecto','Comunidad','Tipo','Estado','Zona','Municipio','Departamento','Revisión','Actividad'].includes(c.nombre))??[],[informe]);
- const valoresFiltro=useMemo(()=>columnasFiltro.map(c=>({...c,valores:[...new Set(informe?.filas.map(f=>f[c.i]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'))})),[informe,columnasFiltro]);
- const periodoValido=!desde||!hasta||desde<=hasta;
- const indices=useMemo(()=>{if(!informe||!periodoValido)return [];const fecha=informe.columnas.indexOf('Fecha');return informe.filas.flatMap((f,i)=>{const texto=f.some(c=>c.toLocaleLowerCase('es-HN').includes(busqueda.trim().toLocaleLowerCase('es-HN')));const coincide=Object.entries(filtros).every(([k,v])=>!v||f[informe.columnas.indexOf(k)]===v);const dia=fecha>=0?f[fecha].slice(0,10):'';return texto&&coincide&&(fecha<0||((!desde||dia>=desde)&&(!hasta||dia<=hasta)))?[i]:[];});},[informe,busqueda,filtros,desde,hasta,periodoValido]);
- const filas=useMemo(()=>indices.map(i=>informe!.filas[i]),[indices,informe]);
- const avances=useMemo(()=>informe?.avances?indices.map(i=>informe.avances![i]):[],[informe,indices]);
- const resumenFiltros=[busqueda.trim()&&'Búsqueda: '+busqueda.trim(),...Object.entries(filtros).filter(([,v])=>v).map(([k,v])=>k+': '+v),desde&&'Desde: '+desde,hasta&&'Hasta: '+hasta].filter(Boolean).join(' · ')||'Sin filtros';
- const periodo=desde||hasta?(desde||'Inicio')+' a '+(hasta||'la fecha'):'Corte al '+new Date().toLocaleDateString('es-HN');
- function limpiar(){setBusqueda('');setFiltros({});setDesde('');setHasta('');setPagina(1);}
+ const {busqueda,setBusqueda,filtros,setFiltros,desde,setDesde,hasta,setHasta,pagina,setPagina,valoresFiltro,periodoValido,indices,filas,avances,resumenFiltros,periodo,limpiar}=useFiltrosReporte(informe);
  const cartera=useMemo(()=>resumirCartera(informe?.proyectos?indices.map(i=>informe.proyectos![i]):[]),[informe,indices]);
  const indicadores=useMemo(()=>{
   if(!informe)return [];
