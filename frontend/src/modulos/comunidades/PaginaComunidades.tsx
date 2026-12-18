@@ -1,3 +1,4 @@
+import {useRef} from 'react';
 import Boton from '../../shared/componentes/boton/Boton';
 import TarjetaIndicador,{type TonoIndicador} from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -18,6 +19,7 @@ import PaginaZonas from './PaginaZonas';
 
 interface PropiedadesPaginaComunidades {
   subseccion: SubseccionComunidades;
+  comunidadInicial?:string;
   tokenAcceso: string;
   alCambiarSubseccion: (subseccion: SubseccionComunidades) => void;
 }
@@ -36,7 +38,8 @@ function obtenerEstadoEfectivo(comunidad: ComunidadResumen) {
   return 'activa';
 }
 
-function PaginaComunidades({ subseccion, tokenAcceso, alCambiarSubseccion }: PropiedadesPaginaComunidades) {
+function PaginaComunidades({ subseccion, tokenAcceso, alCambiarSubseccion, comunidadInicial }: PropiedadesPaginaComunidades) {
+  const destinoPendiente=useRef(comunidadInicial);
   const [comunidades, setComunidades] = useState<ComunidadResumen[]>([]);
   const [zonas, setZonas] = useState<ZonaResumen[]>([]);
   const [busqueda, setBusqueda] = useState('');
@@ -60,6 +63,7 @@ function PaginaComunidades({ subseccion, tokenAcceso, alCambiarSubseccion }: Pro
       ]);
 
       setComunidades(respuestaComunidades.comunidades);
+      if(destinoPendiente.current){const encontrada=respuestaComunidades.comunidades.find(c=>c.id===destinoPendiente.current);destinoPendiente.current=undefined;if(encontrada)setComunidadExpediente(encontrada);else setMensaje('La comunidad seleccionada ya no está disponible.');}
       setZonas(respuestaZonas.zonas);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No fue posible actualizar la información territorial.');

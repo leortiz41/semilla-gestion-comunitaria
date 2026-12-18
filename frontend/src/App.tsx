@@ -1,3 +1,6 @@
+import BuscadorGlobal from './componentes/estructura/buscador-global/BuscadorGlobal';
+import type {OpcionBusqueda} from './componentes/estructura/buscador-global/busquedaGlobal';
+import {opcionesVisibles} from './tipos/opcionesNavegacion';
 import {SesionReportes} from './modulos/reportes/SesionReportes';
 import {IdentidadDocumentalProvider} from './contextos/IdentidadDocumental';
 import NotificacionesProvider from './contextos/NotificacionesProvider';
@@ -107,10 +110,13 @@ function rutaPermitida(usuario: UsuarioSesion): SeccionAdministrativa {
 
 function App() {
   const [vista, setVista] = useState<Vista>(() => window.location.pathname.replace(/\/+$/, '') === '/inicio' ? 'inicio' : 'login');
-  const [{seccion: seccionAdministrativa, destinoProyecto, solicitudId, apertura}, navegar] = useState<{
+  const [{seccion: seccionAdministrativa, destinoProyecto, solicitudId, familiaInicial, comunidadInicial, donanteInicial, apertura}, navegar] = useState<{
     seccion: SeccionAdministrativa;
     destinoProyecto?: DestinoProyecto;
     solicitudId?: string;
+    familiaInicial?:{id:string;codigo:string};
+    comunidadInicial?:string;
+    donanteInicial?:string;
     apertura: number;
   }>({seccion: 'dashboard', apertura: 0});
   function setSeccionAdministrativa(seccion: SeccionAdministrativa) {
@@ -321,6 +327,28 @@ function App() {
     ? 'proyectos'
     : seccionAdministrativa;
 
+  const modulosBusqueda=usuario?opcionesVisibles({esDonante,esSuperadministrador,puedeGestionarDonantes:Boolean(puedeGestionarDonantes),puedeVerReportes:usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR'),permisos:usuario.permisos}).filter(m=>
+    (m.clave!=='familias'||(usuario.permisos.includes('comunidades.ver')&&usuario.roles.some(r=>['ADMINISTRADOR','COORDINADOR','CAMPO'].includes(r))))&&
+    (m.clave!=='configuracion'||usuario.roles.includes('ADMINISTRADOR'))):[];
+  function elegirBusqueda(opcion:OpcionBusqueda){
+    const seccion=opcion.tipo==='modulo'?opcion.seccion:opcion.tipo;
+    if(!modulosBusqueda.some(m=>m.clave===seccion))return;
+    if(opcion.tipo==='modulo'){
+      if(seccion==='comunidades')setSubseccionComunidades('listado');
+      setSeccionAdministrativa(seccion);
+    }else{
+      if(esDonante||esSuperadministrador)return;
+      if(opcion.tipo==='proyectos'){abrirProyectoDesdeAviso({proyectoId:opcion.id,proyecto:opcion.titulo,comunidad:opcion.detalle,actividadId:null,actividad:null});return;}
+      if(opcion.tipo==='pagos'){abrirSolicitudDesdeAviso(opcion.id);return;}
+      if(opcion.tipo==='comunidades')setSubseccionComunidades('listado');
+      navegar(a=>({seccion,apertura:a.apertura+1,
+        ...(opcion.tipo==='familias'&&opcion.codigo?{familiaInicial:{id:opcion.id,codigo:opcion.codigo}}:{}),
+        ...(opcion.tipo==='comunidades'?{comunidadInicial:opcion.id}:{}),
+        ...(opcion.tipo==='donantes'?{donanteInicial:opcion.id}:{})}));
+    }
+    window.scrollTo({top:0,behavior:'auto'});
+  }
+
   // Sin sesión la URL conserva el destino solicitado; nunca renderiza datos privados.
   useEffect(() => {
     if (vista !== 'sesion' || !usuario) return;
@@ -335,7 +363,7 @@ function App() {
         if (!accessToken) return null;
 
         return (
-          <PaginaComunidades
+          <PaginaComunidades key={apertura} comunidadInicial={comunidadInicial}
             subseccion={subseccionComunidades}
             tokenAcceso={accessToken}
             alCambiarSubseccion={setSubseccionComunidades}
@@ -343,7 +371,7 @@ function App() {
         );
       case 'familias':
         return !esDonante && usuario && accessToken && usuario.permisos.includes('comunidades.ver')
-          ? <PaginaFamilias token={accessToken}
+          ? <PaginaFamilias key={apertura} familiaInicial={familiaInicial} token={accessToken}
               puedeGestionar={usuario.roles.some((rol) => rol === 'ADMINISTRADOR' || rol === 'COORDINADOR') &&
                 usuario.permisos.includes('comunidades.gestionar')} /> : null;
       case 'proyectos':
@@ -378,7 +406,7 @@ function App() {
               puedeSolicitar={usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR'||r==='CAMPO')}
               puedeGestionar={usuario.permisos.includes('pagos.gestionar') && usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR')} /> : null;
       case 'donantes':
-        return puedeGestionarDonantes && accessToken ? <PaginaDonantes token={accessToken} /> : null;
+        return puedeGestionarDonantes && accessToken ? <PaginaDonantes key={apertura} donanteInicial={donanteInicial} token={accessToken} /> : null;
       case 'plataforma':
         return esSuperadministrador && accessToken ? <PaginaPlataforma token={accessToken} /> : null;
       case 'usuarios':
@@ -583,6 +611,7 @@ function App() {
           )}
           encabezado={(
             <EncabezadoAdministrativo
+              buscador={accessToken&&!usuario.debeCambiarContrasena?<BuscadorGlobal key={usuario.organizacion.id+':'+usuario.id} token={accessToken} modulos={modulosBusqueda} buscarRegistros={!esDonante&&!esSuperadministrador} onElegir={elegirBusqueda}/>:undefined}
               correoUsuario={usuario.email}
               token={esSuperadministrador?null:accessToken}
               identidad={usuario.organizacion.id+':'+usuario.id}

@@ -1,3 +1,4 @@
+import {busquedaRouter} from './modules/busqueda/busqueda.routes.js';
 import 'dotenv/config';
 import { registrarErrorHTTP } from './infrastructure/observability/sentry.js';
 import express from 'express';
@@ -69,6 +70,7 @@ app.use('/api/notificaciones/internas', crearRouterInternas(databasePool));
 app.use('/api/notificaciones/administracion', crearRouterAdministracionNotificaciones(databasePool));
 app.use('/api/notificaciones', crearRouterVinculaciones(databasePool,enviarTelegram));
 app.use('/api/inicializacion-superadministrador', inicializacionSuperadministradorRouter);
+app.use('/api/busqueda',busquedaRouter);
 app.use('/api/comunidades', comunidadesRouter);
 app.use('/api/familias/viviendas', asignacionViviendasRouter);
 app.use('/api/familias', asignacionesFamiliasRouter);

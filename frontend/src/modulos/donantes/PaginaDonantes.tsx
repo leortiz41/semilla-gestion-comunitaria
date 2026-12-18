@@ -14,7 +14,8 @@ type Brigada = FichaDonante['brigadas'][number];
 type VentanaBrigada = { tipo: 'alta'; fichaId: string; brigada?: Brigada } |
   { tipo: 'detalle'; brigada: Brigada; donante: string };
 
-export default function PaginaDonantes({ token }: { token: string }) {
+export default function PaginaDonantes({ token,donanteInicial }: { token: string;donanteInicial?:string }) {
+  const [donanteSeleccionado,setDonanteSeleccionado]=useState(donanteInicial);
   const [fichas, setFichas] = useState<FichaDonante[]>([]);
   const [proyectos, setProyectos] = useState<ProyectoBrigada[]>([]);
   const [zonas, setZonas] = useState<{ id: string; nombre: string }[]>([]);
@@ -128,7 +129,9 @@ export default function PaginaDonantes({ token }: { token: string }) {
           <Boton variante="primario" type="submit">Registrar donante</Boton>
         </fieldset>
       </form>
-      {fichas.map((ficha) => {
+      {donanteSeleccionado&&<div className="brigadas-encabezado"><span>Donante seleccionado desde la búsqueda</span><Boton onClick={()=>setDonanteSeleccionado(undefined)}>Ver todos los donantes</Boton></div>}
+      {!cargando&&donanteSeleccionado&&!fichas.some(f=>f.id===donanteSeleccionado)&&<p role="status">El donante seleccionado ya no está disponible.</p>}
+      {fichas.filter(f=>!donanteSeleccionado||f.id===donanteSeleccionado).map((ficha) => {
         const pagina = paginas[ficha.id] ?? 0;
         const total = Math.ceil(ficha.brigadas.length / tarjetasPorPagina);
         const inicio = pagina * tarjetasPorPagina;

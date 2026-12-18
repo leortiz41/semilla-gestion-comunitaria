@@ -58,20 +58,20 @@ async function solicitar<T>(ruta: string, token: string, opciones: RequestInit =
 }
 
 export default function PaginaFamilias({
-  token, puedeGestionar,
-}: { token: string; puedeGestionar: boolean }) {
+  token, puedeGestionar, familiaInicial,
+}: { token: string; puedeGestionar: boolean; familiaInicial?:{id:string;codigo:string} }) {
   const [familias, setFamilias] = useState<Familia[]>([]);
   const [comunidades, setComunidades] = useState<Comunidad[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
-  const [busqueda, setBusqueda] = useState('');
-  const [campo,setCampo]=useState('todos');
+  const [busqueda, setBusqueda] = useState(familiaInicial?.codigo??'');
+  const [campo,setCampo]=useState(familiaInicial?'codigo':'todos');
   const [pagina,setPagina]=useState(1);
   const [resumen,setResumen]=useState({total:0,activas:0,evaluadas:0,comunidades:0,limite:24});
   const [referente,setReferente]=useState({...referenteVacio});
   const [comunidad, setComunidad] = useState('');
-  const [estado, setEstado] = useState<'activas' | 'inactivas' | 'todas'>('activas');
+  const [estado, setEstado] = useState<'activas' | 'inactivas' | 'todas'>(familiaInicial?'todas':'activas');
   const [formulario, setFormulario] = useState<DatosFamilia | null>(null);
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [guardando, setGuardando] = useState(false);
@@ -96,12 +96,21 @@ export default function PaginaFamilias({
     const espera=setTimeout(()=>{
       const params=parametrosBusquedaFamilias({q:busqueda,campo,estado,comunidadId:comunidad,pagina});
       solicitar<{familias:Familia[];total:number;activas:number;evaluadas:number;comunidades:number;limite:number}>(`/buscar?${params}`,token)
-      .then(r=>{if(!vigente)return;setFamilias(r.familias);setResumen(r);if(pagina>1&&!r.familias.length)setPagina(1);})
+      .then(r=>{if(!vigente)return;setFamilias(r.familias);setResumen(r);
+        if(pagina>1&&!r.familias.length)setPagina(1);})
       .catch((e:Error)=>{if(vigente){setError(e.message);setFamilias([]);}})
       .finally(()=>{if(vigente)setCargando(false);});
     },200);
     return ()=>{vigente=false;clearTimeout(espera);};
   },[token,recarga,busqueda,campo,estado,comunidad,pagina]);
+  useEffect(()=>{
+    if(!familiaInicial?.id)return;
+    const control=new AbortController();
+    solicitar<{familia:Familia}>(`/${encodeURIComponent(familiaInicial.id)}`,token,{signal:control.signal})
+      .then(r=>{if(!control.signal.aborted)setFamiliaPerfil(r.familia);})
+      .catch(()=>{if(!control.signal.aborted)setMensaje('La familia seleccionada ya no está disponible.');});
+    return ()=>control.abort();
+  },[familiaInicial?.id,token]);
   const visibles=cargando?[]:familias;
 
   function abrir(familia?: Familia) {

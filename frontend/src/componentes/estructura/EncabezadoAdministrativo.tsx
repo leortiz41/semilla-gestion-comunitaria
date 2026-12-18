@@ -1,9 +1,11 @@
+import type {ReactNode} from 'react';
 import CampanaNotificaciones from './CampanaNotificaciones';
 import type { DestinoProyecto } from '../../lib/api';
 import '../../estilos/estructura/encabezadoAdministrativo.css';
 
 interface PropiedadesEncabezadoAdministrativo {
   correoUsuario: string;
+  buscador?:ReactNode;
   token?: string|null;
   identidad?: string;
   alAbrirPagos?: (solicitudId: string) => void;
@@ -15,7 +17,7 @@ interface PropiedadesEncabezadoAdministrativo {
 }
 
 function EncabezadoAdministrativo({
-  correoUsuario,token,identidad,alAbrirPagos,alAbrirProyectos,
+  correoUsuario,buscador,token,identidad,alAbrirPagos,alAbrirProyectos,
   procesando = false,
   alAbrirPerfil,alAbrirNotificaciones,
   alCerrarSesion,
@@ -28,6 +30,7 @@ function EncabezadoAdministrativo({
       </div>
 
       <div className="encabezado-administrativo__acciones">
+        {buscador}
         {token&&<CampanaNotificaciones key={identidad} token={token} alAbrirPagos={alAbrirPagos} alAbrirProyectos={alAbrirProyectos} alAbrirCentro={alAbrirNotificaciones}/>}
         <button
           className="encabezado-administrativo__usuario"
