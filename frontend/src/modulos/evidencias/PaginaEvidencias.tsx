@@ -8,6 +8,7 @@ import {
   obtenerActividadesProyecto, obtenerIndiceFotografias,
   type ActividadProyecto, type AvanceConFotografias,
 } from '../../lib/api';
+import TarjetaIndicador from '../../componentes/TarjetaIndicador';
 import FotografiasAvance from '../../componentes/evidencias/FotografiasAvance';
 import InformeFotografico from './InformeFotografico';
 import BotonDocumento from '../../componentes/documentos/BotonDocumento';
@@ -157,26 +158,11 @@ export default function PaginaEvidencias({
         </button>
       </nav>
       <div className="evidencias-centro__indicadores" aria-label="Resumen de evidencias de la vista seleccionada">
-        <div className="evidencias-centro__indicador">
-          <FolderOpen size={19} aria-hidden="true" />
-          <div><strong>{enVista.length}</strong><span>Avances en esta vista</span></div>
-        </div>
-        <div className="evidencias-centro__indicador">
-          <Camera size={19} aria-hidden="true" />
-          <div><strong>{fotosTotal}</strong><span>Fotografías de respaldo</span></div>
-        </div>
-        <div className="evidencias-centro__indicador">
-          <BadgeCheck size={19} aria-hidden="true" />
-          <div><strong>{validados.length}</strong><span>Avances validados</span></div>
-        </div>
-        <div className="evidencias-centro__indicador evidencias-centro__indicador--atencion">
-          <TriangleAlert size={19} aria-hidden="true" />
-          <div><strong>{sinRespaldo.length}</strong><span>Sin fotografías</span></div>
-        </div>
-        <div className="evidencias-centro__indicador">
-          <Clock3 size={19} aria-hidden="true" />
-          <div><strong>{porRevisar.length}</strong><span>En revisión</span></div>
-        </div>
+        <TarjetaIndicador etiqueta="Avances en esta vista" valor={enVista.length} icono={<FolderOpen size={19}/>} tono="naranja"/>
+        <TarjetaIndicador etiqueta="Fotografías de respaldo" valor={fotosTotal} icono={<Camera size={19}/>} tono="azul"/>
+        <TarjetaIndicador etiqueta="Avances validados" valor={validados.length} icono={<BadgeCheck size={19}/>} tono="verde"/>
+        <TarjetaIndicador etiqueta="Sin fotografías" valor={sinRespaldo.length} icono={<TriangleAlert size={19}/>} tono="naranja"/>
+        <TarjetaIndicador etiqueta="En revisión" valor={porRevisar.length} icono={<Clock3 size={19}/>} tono="marron"/>
       </div>
       <p className="evidencias-centro__aclaracion">
         Los indicadores corresponden a avances de la pestaña seleccionada, no a proyectos completos.
