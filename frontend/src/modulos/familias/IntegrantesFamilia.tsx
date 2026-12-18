@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import { useEffect, useState, type FormEvent } from 'react';
 const API=import.meta.env.VITE_API_URL||'http://localhost:3000/api';
 type Integrante={id:string;primerNombre:string;segundoNombre:string|null;primerApellido:string;segundoApellido:string|null;parentesco:string|null;esJefeHogar:boolean;fechaNacimiento:string|null;ocupacion:string|null;fechaSalida:string|null;parentescoId:string|null;asisteEscuela:boolean|null;gradoEstudioId:string|null;gradoEstudio:string|null;nivelEstudio:string|null};
@@ -86,7 +87,7 @@ export default function IntegrantesFamilia({token,familiaId,puedeGestionar,onAct
   }
   const campo=(nombre:keyof Formulario,valor:string|boolean)=>setFormulario(actual=>actual?{...actual,[nombre]:valor}:null);
   return <section className="familias-integrantes" aria-label="Integrantes del hogar">
-    <header><h3>Integrantes del hogar</h3>{puedeGestionar&&!formulario&&<button type="button" onClick={()=>{setFormulario({...nuevo});setEditando(null);setMensaje('');}}>+ Agregar integrante</button>}</header>
+    <header><h3>Integrantes del hogar</h3>{puedeGestionar&&!formulario&&<Boton variante="primario" type="button" onClick={()=>{setFormulario({...nuevo});setEditando(null);setMensaje('');}}>+ Agregar integrante</Boton>}</header>
     <p className="familias-nota">Se registran todos los integrantes del hogar, independientemente de su parentesco. Los números de identidad se gestionarán únicamente mediante documentación privada.</p>
     {error&&<p role="alert" className="familias-error">{error}</p>}
     {mensaje&&<p role="status" className="familias-aviso">{mensaje}</p>}
@@ -101,8 +102,8 @@ export default function IntegrantesFamilia({token,familiaId,puedeGestionar,onAct
         p.asisteEscuela?(`Asiste · ${p.nivelEstudio||''} ${p.gradoEstudio||'Grado no definido'}`):'No asiste'}</p>
       {p.fechaSalida?<span className="familias-estado">Salida del hogar: {p.fechaSalida} (historial conservado)</span>:puedeGestionar&&
         <div className="familias-acciones">
-          <button type="button" disabled={guardando} onClick={()=>abrirEditar(p)}>Editar integrante</button>
-          <button type="button" disabled={guardando} onClick={()=>void salida(p.id)}>Dar de baja del hogar</button>
+          <Boton variante="advertencia" type="button" disabled={guardando} onClick={()=>abrirEditar(p)}>Editar integrante</Boton>
+          <Boton variante="destructivo" type="button" disabled={guardando} onClick={()=>void salida(p.id)}>Dar de baja del hogar</Boton>
         </div>}
     </article>)}</div>
     {formulario&&<form className="familias-evaluacion" onSubmit={(e)=>void guardar(e)}>
@@ -138,18 +139,18 @@ export default function IntegrantesFamilia({token,familiaId,puedeGestionar,onAct
           onChange={e=>campo('esJefeHogar',e.target.checked)}/> Responsable del hogar</label>
       </div>
       {formulario.asisteEscuela==='si'&&<div>
-        <button type="button" disabled={guardando} onClick={()=>setCrearGrado(!crearGrado)}>
+        <Boton variante={crearGrado?'secundario':'primario'} type="button" disabled={guardando} onClick={()=>setCrearGrado(!crearGrado)}>
           {crearGrado?'Cancelar nuevo grado':'+ Crear grado de estudio'}
-        </button>
+        </Boton>
         {crearGrado&&<div className="familias-campos-dos">
           <label>Nivel educativo<input maxLength={60} value={nuevoGrado.nivel} onChange={e=>setNuevoGrado({...nuevoGrado,nivel:e.target.value})}/></label>
           <label>Nombre del grado<input maxLength={100} value={nuevoGrado.nombre} onChange={e=>setNuevoGrado({...nuevoGrado,nombre:e.target.value})}/></label>
-          <button type="button" disabled={guardando||!nuevoGrado.nombre.trim()} onClick={()=>void guardarGrado()}>Guardar grado</button>
+          <Boton variante="primario" type="button" disabled={guardando||!nuevoGrado.nombre.trim()} onClick={()=>void guardarGrado()}>Guardar grado</Boton>
         </div>}
       </div>}
       <footer>
-        <button type="button" disabled={guardando} onClick={()=>{setFormulario(null);setEditando(null);}}>Cancelar</button>
-        <button className="familias-boton-principal" disabled={guardando} type="submit">{guardando?'Guardando…':editando?'Guardar cambios':'Guardar integrante'}</button>
+        <Boton variante="secundario" type="button" disabled={guardando} onClick={()=>{setFormulario(null);setEditando(null);}}>Cancelar</Boton>
+        <Boton variante="primario" className="familias-boton-principal" disabled={guardando} type="submit">{guardando?'Guardando…':editando?'Guardar cambios':'Guardar integrante'}</Boton>
       </footer>
     </form>}
   </section>;
