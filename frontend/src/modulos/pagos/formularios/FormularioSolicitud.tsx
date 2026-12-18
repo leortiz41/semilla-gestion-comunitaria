@@ -1,3 +1,4 @@
+import Boton from '../../../shared/componentes/Boton';
 import SelectorBuscable from '../SelectorBuscable';
 import type {useFlujoPagos} from '../hooks/useFlujoPagos';
 import {dinero} from '../utilidades/formatoFinanciero';
@@ -22,6 +23,6 @@ export default function FormularioSolicitud({flujo}:{flujo:ReturnType<typeof use
     <label>Concepto del pago *<input required maxLength={400} placeholder="Ej. Primer avance de construcción" value={solicitud.concepto} onChange={e=>setSolicitud({...solicitud,concepto:e.target.value})}/></label>
     <label>Monto solicitado (L) *<input required type="number" min=".01" step=".01" value={solicitud.monto} onChange={e=>setSolicitud({...solicitud,monto:e.target.value})}/></label>
     <p className="pagos-nota">La solicitud no se paga automáticamente. COORDINADOR o ADMINISTRADOR deberá revisarla y verificar el presupuesto.</p>
-    <div className="pagos-flujo__acciones"><button disabled={guardando||!solicitud.proyectoId||!destinatarios.some(d=>d.id===solicitud.destinatarioId)} type="submit">Enviar solicitud</button><button type="button" onClick={()=>setFormulario(null)}>Cancelar</button></div>
+    <div className="pagos-flujo__acciones"><Boton variante="primario" disabled={guardando||!solicitud.proyectoId||!destinatarios.some(d=>d.id===solicitud.destinatarioId)} type="submit">Enviar solicitud</Boton><Boton variante="secundario" type="button" onClick={()=>setFormulario(null)}>Cancelar</Boton></div>
    </form>;
 }
