@@ -40,5 +40,11 @@ const cargar:RequestHandler=async(req,res)=>{
  try{res.set('Cache-Control','no-store');res.status(201).json(await servicio.cargarDocumento(familia,req.auth!.organizacionId,req.auth!.sub,tipo,mime,req.body));}
  catch(error){if(error instanceof ErrorDocumentoFamilia){res.status(error.status).json({message:error.message});return;}console.error('Error cargando expediente familiar:',error instanceof Error?error.name:'Error');res.status(503).json({message:'No fue posible guardar el archivo privado. Verificá el almacenamiento.'});}
 };
-return {categorias,listar,descargar,revisar,cargar};
+const retirar:RequestHandler=async(req,res)=>{
+ const {familiaId,documentoId}=req.params;
+ if(!esUuid(familiaId)||!esUuid(documentoId)){res.status(400).json({message:'Archivo inválido.'});return;}
+ try{res.set('Cache-Control','no-store');res.json(await servicio.retirarDocumento(familiaId,req.auth!.organizacionId,documentoId,req.auth!.sub));}
+ catch(error){if(error instanceof ErrorDocumentoFamilia){res.status(error.status).json({message:error.message});return;}console.error('Error retirando archivo familiar:',error instanceof Error?error.name:'Error');res.status(500).json({message:'No fue posible quitar el archivo.'});}
+};
+return {categorias,listar,descargar,revisar,cargar,retirar};
 }

@@ -3,8 +3,8 @@ import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState } from 'react';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
-type Categoria = { codigo: string; nombre: string };
-type Documento = {
+export type Categoria = { codigo: string; nombre: string };
+export type Documento = {
   id: string;
   perfilId: string | null;
   tipoDocumento: string;
@@ -28,11 +28,6 @@ async function solicitar<T>(token: string, ruta: string, opciones: RequestInit =
   }
   return respuesta.json() as Promise<T>;
 }
-const estados: Record<Documento['estado'], string> = {
-  PENDIENTE: 'Pendiente de revisión',
-  APROBADO: 'Aprobado',
-  RECHAZADO: 'Rechazado',
-};
 
 export default function DocumentosFamilia({
   token, familiaId, puedeGestionar, vista,
@@ -43,7 +38,6 @@ export default function DocumentosFamilia({
   const [mensaje, setMensaje] = useState('');
   const [cargando, setCargando] = useState(true);
   const [procesandoId, setProcesandoId] = useState<string | null>(null);
-  const [motivos, setMotivos] = useState<Record<string, string>>({});
   const [recarga, setRecarga] = useState(0);
   const [categoria,setCategoria]=useState('TENENCIA_TERRENO');
   const [archivo,setArchivo]=useState<File|null>(null);
@@ -60,7 +54,7 @@ export default function DocumentosFamilia({
     const fallo=validarArchivoExpediente(archivo,categoriaVigente);if(fallo){setError(fallo);return;}
     setCargandoArchivo(true);setError('');setMensaje('');
     try{await solicitar(token,`/${familiaId}/documentos?${new URLSearchParams({tipo:categoriaVigente})}`,{method:'POST',body:archivo,headers:{'Content-Type':archivo.type}});
-      setMensaje('Archivo guardado en el expediente privado, pendiente de revisión.');setArchivo(null);setInputVersion(n=>n+1);setRecarga(n=>n+1);
+      setMensaje('Archivo adjuntado al expediente privado.');setArchivo(null);setInputVersion(n=>n+1);setRecarga(n=>n+1);
     }catch(e){setError(e instanceof Error?e.message:'No fue posible subir el archivo.');}finally{setCargandoArchivo(false);}
   }
 
@@ -97,21 +91,14 @@ export default function DocumentosFamilia({
     } finally { setProcesandoId(null); }
   }
 
-  async function revisar(id: string, estado: 'APROBADO' | 'RECHAZADO') {
-    if (procesandoId) return;
-    setProcesandoId(id);
-    setError('');
-    setMensaje('');
-    try {
-      await solicitar(token, `/${familiaId}/documentos/${id}/revisar`, {
-        method: 'POST',
-        body: JSON.stringify({ estado, motivo: motivos[id]?.trim() || '' }),
-      });
-      setMensaje(estado === 'APROBADO' ? 'Documento aprobado.' : 'Documento rechazado con motivo.');
-      setRecarga((n) => n + 1);
-    } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : 'No se pudo revisar el archivo.');
-    } finally { setProcesandoId(null); }
+  async function retirar(doc:Documento){
+    if(procesandoId||!window.confirm(`¿Quitar ${tipo(doc.tipoDocumento)} del expediente? Se conservará el registro de auditoría.`))return;
+    setProcesandoId(doc.id);setError('');setMensaje('');
+    try{
+      const r=await solicitar<{limpiezaPendiente:boolean}>(token,`/${familiaId}/documentos/${doc.id}`,{method:'DELETE'});
+      setDocumentos(actual=>actual.filter(d=>d.id!==doc.id));setPreviews(actual=>{const siguiente={...actual};delete siguiente[doc.id];return siguiente;});
+      setMensaje(r.limpiezaPendiente?'Archivo retirado del expediente. La limpieza del almacenamiento quedó pendiente.':'Archivo retirado del expediente.');
+    }catch(fallo){setError(fallo instanceof Error?fallo.message:'No se pudo quitar el archivo.');}finally{setProcesandoId(null);}
   }
 
   return (
@@ -120,7 +107,7 @@ export default function DocumentosFamilia({
       <p>{fotos?'Conservá fotografías de la familia y de la vivienda en su condición actual. Confirmá su autorización antes de subirlas.':'Adjuntá el documento que respalda la propiedad o tenencia del solar donde vive la familia.'} Solo el equipo autorizado puede consultar estos archivos.</p>
       <div className="familias-evidencia-resumen">{(fotos?['FOTO_FAMILIA','FOTO_VIVIENDA_ACTUAL']:['TENENCIA_TERRENO']).map(c=>{
         const docs=documentos.filter(d=>d.tipoDocumento===c);
-        return <div key={c}><strong>{tipo(c)}</strong><span>{docs.some(d=>d.estado==='APROBADO')?'Respaldo revisado':docs.some(d=>d.estado==='PENDIENTE')?'Pendiente de revisión':docs.length?'Requiere nuevo respaldo':'Sin archivo adjunto'}</span></div>;
+        return <div key={c}><strong>{tipo(c)}</strong><span>{docs.length?`${docs.length} archivo${docs.length===1?'':'s'} adjunto${docs.length===1?'':'s'}`:'Sin archivo adjunto'}</span></div>;
       })}</div>
       {puedeGestionar&&<form className="familias-evaluacion familias-carga-archivo" onSubmit={cargar}>
         <label>Categoría<select disabled={cargando||cargandoArchivo} value={categoriaVigente} onChange={e=>{setCategoria(e.target.value);setArchivo(null);setInputVersion(n=>n+1);}}>{opciones.map(c=><option key={c.codigo} value={c.codigo}>{c.nombre}</option>)}</select></label>
@@ -142,30 +129,18 @@ export default function DocumentosFamilia({
                 <span className="familias-tarjeta__etiqueta">{tipo(doc.tipoDocumento)}</span>
                 <h4>{doc.nombreArchivo}</h4>
               </div>
-              <span className="familias-estado">{estados[doc.estado]}</span>
+              <span className="familias-estado">Adjunto</span>
             </header>
             <p>{(doc.tamanoBytes / 1024 / 1024).toFixed(2)} MB · {new Date(doc.creadoEn).toLocaleDateString('es-HN')}</p>
-            {doc.observaciones && <p>Observaciones de revisión: {doc.observaciones}</p>}
+            {doc.observaciones && <p>Observación histórica: {doc.observaciones}</p>}
             <div className="familias-acciones">
               <Boton variante="informativo" type="button" disabled={procesandoId !== null}
                 onClick={() => void abrirDocumento(doc.id)}>{previews[doc.id]?'Renovar acceso':fotos?'Ver fotografía':'Preparar PDF'}</Boton>
               {previews[doc.id]&&<a href={previews[doc.id]} target="_blank" rel="noopener noreferrer">Abrir {fotos?'imagen':'PDF'} en otra pestaña</a>}
             </div>
             {fotos&&previews[doc.id]&&<img className="familias-foto-expediente" src={previews[doc.id]} referrerPolicy="no-referrer" alt={tipo(doc.tipoDocumento)} onError={()=>{setPreviews(a=>{const b={...a};delete b[doc.id];return b;});setError('El acceso temporal a la fotografía venció o no está disponible. Volvé a abrirla.');}}/>}
-            {puedeGestionar && doc.estado === 'PENDIENTE' && (
-              <div className="familias-documentos-revision">
-                <label>Motivo u observación
-                  <textarea maxLength={2000} value={motivos[doc.id] ?? ''} rows={2}
-                    onChange={(e) => setMotivos((actual) => ({ ...actual, [doc.id]: e.target.value }))} />
-                </label>
-                <div className="familias-acciones">
-                  <Boton variante="primario" type="button" disabled={procesandoId !== null}
-                    onClick={() => void revisar(doc.id, 'APROBADO')}>Aprobar respaldo</Boton>
-                  <Boton variante="destructivo" type="button" disabled={procesandoId !== null || !motivos[doc.id]?.trim()}
-                    onClick={() => void revisar(doc.id, 'RECHAZADO')}>Rechazar con motivo</Boton>
-                </div>
-              </div>
-            )}
+            {puedeGestionar&&<div className="familias-acciones"><Boton variante="destructivo" disabled={procesandoId!==null} onClick={()=>void retirar(doc)}>Quitar del expediente</Boton></div>}
+
           </article>
         ))}
       </div>

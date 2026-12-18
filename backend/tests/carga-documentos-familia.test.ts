@@ -20,7 +20,7 @@ test('Carga familiar: categorías y firmas binarias, máximo 10 MB',()=>{
  assert.ok(!validarArchivoFamilia('OTRO','application/pdf',Buffer.alloc(0)));
 });
 test('Expediente privado: migración, carga HTTP, auditoría, aislamiento, consulta y revisión',async()=>{
- const db=new PGlite(),server=createServer();const objetos=new Map<string,Buffer>();
+ const db=new PGlite(),server=createServer();const objetos=new Map<string,Buffer>();let fallaEliminacion=false;
  try{
   for(const n of ['001_esquema_inicial','002_configurar_roles_permisos','003_multi_organizacion_base','004_aislamiento_territorial','026_expediente_familias_vivienda','046_identificacion_familiar','047_evidencias_expediente_familiar','047_evidencias_expediente_familiar'])await db.exec(readFileSync(new URL('../../database/sql/'+n+'.sql',import.meta.url),'utf8').replaceAll('CREATE EXTENSION IF NOT EXISTS pgcrypto;',''));
   const id=async(s:string,p:unknown[]=[])=> (await db.query<{id:string}>(s,p)).rows[0].id;
@@ -31,7 +31,7 @@ test('Expediente privado: migración, carga HTTP, auditoría, aislamiento, consu
   const revisor=await id("INSERT INTO usuarios(email,hash_contrasena,organizacion_id) VALUES('rev@prueba.test','hash',$1) RETURNING id",[org]);
   const query=async(sql:string,args?:unknown[])=>{const r=await db.query(sql,args);return {...r,rowCount:r.rows.length||r.affectedRows||0};};
   const pool={query,connect:async()=>({query,release:()=>{}})} as unknown as Pool;
-  const deps=crearDependenciasDocumentosFamilia(pool,{disponible:()=>true,firmar:async clave=>{assert.ok(objetos.has(clave));return 'https://privado.example/temporal';},cargar:async(clave,_mime,datos)=>{objetos.set(clave,datos);},eliminar:async clave=>{objetos.delete(clave);}});
+  const deps=crearDependenciasDocumentosFamilia(pool,{disponible:()=>true,firmar:async clave=>{assert.ok(objetos.has(clave));return 'https://privado.example/temporal';},cargar:async(clave,_mime,datos)=>{objetos.set(clave,datos);},eliminar:async clave=>{if(fallaEliminacion)throw Error('fallo de R2');objetos.delete(clave);}});
   const auth:RequestHandler=(req,_res,next)=>{const rol=req.get('x-rol')??'ADMINISTRADOR';req.auth={sub:req.get('x-revisor')?revisor:usuario,organizacionId:req.get('x-otro')?otro:org,roles:[rol],permisos:['comunidades.ver','comunidades.gestionar']} as NonNullable<typeof req.auth>;next();};
   const app=express();app.use(express.json({limit:'1mb'}));app.use('/familias',crearRouterDocumentosFamilia(auth,crearControladoresDocumentosFamilia(crearServicioDocumentosFamilia(deps))));server.on('request',app);
   await new Promise<void>(resolve=>server.listen(0,'127.0.0.1',resolve));const base=`http://127.0.0.1:${(server.address() as AddressInfo).port}/familias/${familia}/documentos`;
@@ -52,5 +52,21 @@ test('Expediente privado: migración, carga HTTP, auditoría, aislamiento, consu
   // Simular error de persistencia tras subir: compensación elimina el objeto huérfano.
   const servicio=crearServicioDocumentosFamilia({...deps,registrarConAuditoria:async()=>{throw Error('fallo simulado');}});
   await assert.rejects(servicio.cargarDocumento(familia,org,usuario,'FOTO_FAMILIA','image/jpeg',jpg),/fallo simulado/);assert.equal(objetos.size,3);
+  const quitar=(id:string,headers:Record<string,string>={})=>fetch(base+'/'+id,{method:'DELETE',headers});
+  assert.equal((await quitar(doc,{'x-rol':'CAMPO'})).status,403);
+  assert.equal((await quitar(doc,{'x-rol':'DONANTE'})).status,403);
+  assert.equal((await quitar(doc,{'x-otro':'1'})).status,404);
+  assert.equal(objetos.size,3);
+  const retiro=await quitar(doc);assert.equal(retiro.status,200,await retiro.clone().text());assert.equal((await retiro.json()).limpiezaPendiente,false);
+  assert.equal(objetos.size,2);
+  assert.equal((await fetch(base+'/'+doc+'/descarga')).status,404);
+  assert.equal((await quitar(doc)).status,404);
+  const restantes=(await (await fetch(base)).json()).documentos;assert.equal(restantes.length,2);assert.ok(!restantes.some((d:{id:string})=>d.id===doc));
+  assert.equal((await db.query("SELECT id FROM bitacora_auditoria WHERE accion='RETIRAR_DOCUMENTO_FAMILIAR' AND entidad_id=$1",[doc])).rows.length,1);
+  // Retirar también una foto pendiente; si R2 falla no debe reaparecer en el expediente.
+  fallaEliminacion=true;const otroRetiro=await quitar(restantes[0].id,{'x-rol':'COORDINADOR'});
+  assert.equal(otroRetiro.status,200);assert.equal((await otroRetiro.json()).limpiezaPendiente,true);
+  assert.equal((await fetch(base+'/'+restantes[0].id+'/descarga')).status,404);
+  assert.equal((await (await fetch(base)).json()).documentos.length,1);
  }finally{if(server.listening)await new Promise<void>(resolve=>server.close(()=>resolve()));await db.close();}
 });

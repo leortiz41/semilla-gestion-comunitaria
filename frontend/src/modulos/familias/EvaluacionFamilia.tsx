@@ -3,10 +3,11 @@ import { useEffect, useState, type FormEvent } from 'react';
 import IntegrantesFamilia from './IntegrantesFamilia';
 import BrigadaPatrocinadoraFamilia from './BrigadaPatrocinadoraFamilia';
 import DocumentosFamilia from './DocumentosFamilia';
+import ImprimirExpedienteFamilia from './componentes/impresion-expediente/ImprimirExpedienteFamilia';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
-type DatosGenerales={codigo:string;comunidad:string;numeroCasa:string|null;direccionReferencia:string|null;activo:boolean};
+export type DatosGenerales={nombreHistorico?:string|null;codigo:string;comunidad:string;numeroCasa:string|null;direccionReferencia:string|null;activo:boolean};
 type Referente={id:string;referenteTipo:string|null;fechaSalida:string|null;telefono:string|null;estadoCivil:string|null;ocupacion:string|null;fechaNacimiento:string|null};
 const secciones=[['general','Datos generales'],['integrantes','Integrantes'],['evaluacion','Evaluación socioeconómica y vivienda'],['documentos','Documentos'],['fotografias','Fotografías'],['historial','Historial de apoyos']] as const;
 type Seccion=typeof secciones[number][0];
@@ -16,7 +17,7 @@ type Proyecto = {
   comunidadId: string;
   comunidad: string;
 };
-type Perfil = {
+export type Perfil = {
   id: string;
   familiaId: string;
   proyectoId: string;
@@ -210,7 +211,7 @@ export default function EvaluacionFamilia({
             <span className="familias-tarjeta__etiqueta">Expediente familiar · {datosGenerales.codigo}</span>
             <h2 id="perfil-familia-titulo">{nombreFamilia}</h2>
           </div>
-          <Boton variante="secundario" type="button" onClick={onCerrar}>Cerrar ×</Boton>
+          <div className="familias-acciones"><ImprimirExpedienteFamilia token={token} familiaId={familiaId} nombreFamilia={nombreFamilia} datosGenerales={datosGenerales}/><Boton variante="secundario" type="button" onClick={onCerrar}>Cerrar ×</Boton></div>
         </header>
         <nav className="familias-expediente-nav" aria-label="Secciones del expediente">{secciones.map(([id,titulo])=><Boton key={id} variante={seccion===id?'primario':'secundario'} aria-pressed={seccion===id} onClick={()=>setSeccion(id)}>{titulo}</Boton>)}</nav>
         {seccion==='general'&&<section className="familias-expediente-general"><h3>Datos del hogar</h3><dl>
@@ -260,7 +261,7 @@ export default function EvaluacionFamilia({
                   <Boton variante="primario" type="button" disabled={guardando}
                     onClick={() => void revisar(p, 'EVALUADO')}>Marcar evaluado</Boton>)}
                 {p.estado === 'EVALUADO' && <p className="familias-nota">
-                  La revisión de archivos no aprueba automáticamente la vivienda. Usá el proceso de asignación autorizado.
+                  Los archivos adjuntos no aprueban automáticamente la vivienda. Usá el proceso de asignación autorizado.
                 </p>}
                 {['PENDIENTE','EVALUADO'].includes(p.estado) && (
                   <>

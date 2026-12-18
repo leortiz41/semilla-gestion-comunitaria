@@ -10,6 +10,13 @@ export function crearDependenciasDocumentosFamilia(db:Pool|null,storage={disponi
  function conexion(){if(!db)throw Error('Base no disponible');return db;}
  return {
   baseDisponible:()=>!!db,
+  async retirarConAuditoria(familia,org,id,usuario){
+   const cliente=await conexion().connect();
+   try{await cliente.query('BEGIN');const {rows}=await repo.retirarDocumento(cliente,familia,org,id);
+    if(!rows.length){await cliente.query('ROLLBACK');return null;}
+    await repo.auditarRetiro(cliente,usuario,familia,rows[0]);await cliente.query('COMMIT');return {clave:rows[0].clave};
+   }catch(error){await cliente.query('ROLLBACK');throw error;}finally{cliente.release();}
+  },
   familiaDisponible:async(f,org)=>Boolean((await repo.consultarFamiliaCarga(conexion(),f,org)).rowCount),
   cargarObjeto:(...args)=>storage.cargar(...args),eliminarObjeto:(clave)=>storage.eliminar(clave),
   async registrarConAuditoria(d){
@@ -39,4 +46,4 @@ export function crearDependenciasDocumentosFamilia(db:Pool|null,storage={disponi
 export function componerDocumentosFamilia(db:Pool|null){
  return crearControladoresDocumentosFamilia(crearServicioDocumentosFamilia(crearDependenciasDocumentosFamilia(db)));
 }
-export const {categorias,listar,descargar,revisar,cargar}=componerDocumentosFamilia(databasePool);
+export const {categorias,listar,descargar,revisar,cargar,retirar}=componerDocumentosFamilia(databasePool);

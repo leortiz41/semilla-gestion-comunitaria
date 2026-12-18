@@ -37,5 +37,14 @@ export function crearServicioDocumentosFamilia(deps:DependenciasDocumentosFamili
   }
   return {id,tipoDocumento:tipo,nombreArchivo:nombre};
  }
- return {baseDisponible,almacenamientoDisponible,listarDocumentos,prepararDescarga,revisarDocumento,cargarDocumento};
+ async function retirarDocumento(familia:string,org:string,id:string,usuario:string){
+  if(!baseDisponible())throw new ErrorDocumentoFamilia(503,'Base de datos no disponible.');
+  const retirado=await deps.retirarConAuditoria(familia,org,id,usuario);
+  if(!retirado)throw new ErrorDocumentoFamilia(404,'Archivo no disponible en este expediente.');
+  // Tras el commit, el archivo deja de estar disponible en la API. Solo borrar claves propias.
+  if(retirado.clave!==`organizaciones/${org}/familias/${familia}/${id}`)return {id,limpiezaPendiente:true};
+  try{await deps.eliminarObjeto(retirado.clave);return {id,limpiezaPendiente:false};}
+  catch{console.warn('Limpieza de respaldo familiar pendiente:',id);return {id,limpiezaPendiente:true};}
+ }
+ return {baseDisponible,almacenamientoDisponible,listarDocumentos,prepararDescarga,revisarDocumento,cargarDocumento,retirarDocumento};
 }

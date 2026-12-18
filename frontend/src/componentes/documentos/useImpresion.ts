@@ -6,15 +6,16 @@ import estilosDocumento from '../../estilos/componentes/documentos';
 import {useIdentidadDocumental} from '../../contextos/IdentidadDocumental';
 import type {Formato} from './tiposPlantilla';
 
-export function useImpresion(titulo:string, formato?:Formato, onVista?:(captura:Captura)=>void) {
+export function useImpresion(titulo:string, formato?:Formato, onVista?:(captura:Captura)=>void, preparar?:()=>Promise<void>) {
  const identidad=useIdentidadDocumental();
  const [emitido,setEmitido]=useState<string|null>(null);
  const [error,setError]=useState('');
+ const [preparando,setPreparando]=useState(false);
  const contenido=useRef<HTMLElement|null>(null);
  const ventana=useRef<Window|null>(null);
  useEffect(()=>()=>{ventana.current?.close();},[]);
- function imprimir(){
-  if(!identidad)return;
+ async function imprimir(){
+  if(!identidad||preparando)return;
   setError('');
   ventana.current?.close();
   const vista=window.open('','_blank');
@@ -22,6 +23,7 @@ export function useImpresion(titulo:string, formato?:Formato, onVista?:(captura:
   ventana.current=vista;
   try{
    vista.opener=null;
+   if(preparar){setPreparando(true);vista.document.body.textContent="Preparando documento…";await preparar();if(vista.closed)return;}
    flushSync(()=>setEmitido(new Date().toLocaleString('es-HN')));
    if(!contenido.current)throw new Error('Documento no disponible');
    const css=estilosDocumento+paginaImpresion(identidad,formato?.diseno);
@@ -32,7 +34,7 @@ export function useImpresion(titulo:string, formato?:Formato, onVista?:(captura:
    }).catch(()=>setError('No se pudo conservar esta vista en el historial.'));
   }catch{
    vista.close();setError('No se pudo preparar la vista previa del documento.');
-  }finally{setEmitido(null);}
+  }finally{setEmitido(null);setPreparando(false);}
  }
- return {identidad, contenido, emitido, error, imprimir};
+ return {identidad, contenido, emitido, error, imprimir, preparando};
 }

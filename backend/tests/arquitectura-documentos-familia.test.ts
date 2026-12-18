@@ -26,7 +26,7 @@ test('Documentos: servicio aislado y descarga privada solo después de consultar
  const llamadas:unknown[][]=[];
  const servicio=crearServicioDocumentosFamilia({
   baseDisponible:()=>true,almacenamientoDisponible:()=>true,
-  familiaDisponible:async()=>true,cargarObjeto:async()=>{},eliminarObjeto:async()=>{},registrarConAuditoria:async()=>true,
+  retirarConAuditoria:async()=>null,familiaDisponible:async()=>true,cargarObjeto:async()=>{},eliminarObjeto:async()=>{},registrarConAuditoria:async()=>true,
   consultarDocumentos:async()=>({rows:[]}),
   consultarDocumento:async(f,o,d)=>{llamadas.push([f,o,d]);return {rows:o==='org'?[{clave:'privada'}]:[]};},
   firmarDescarga:async(c,s)=>{llamadas.push([c,s]);return 'url-firmada';},
