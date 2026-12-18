@@ -32,3 +32,17 @@
 .finanzas-estado{display:inline-block;border-radius:.4rem;padding:.25rem .45rem;font-size:.75rem;font-weight:600}
 .finanzas-estado.correcto{background:#e4f3e8;color:#205a34}
 .finanzas-estado.alerta{background:#fff1d5;color:#805000}
+
+/* Indicadores alineados con las tarjetas de Pagos y Dashboard. */
+.finanzas-resumen{container-type:inline-size}
+.finanzas-tarjetas{grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem}
+.finanzas-tarjeta{border:1px solid #dbe7d8;border-radius:.95rem;padding:1rem;gap:.5rem;box-shadow:0 9px 26px #263b2610;background:var(--surface,#fff)}
+.finanzas-tarjeta__cabecera{display:flex;align-items:center;justify-content:space-between;gap:.55rem;min-height:2.25rem}
+.finanzas-tarjeta__cabecera>span:first-child{font-size:.84rem;font-weight:700;color:#49634e;line-height:1.35}
+.finanzas-tarjeta__icono{display:grid;place-items:center;width:2.25rem;height:2.25rem;flex:0 0 2.25rem;border-radius:.65rem;background:#edf5eb;color:var(--institucion-primario,#315d3b)}
+.finanzas-tarjeta--positivo .finanzas-tarjeta__icono{background:#e4f3e8;color:#287448}
+.finanzas-tarjeta--pendiente .finanzas-tarjeta__icono{background:#fff1d5;color:#986400}
+.finanzas-tarjeta>strong{font-size:clamp(1.15rem,2vw,1.65rem);letter-spacing:-.035em;line-height:1.2}
+.finanzas-tarjeta>small{font-size:.75rem;color:#687e6d;line-height:1.4}
+@container (max-width:700px){.finanzas-tarjetas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container (max-width:420px){.finanzas-tarjetas{grid-template-columns:minmax(0,1fr)}}
