@@ -1,3 +1,5 @@
+import TarjetaIndicador from '../../componentes/TarjetaIndicador';
+import {ClipboardList,CalendarDays,Clock3,Users} from 'lucide-react';
 import {useState} from 'react';
 import '../../estilos/modulos/paginaModuloBase.css';
 import './auditoria.css';
@@ -13,7 +15,7 @@ export default function PaginaAuditoria({token}:{token?:string}){
  const paginas=Math.max(1,Math.ceil((a.eventos?.total||0)/(a.eventos?.tamano||25)));
  return <section className="pagina-modulo auditoria" aria-labelledby="titulo-auditoria">
  <header className="pagina-modulo__encabezado"><p className="pagina-modulo__etiqueta">Trazabilidad del sistema</p><h1 id="titulo-auditoria" className="pagina-modulo__titulo">Auditoría</h1><p className="pagina-modulo__descripcion">Consulta las operaciones de tu organización y sus cambios registrados.</p></header>
- <div className="auditoria-kpis">{[['Eventos totales',a.resumen?.totales.total],['Hoy',a.resumen?.totales.hoy],['Últimos 7 días',a.resumen?.totales.semana],['Usuarios con actividad',a.resumen?.totales.actores]].map(([n,v])=><article key={n}><span>{n}</span><strong>{v??'—'}</strong></article>)}</div>
+ <div className="auditoria-kpis"><TarjetaIndicador etiqueta="Eventos totales" valor={a.resumen?.totales.total??'—'} tono="azul" icono={<ClipboardList size={19}/>} /><TarjetaIndicador etiqueta="Hoy" valor={a.resumen?.totales.hoy??'—'} tono="verde" icono={<CalendarDays size={19}/>} /><TarjetaIndicador etiqueta="Últimos 7 días" valor={a.resumen?.totales.semana??'—'} tono="naranja" icono={<Clock3 size={19}/>} /><TarjetaIndicador etiqueta="Usuarios con actividad" valor={a.resumen?.totales.actores??'—'} tono="marron" icono={<Users size={19}/>} /></div>
  <form className="auditoria-panel" onSubmit={e=>{e.preventDefault();setDetalle(null);a.aplicar()}}><h2>Filtros de auditoría</h2><div className="auditoria-filtros">
  <label>Desde<input type="date" value={a.filtros.desde} onChange={e=>cambiar('desde',e.target.value)}/></label><label>Hasta<input type="date" value={a.filtros.hasta} onChange={e=>cambiar('hasta',e.target.value)}/></label>
  <label>Usuario<select value={a.filtros.usuario} onChange={e=>cambiar('usuario',e.target.value)}><option value="">Todos</option>{a.resumen?.usuarios.map(u=><option key={u.id} value={u.id}>{u.email}</option>)}</select></label>
