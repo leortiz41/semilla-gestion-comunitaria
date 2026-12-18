@@ -12,11 +12,15 @@ export default estilosDocumento+`\n.documento-resumen{margin:12pt 0 18pt;break-i
 .portada-marca span{margin-left:auto;letter-spacing:2pt;font-weight:bold;font-size:9pt}
 .documento-portada small{display:block;font-size:8pt;letter-spacing:1pt;font-weight:bold;text-transform:uppercase;color:#48685f;margin-bottom:1mm}
 .portada-titulo{background:linear-gradient(145deg,#e2f0e7,#fff5db);padding-top:calc(4 * var(--u));border-top:3pt solid var(--documento-acento)}
-.portada-titulo>*:not(svg){margin-left:7mm;margin-right:7mm}
+.portada-titulo>*:not(svg):not(img){margin-left:7mm;margin-right:7mm}
 .portada-titulo small{letter-spacing:2pt}
 .portada-titulo h1{font: bold var(--titulo)/1.08 Georgia,serif;color:#0d4037;letter-spacing:-.8pt;margin-block:var(--u)}
 .portada-titulo h2{font-size:15pt;margin-block:1mm}
 .portada-titulo p{font-size:11pt;margin-block:1mm 0}
+ .portada-con-foto{position:relative;isolation:isolate;padding-bottom:var(--paisaje)}
+.portada-fondo,.portada-con-foto:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.portada-con-foto:before{content:"";background:linear-gradient(105deg,rgba(251,252,245,.97) 0%,rgba(251,252,245,.89) 43%,rgba(251,252,245,.05) 100%);z-index:-1}
+.portada-con-foto>*:not(img){max-width:66%;text-shadow:0 0 4px white}
 .portada-paisaje{width:100%;height:var(--paisaje);display:block}
 .portada-cartera{margin-top:auto;padding:calc(2 * var(--u)) 0}
 .portada-cifras{display:grid;grid-template-columns:1fr 1.15fr 1.75fr;padding:var(--u) 0}

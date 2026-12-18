@@ -563,7 +563,7 @@ function App() {
       {vista === 'sesion' && usuario && (
         <NotificacionesProvider key={usuario.organizacion.id+':'+usuario.id} token={esSuperadministrador?null:accessToken}>
         <SesionReportes key={JSON.stringify([usuario.roles,usuario.permisos])}>
-        <IdentidadDocumentalProvider value={{institucion:configuracion?.nombrePublico||usuario.organizacion.nombre,logo:configuracion?.pdfMostrarLogo===false?null:configuracion?.logo,lema:configuracion?.pdfMostrarLema?configuracion.lema:undefined,emisor:usuario.nombre||usuario.email,papel:configuracion?.pdfPapel,orientacion:configuracion?.pdfOrientacion,margenMm:configuracion?.pdfMargenMm}}>
+        <IdentidadDocumentalProvider value={{pdfPortada:configuracion?.organizacionId===usuario.organizacion.id?configuracion.pdfPortada:null,institucion:configuracion?.nombrePublico||usuario.organizacion.nombre,logo:configuracion?.pdfMostrarLogo===false?null:configuracion?.logo,lema:configuracion?.pdfMostrarLema?configuracion.lema:undefined,emisor:usuario.nombre||usuario.email,papel:configuracion?.pdfPapel,orientacion:configuracion?.pdfOrientacion,margenMm:configuracion?.pdfMargenMm}}>
         <EstructuraAdministrativa
           menuMovilPlegable
           barraLateral={(

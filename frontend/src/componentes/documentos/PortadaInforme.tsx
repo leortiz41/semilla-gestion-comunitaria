@@ -9,7 +9,7 @@ export type Portada = {
   resumen?: ReactNode;
 };
 
-function Paisaje() {
+export function Paisaje() {
   return <svg className="portada-paisaje" aria-hidden="true" viewBox="0 0 720 166" preserveAspectRatio="none">
     <circle cx="578" cy="72" r="52" fill="#ecc36b"/>
     <path fill="#b7d6bf" d="M0 137 Q101 118 220 110 T458 76 Q495 59 532 77 Q590 103 650 51 L720 18 V166 H0Z"/>
@@ -39,12 +39,13 @@ export default function PortadaInforme({ datos, titulo, formato, emision, versio
       </div>
       <span>SEMILLA</span>
     </div>
-    <div className="portada-titulo">
+    <div className={identidad.pdfPortada?'portada-titulo portada-con-foto':'portada-titulo'}>
+      {identidad.pdfPortada&&<img className="portada-fondo" src={identidad.pdfPortada} alt=""/>}
       <small>Informe de gestión</small>
       <h1>{formato?.titulo || titulo}</h1>
       {datos.proyecto && <h2>{datos.proyecto}</h2>}
       <p>{datos.periodo}</p>
-      <Paisaje/>
+      {!identidad.pdfPortada&&<Paisaje/>}
     </div>
     {datos.resumen}
     <div className="portada-datos">

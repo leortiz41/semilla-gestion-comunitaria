@@ -1,4 +1,5 @@
-import { useEffect,useState,type ChangeEvent } from 'react';
+import ImagenPortada from './ImagenPortada';
+import { useEffect,useState,useCallback,type ChangeEvent } from 'react';
 import type { ConfiguracionInstitucional } from './configuracionInstitucional';
 import { cargarConfiguracion,guardarConfiguracion,contraste } from './configuracionInstitucional';
 import logoSemilla from '../../assets/logo-semilla-app.webp';
@@ -9,7 +10,7 @@ const menus:[Seccion,string,string][]=[
  ['identidad','Identidad institucional','Nombre, lema y logotipo'],
  ['apariencia','Apariencia y colores','Paleta institucional'],
  ['bienvenida','Pantalla de bienvenida','Mensaje para los usuarios'],
- ['pdf','Documentos y PDF','Papel, márgenes y encabezado'],
+ ['pdf','Documentos y PDF','Portada, papel y márgenes'],
  ['plantillas','Plantillas documentales','Abrir diseñador de formatos y versiones'],
 ];
 export default function PaginaConfiguracion({token,onActualizar}:{
@@ -18,6 +19,11 @@ export default function PaginaConfiguracion({token,onActualizar}:{
  const [datos,setDatos]=useState<ConfiguracionInstitucional|null>(null);
  const [seccion,setSeccion]=useState<Seccion>('identidad');
  const [cargando,setCargando]=useState(true);
+ const [procesando,setProcesando]=useState(false);
+ const cambiarPortada=useCallback((pdfPortada:string|null)=>{
+  setDatos(actual=>actual?{...actual,pdfPortada}:actual);
+  setMensaje('');setError('');
+ },[]);
  const [guardando,setGuardando]=useState(false);
  const [error,setError]=useState('');
  const [mensaje,setMensaje]=useState('');
@@ -46,10 +52,10 @@ export default function PaginaConfiguracion({token,onActualizar}:{
   e.target.value='';
  }
  async function guardar(){
-  if(!datos||guardando)return;
+  if(!datos||guardando||procesando)return;
   setGuardando(true);setError('');setMensaje('');
   try{
-   const nuevo=await guardarConfiguracion(token,datos);
+   const nuevo=await guardarConfiguracion(token,{...datos,pdfPortada:datos.pdfPortada===original?.pdfPortada?undefined:datos.pdfPortada});
    setDatos(nuevo);setOriginal(nuevo);onActualizar(nuevo);
    setMensaje('Configuración institucional guardada correctamente.');
   }catch(e){setError(e instanceof Error?e.message:'No se pudieron guardar los ajustes.');}
@@ -65,7 +71,7 @@ export default function PaginaConfiguracion({token,onActualizar}:{
     <p>Personalizá la identidad de tu organización sin alterar las demás organizaciones de Semilla.</p>
    </div>
    <button type="button" className="config-institucional__guardar" onClick={()=>void guardar()}
-    disabled={!datos||guardando||!cambio}>{guardando?'Guardando…':'Guardar cambios'}</button>
+    disabled={!datos||guardando||procesando||!cambio}>{guardando?'Guardando…':'Guardar cambios'}</button>
   </header>
   {error&&<p role="alert" className="config-institucional__error">{error}</p>}
   {mensaje&&<p role="status" className="config-institucional__exito">{mensaje}</p>}
@@ -142,6 +148,8 @@ export default function PaginaConfiguracion({token,onActualizar}:{
     </div>}
     {seccion==='pdf'&&<div className="config-institucional__panel">
      <h2>Documentos e impresión PDF</h2>
+     <ImagenPortada imagen={datos.pdfPortada} cambiar={cambiarPortada} bloqueado={guardando}
+       procesando={procesando} alProcesar={setProcesando}/>
      <p>Formato general de impresión de la organización. Los documentos compatibles heredan estas preferencias.</p>
      <div className="config-institucional__campos-dobles">
       <label htmlFor="pdf-papel">Tamaño del papel
