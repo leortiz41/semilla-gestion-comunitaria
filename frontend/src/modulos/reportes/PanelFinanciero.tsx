@@ -5,9 +5,9 @@ export default function PanelFinanciero({filas,moneda,indicadores}:{filas:string
  const r=resumenFinanciero(filas);
  const tarjetas=[
  ['Presupuesto asignado',r.presupuesto,Wallet,'Inversión planificada','azul'],
- ['Comprometido',r.comprometido,ClipboardCheck,'Solicitudes aprobadas','base'],
+ ['Comprometido',r.comprometido,ClipboardCheck,'Solicitudes aprobadas','naranja'],
  ['Desembolsos confirmados',r.confirmado,Banknote,'Pagos efectivamente confirmados','verde'],
- ['Disponible para comprometer',r.disponible,Landmark,'Presupuesto aún no comprometido','base'],
+ ['Disponible para comprometer',r.disponible,Landmark,'Presupuesto aún no comprometido','azul'],
  ['Pendiente de confirmar',r.pendiente,Clock,'Desembolsos registrados por confirmar','marron']
  ] satisfies readonly (readonly [string,bigint,typeof Wallet,string,TonoIndicador])[];
  return <section className="finanzas-resumen" aria-label="Resumen financiero ejecutivo">
