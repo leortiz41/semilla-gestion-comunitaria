@@ -3,14 +3,12 @@ import type { ConfiguracionInstitucional } from './configuracionInstitucional';
 import { cargarConfiguracion,guardarConfiguracion,contraste } from './configuracionInstitucional';
 import logoSemilla from '../../assets/logo-semilla-app.webp';
 import '../../estilos/modulos/configuracionInstitucional.css';
-import EditorPlantillas from './EditorPlantillas';
-type Seccion='identidad'|'apariencia'|'bienvenida'|'pdf'|'plantillas';
+type Seccion='identidad'|'apariencia'|'bienvenida'|'pdf';
 const menus:[Seccion,string,string][]=[
  ['identidad','Identidad institucional','Nombre, lema y logotipo'],
  ['apariencia','Apariencia y colores','Paleta institucional'],
  ['bienvenida','Pantalla de bienvenida','Mensaje para los usuarios'],
  ['pdf','Documentos y PDF','Papel, márgenes y encabezado'],
- ['plantillas','Plantillas documentales','Diseño, campos y versiones'],
 ];
 export default function PaginaConfiguracion({token,onActualizar}:{
  token:string;onActualizar:(c:ConfiguracionInstitucional)=>void;
@@ -139,7 +137,6 @@ export default function PaginaConfiguracion({token,onActualizar}:{
       <small>{datos.nombrePublico} · {datos.lema}</small>
      </div>
     </div>}
-    {seccion==='plantillas'&&<EditorPlantillas key={token} token={token} identidad={original||datos}/>}
     {seccion==='pdf'&&<div className="config-institucional__panel">
      <h2>Documentos e impresión PDF</h2>
      <p>Formato general de impresión de la organización. Los documentos compatibles heredan estas preferencias.</p>
