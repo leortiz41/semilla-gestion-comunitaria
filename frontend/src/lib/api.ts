@@ -1166,3 +1166,13 @@ export function obtenerHistorialNotificaciones(token:string,f:FiltrosHistorialNo
  const params=new URLSearchParams({...f,pagina:String(f.pagina)});
  return request<{notificaciones:NotificacionInterna[];pagina:number;hayMas:boolean}>('/notificaciones/internas/historial?'+params.toString(),{cache:'no-store',headers:{Authorization:'Bearer '+token}});
 }
+
+export interface ProyectoFinancieroReporte {
+ proyectoId:string; proyecto:string; comunidad:string; moneda:string;
+ presupuesto:string; comprometido:string; reservado:string; confirmado:string;
+ saldoPresupuestario:string; saldoPorComprometer:string; pendienteConfirmar:string; pendienteRegistrar:string;
+ ejecucionPorcentaje:string|null; sinPresupuesto:boolean; sobreejecucion:boolean; inconsistencia:boolean;
+}
+export function obtenerReporteFinanciero(accessToken:string):Promise<{proyectos:ProyectoFinancieroReporte[]}>{
+ return request('/reportes/financieros',{headers:{Authorization:`Bearer ${accessToken}`}});
+}
