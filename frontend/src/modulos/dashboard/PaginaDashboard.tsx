@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import TarjetaIndicador, {type TonoIndicador} from '../../componentes/TarjetaIndicador';
 import {MapPin,Users,CheckCircle,FolderOpen,ClipboardCheck,Wallet,Camera,Folder} from 'lucide-react';
 import WidgetNotificacionesInternas from './componentes/WidgetNotificacionesInternas';
@@ -239,7 +240,7 @@ export default function PaginaDashboard({
       ? <GraficaDiferida opcion={graficoAvances} descripcion="Avances validados y enviados a revisión por mes" /> : mensajeSinDatos },
   };
 
-  if(centroAbierto&&puedeVerNotificaciones&&tokenAcceso)return <section className="pagina-dashboard"><button type="button" className="secondary-button" onClick={()=>setCentroAbierto(false)}>← Volver al Dashboard</button><PanelNotificaciones token={tokenAcceso}/></section>;
+  if(centroAbierto&&puedeVerNotificaciones&&tokenAcceso)return <section className="pagina-dashboard"><Boton variante="secundario" type="button" className="secondary-button" onClick={()=>setCentroAbierto(false)}>← Volver al Dashboard</Boton><PanelNotificaciones token={tokenAcceso}/></section>;
   return (
     <section className="pagina-dashboard" aria-labelledby="titulo-dashboard">
       <header className="dashboard-cabecera">
@@ -248,10 +249,10 @@ export default function PaginaDashboard({
           <h1 id="titulo-dashboard" className="pagina-dashboard__titulo">Dashboard</h1>
           <p className="pagina-dashboard__descripcion">Indicadores institucionales basados en registros reales, con paneles organizables.</p>
         </div>
-        {puedeVerNotificaciones&&tokenAcceso&&<button type="button" onClick={()=>setCentroAbierto(true)}>Centro de comunicaciones externas</button>}
-        <button type="button" disabled={cargando || !tokenAcceso} onClick={() => setRecarga((n) => n + 1)}>
+        {puedeVerNotificaciones&&tokenAcceso&&<Boton variante="informativo" type="button" onClick={()=>setCentroAbierto(true)}>Centro de comunicaciones externas</Boton>}
+        <Boton variante="secundario" type="button" disabled={cargando || !tokenAcceso} onClick={() => setRecarga((n) => n + 1)}>
           {cargando ? 'Actualizando…' : 'Actualizar indicadores'}
-        </button>
+        </Boton>
       </header>
       <section className="dashboard-filtros" aria-label="Filtros de estadísticas">
         <div className="dashboard-filtros__titulo">
@@ -293,7 +294,7 @@ export default function PaginaDashboard({
               <option value="12">Últimos 12 meses</option>
             </select>
           </label>
-          <button type="button" onClick={() => setFiltros({ meses: '' })}>Limpiar filtros</button>
+          <Boton variante="secundario" type="button" onClick={() => setFiltros({ meses: '' })}>Limpiar filtros</Boton>
         </div>
         <small>El período usa la fecha de registro de proyectos, la fecha de los avances y la carga de evidencias.
           Sin filtro de período, la gráfica mensual muestra los últimos 12 meses; los totales abarcan todo el historial.</small>
