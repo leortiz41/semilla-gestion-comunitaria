@@ -1,3 +1,5 @@
+import TarjetaIndicador from '../../componentes/TarjetaIndicador';
+import {ClipboardList,Clock3,BadgeCheck} from 'lucide-react';
 import HistorialPagos from './componentes/HistorialPagos';
 import ModalFinanciero from './componentes/ModalFinanciero';
 import DetalleSolicitud from './componentes/DetalleSolicitud';
@@ -111,9 +113,9 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar,solicit
   </ModalFinanciero>}
   {vista==='pagos'&&!consultarAviso&&resumen&&<>
    <div className="pagos-indicadores">
-    <article><span>Solicitudes registradas</span><strong>{resumen.solicitudes.length}</strong></article>
-    <article><span>Pendientes de aprobación</span><strong>{resumen.solicitudes.filter(s=>s.estado==='SOLICITADA').length}</strong></article>
-    <article><span>Total confirmado</span><strong>{dinero(resumen.pagos.filter(p=>p.estado==='CONFIRMADO').reduce((n,p)=>n+p.monto,0))}</strong></article>
+    <TarjetaIndicador etiqueta="Solicitudes registradas" valor={resumen.solicitudes.length} tono="azul" icono={<ClipboardList size={19}/>} />
+    <TarjetaIndicador etiqueta="Pendientes de aprobación" valor={resumen.solicitudes.filter(s=>s.estado==='SOLICITADA').length} tono="naranja" icono={<Clock3 size={19}/>} />
+    <TarjetaIndicador etiqueta="Total confirmado" valor={dinero(resumen.pagos.filter(p=>p.estado==='CONFIRMADO').reduce((n,p)=>n+p.monto,0))} tono="verde" icono={<BadgeCheck size={19}/>} />
    </div>
    <FlujoPagos token={token} puedeSolicitar={puedeSolicitar} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>
 
