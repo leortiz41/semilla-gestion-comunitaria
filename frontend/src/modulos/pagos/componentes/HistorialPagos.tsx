@@ -1,3 +1,5 @@
+import TarjetaIndicador from '../../../componentes/TarjetaIndicador';
+import {ClipboardList,Clock3,BadgeCheck} from 'lucide-react';
 import ModalFinanciero from './ModalFinanciero';
 import BotonAccion from './BotonAccion';
 import {useState} from 'react';
@@ -8,7 +10,7 @@ export default function HistorialPagos({token}:{token:string}){
  const h=useHistorialPagos(token),[documentos,setDocumentos]=useState<string|null>(null);
  const r=h.resultado;
  return <section className="pagos-historial"><h2>Historial de pagos</h2><p>Consulta todos los movimientos de la organización. Los filtros se aplican en el servidor.</p>
- <div className="pagos-indicadores"><article><span>Movimientos filtrados</span><strong>{r?.total??'—'}</strong></article><article><span>Registrado sin confirmar</span><strong>{r?dinero(r.registrado):'—'}</strong></article><article><span>Confirmado</span><strong>{r?dinero(r.confirmado):'—'}</strong></article></div>
+ <div className="pagos-indicadores"><TarjetaIndicador etiqueta="Movimientos filtrados" valor={r?.total??'—'} tono="azul" icono={<ClipboardList size={19}/>} /><TarjetaIndicador etiqueta="Registrado sin confirmar" valor={r?dinero(r.registrado):'—'} tono="naranja" icono={<Clock3 size={19}/>} /><TarjetaIndicador etiqueta="Confirmado" valor={r?dinero(r.confirmado):'—'} tono="verde" icono={<BadgeCheck size={19}/>} /></div>
  <div className="pagos-historial__filtros"><label>Proyecto<input type="search" maxLength={180} value={h.busqueda} onChange={e=>{setDocumentos(null);h.cambiarBusqueda(e.target.value)}}/></label><label>Estado<select value={h.estado} onChange={e=>{setDocumentos(null);h.cambiarEstado(e.target.value)}}><option value="">Todos</option>{['REGISTRADO','CONFIRMADO','ANULADO'].map(e=><option key={e}>{e}</option>)}</select></label><label>Desde (fecha de registro)<input type="date" value={h.desde} onChange={e=>{setDocumentos(null);h.cambiarDesde(e.target.value)}}/></label><label>Hasta (fecha de registro)<input type="date" value={h.hasta} onChange={e=>{setDocumentos(null);h.cambiarHasta(e.target.value)}}/></label><button type="button" onClick={()=>{setDocumentos(null);h.limpiar()}}>Limpiar filtros</button><button type="button" onClick={h.recargar}>Actualizar</button></div>
  {h.fechasInvalidas&&<p role="alert">La fecha inicial no puede ser posterior a la final.</p>}
  {h.error&&<p role="alert" className="pagos-error">{h.error}</p>}{h.cargando&&<p role="status">Consultando movimientos…</p>}
