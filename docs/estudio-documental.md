@@ -37,3 +37,6 @@ Solo en Vista previa, selección de un avance validado de un proyecto autorizado
 
 ## Impresión operativa desde Evidencias
 Índice filtrado hasta 200 registros y reporte fotográfico de un avance seleccionado, con hasta 12 imágenes autorizadas, una/dos columnas, estado de revisión y metadatos reales. Usa motor institucional existente y espera decodificación de imágenes antes de imprimir. No usa aún plantilla publicada del Studio ni registra emisión verificable; no publica a donantes. Pruebas manuales pendientes: R2, PDF multipágina, filtros, cambio de avance y permisos. Sin nuevas dependencias ni migración.
+
+## Centro de Reportes 2.0: primera entrega
+Filtros exactos por columnas pertinentes, período inclusivo para evidencias, CSV de todos los resultados y límite de 200 filas para impresión. Consolidado de un proyecto con avances validados filtrados, conteos de actividades/avances/fotos y selección de hasta 12 fotografías de varios avances. Descargas autorizadas secuenciales y revocación de URLs temporales. Sin cambios de API, migración ni dependencias. No suma porcentajes o cantidades heterogéneas. Pendiente aplicar plantillas publicadas, pruebas de navegador y benchmarks.

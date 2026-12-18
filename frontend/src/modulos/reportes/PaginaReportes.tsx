@@ -1,9 +1,10 @@
 import {useEffect,useMemo,useState} from 'react';
 import BotonDocumento from '../../componentes/documentos/BotonDocumento';
-import {listarComunidades,obtenerProyectosAdministrativos,obtenerIndiceFotografias,type UsuarioSesion} from '../../lib/api';
+import {listarComunidades,obtenerProyectosAdministrativos,obtenerIndiceFotografias,type UsuarioSesion,type AvanceConFotografias} from '../../lib/api';
 import '../../estilos/modulos/reportes/reportes.css';
+import InformeConsolidado from './InformeConsolidado';
 type Fila=string[];
-type Informe={titulo:string;columnas:string[];filas:Fila[]};
+type Informe={titulo:string;columnas:string[];filas:Fila[];avances?:AvanceConFotografias[]};
 const catalogo=[
  {id:'proyectos',titulo:'Cartera de proyectos',permiso:'proyectos.ver'},
  {id:'comunidades',titulo:'Cobertura de comunidades',permiso:'comunidades.ver'},
@@ -20,7 +21,7 @@ async function consultar(token:string,id:Id):Promise<Informe>{
   return {titulo:'Cobertura de comunidades',columnas:['Comunidad','Zona','Municipio','Departamento','Estado'],filas:d.comunidades.map(c=>[c.nombre,c.nombreZona??'',c.municipio,c.departamento,c.activo?'Activa':'Inactiva'])};
  }
  const d=await obtenerIndiceFotografias(token);
- return {titulo:'Índice de evidencias',columnas:['Proyecto','Comunidad','Actividad','Fecha','Revisión','Evidencias'],filas:d.avances.map(a=>[a.proyecto,a.comunidad,a.actividad,a.fecha,a.estadoRevision,String(a.cantidadEvidencias)])};
+ return {titulo:'Índice de evidencias',columnas:['Proyecto','Comunidad','Actividad','Fecha','Revisión','Evidencias'],avances:d.avances,filas:d.avances.map(a=>[a.proyecto,a.comunidad,a.actividad,a.fecha,a.estadoRevision,String(a.cantidadEvidencias)])};
 }
 function celdaCsv(v:string){const seguro=/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;return '"'+seguro.replaceAll('"','""')+'"';}
 function exportar(informe:Informe,filas:Fila[]){
@@ -34,6 +35,8 @@ export default function PaginaReportes({token,usuario}:{token:string;usuario:Usu
  const [resultado,setResultado]=useState<{id:Id;token:string;informe:Informe}|null>(null);
  const [error,setError]=useState('');
  const [busqueda,setBusqueda]=useState('');
+ const [filtros,setFiltros]=useState<Record<string,string>>({});
+ const [desde,setDesde]=useState(''),[hasta,setHasta]=useState('');
  const [pagina,setPagina]=useState(1);
  const [revision,setRevision]=useState(0);
  const autorizado=opciones.some(c=>c.id===id);
@@ -42,20 +45,28 @@ export default function PaginaReportes({token,usuario}:{token:string;usuario:Usu
   return()=>{activo=false;};
  },[id,token,revision,autorizado]);
  const informe=autorizado&&resultado?.id===id&&resultado.token===token?resultado.informe:null;
- const filas=useMemo(()=>informe?.filas.filter(f=>f.some(c=>c.toLocaleLowerCase('es-HN').includes(busqueda.trim().toLocaleLowerCase('es-HN'))))??[],[informe,busqueda]);
+ const columnasFiltro=useMemo(()=>informe?.columnas.map((nombre,i)=>({nombre,i})).filter(c=>['Proyecto','Comunidad','Tipo','Estado','Zona','Municipio','Departamento','Revisión','Actividad'].includes(c.nombre))??[],[informe]);
+ const valoresFiltro=useMemo(()=>columnasFiltro.map(c=>({...c,valores:[...new Set(informe?.filas.map(f=>f[c.i]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'))})),[informe,columnasFiltro]);
+ const periodoValido=!desde||!hasta||desde<=hasta;
+ const indices=useMemo(()=>{if(!informe||!periodoValido)return [];const fecha=informe.columnas.indexOf('Fecha');return informe.filas.flatMap((f,i)=>{const texto=f.some(c=>c.toLocaleLowerCase('es-HN').includes(busqueda.trim().toLocaleLowerCase('es-HN')));const coincide=Object.entries(filtros).every(([k,v])=>!v||f[informe.columnas.indexOf(k)]===v);const dia=fecha>=0?f[fecha].slice(0,10):'';return texto&&coincide&&(fecha<0||((!desde||dia>=desde)&&(!hasta||dia<=hasta)))?[i]:[];});},[informe,busqueda,filtros,desde,hasta,periodoValido]);
+ const filas=useMemo(()=>indices.map(i=>informe!.filas[i]),[indices,informe]);
+ const avances=useMemo(()=>informe?.avances?indices.map(i=>informe.avances![i]):[],[informe,indices]);
+ const resumenFiltros=[busqueda.trim()&&'Búsqueda: '+busqueda.trim(),...Object.entries(filtros).filter(([,v])=>v).map(([k,v])=>k+': '+v),desde&&'Desde: '+desde,hasta&&'Hasta: '+hasta].filter(Boolean).join(' · ')||'Sin filtros';
+ function limpiar(){setBusqueda('');setFiltros({});setDesde('');setHasta('');setPagina(1);}
  const paginas=Math.max(1,Math.ceil(filas.length/25));const actual=Math.min(pagina,paginas);
  function tabla(registros:Fila[]){return <table><thead><tr>{informe?.columnas.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{registros.map((f,i)=><tr key={i}>{f.map((c,j)=><td key={j}>{c}</td>)}</tr>)}</tbody></table>;}
  return <section className="reportes-centro">
   <header><p className="eyebrow">Administración / Reportes</p><h1>Centro de reportes</h1><p>Consulta, imprime y exporta información autorizada de tu organización.</p></header>
-  <div className="reportes-catalogo">{opciones.map(c=><button type="button" key={c.id} className={'panel-card reportes-opcion'+(id===c.id?' activa':'')} aria-pressed={id===c.id} onClick={()=>{setId(c.id);setBusqueda('');setPagina(1);}}>{c.titulo}</button>)}</div>
+  <div className="reportes-catalogo">{opciones.map(c=><button type="button" key={c.id} className={'panel-card reportes-opcion'+(id===c.id?' activa':'')} aria-pressed={id===c.id} onClick={()=>{setId(c.id);limpiar();}}>{c.titulo}</button>)}</div>
   {!opciones.length&&<p>No tienes permisos para consultar los reportes disponibles.</p>}
   {id&&autorizado&&<article className="panel-card reportes-panel">
+   <div className="reportes-filtros">{valoresFiltro.map(c=><label key={c.nombre}>{c.nombre}<select value={filtros[c.nombre]||''} onChange={e=>{setFiltros(v=>({...v,[c.nombre]:e.target.value}));setPagina(1);}}><option value="">Todos</option>{c.valores.map(v=><option key={v} value={v}>{v}</option>)}</select></label>)}{id==='evidencias'&&<><label>Desde<input type="date" value={desde} onChange={e=>{setDesde(e.target.value);setPagina(1);}}/></label><label>Hasta<input type="date" value={hasta} onChange={e=>{setHasta(e.target.value);setPagina(1);}}/></label></>}<button type="button" className="secondary-button" onClick={limpiar}>Limpiar filtros</button></div>{!periodoValido&&<p role="alert">La fecha inicial no puede ser posterior a la final.</p>}
    <div className="reportes-barra"><label>Buscar en el reporte<input value={busqueda} onChange={e=>{setBusqueda(e.target.value);setPagina(1);}} placeholder="Proyecto, comunidad, estado…"/></label>
    <button type="button" className="secondary-button" onClick={()=>setRevision(v=>v+1)}>Actualizar</button>
    <button type="button" className="secondary-button" disabled={!informe||!filas.length} onClick={()=>informe&&exportar(informe,filas)}>Exportar CSV</button>
-   {informe&&<BotonDocumento titulo={informe.titulo} etiqueta="Imprimir / PDF" disabled={!filas.length}><p>Registros: {filas.length} · Búsqueda: {busqueda.trim()||'Sin filtro'}</p>{tabla(filas)}</BotonDocumento>}</div>
+   {informe&&<BotonDocumento titulo={informe.titulo} etiqueta="Imprimir / PDF" disabled={!filas.length||filas.length>200}><p>Registros: {filas.length} · {resumenFiltros}</p>{tabla(filas)}</BotonDocumento>}</div>
    {error?<p role="alert">{error}</p>:!informe?<p role="status">Consultando reporte…</p>:<>
-    <h2>{informe.titulo}</h2><p>{filas.length} registros coincidentes</p>
+    <h2>{informe.titulo}</h2><p>{filas.length} registros coincidentes</p>{filas.length>200&&<p>Para imprimir, reducí los filtros a 200 registros o menos. CSV conserva todos los resultados.</p>}{id==='evidencias'&&<InformeConsolidado key={token+':'+revision} token={token} avances={avances}/>}
     <div className="reportes-tabla">{tabla(filas.slice((actual-1)*25,actual*25))}</div>
     {!filas.length&&<p>No hay registros para los filtros seleccionados.</p>}
     <div className="reportes-paginas"><button type="button" className="secondary-button" disabled={actual===1} onClick={()=>setPagina(actual-1)}>Anterior</button><span>Página {actual} de {paginas}</span><button type="button" className="secondary-button" disabled={actual===paginas} onClick={()=>setPagina(actual+1)}>Siguiente</button></div>
