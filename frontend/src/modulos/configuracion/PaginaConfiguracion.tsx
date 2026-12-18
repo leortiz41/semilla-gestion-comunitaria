@@ -139,7 +139,7 @@ export default function PaginaConfiguracion({token,onActualizar}:{
     </div>}
     {seccion==='pdf'&&<div className="config-institucional__panel">
      <h2>Documentos e impresión PDF</h2>
-     <p>Preferencias institucionales para la impresión de contratos y documentos que utilicen el sistema de impresión de Semilla.</p>
+     <p>Formato general de impresión de la organización. Los documentos compatibles heredan estas preferencias.</p>
      <div className="config-institucional__campos-dobles">
       <label htmlFor="pdf-papel">Tamaño del papel
        <select id="pdf-papel" value={datos.pdfPapel}
@@ -164,8 +164,7 @@ export default function PaginaConfiguracion({token,onActualizar}:{
      <label className="config-institucional__check"><input type="checkbox" checked={datos.pdfMostrarLema}
       onChange={e=>cambiar('pdfMostrarLema',e.target.checked)}/> Incluir lema institucional en documentos compatibles</label>
      <div className="config-institucional__nota">
-      Los ajustes de papel, orientación y márgenes se aplican a la impresión desde el navegador. Los PDF generados
-      mediante otros motores requieren integrar estas preferencias en cada plantilla.
+      Los documentos del centro de reportes y los nuevos comprobantes de pagos utilizan este formato general. Los formatos individuales y los documentos generados por otros motores requieren su propia integración.
      </div>
     </div>}
    </div>

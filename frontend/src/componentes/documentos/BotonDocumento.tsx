@@ -2,6 +2,7 @@ import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {flushSync} from 'react-dom';
 import {useIdentidadDocumental} from '../../contextos/IdentidadDocumental';
 import estilosDocumento from '../../estilos/componentes/documentos';
+import '../../estilos/componentes/botonDocumento.css';
 
 export default function BotonDocumento({titulo,etiqueta,disabled,children}:{titulo:string;etiqueta:string;disabled?:boolean;children:ReactNode}){
  const identidad=useIdentidadDocumental();
@@ -25,7 +26,12 @@ export default function BotonDocumento({titulo,etiqueta,disabled,children}:{titu
    doc.documentElement.lang='es';
    doc.title=titulo+' | SEMILLA';
    const meta=doc.createElement('meta');meta.name='referrer';meta.content='no-referrer';doc.head.append(meta);
-   const estilo=doc.createElement('style');estilo.textContent=estilosDocumento;doc.head.append(estilo);
+   const estilo=doc.createElement('style');const papel=identidad.papel==='A4'?'A4':identidad.papel==='LEGAL'?'legal':'letter';
+   const horizontal=identidad.orientacion==='landscape';
+   const margen=typeof identidad.margenMm==='number'&&Number.isFinite(identidad.margenMm)?Math.min(35,Math.max(8,identidad.margenMm)):15;
+   const ancho=papel==='A4'?(horizontal?297:210):papel==='legal'?(horizontal?356:216):(horizontal?279:216);
+   const alto=papel==='A4'?(horizontal?210:297):papel==='legal'?(horizontal?216:356):(horizontal?216:279);
+   estilo.textContent=estilosDocumento+`\n@media screen{.semilla-reporte-impreso{max-width:${ancho}mm;min-height:${alto}mm;padding:${margen}mm}}\n@page{size:${papel} ${horizontal?'landscape':'portrait'};margin:${margen}mm}`;doc.head.append(estilo);
    const copia=doc.importNode(contenido.current,true);
    copia.removeAttribute('hidden');
    copia.querySelectorAll('img').forEach((img,i)=>{const original=contenido.current?.querySelectorAll('img')[i];if(original)img.src=original.src;});
@@ -38,7 +44,7 @@ export default function BotonDocumento({titulo,etiqueta,disabled,children}:{titu
    vista.close();setError('No se pudo preparar la vista previa del documento.');
   }finally{setEmitido(null);}
  }
- return <><button type="button" className="secondary-button" disabled={disabled||!identidad} onClick={imprimir}>{etiqueta}</button>
+ return <><button type="button" className="secondary-button boton-documento" disabled={disabled||!identidad} onClick={imprimir} title={etiqueta}><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6zM18 12h1"/></svg><span>{etiqueta}</span></button>
  {error&&<p role="alert">{error}</p>}
- {identidad&&emitido&&<section ref={contenido} hidden className="semilla-reporte-impreso"><header>{identidad.logo&&<img src={identidad.logo} alt="Logo institucional"/>}<div><h1>{identidad.institucion}</h1><h2>{titulo}</h2></div></header><p>Emitido por: {identidad.emisor} · {emitido}</p>{children}<footer>SEMILLA · Documento generado desde el sistema.</footer></section>}</>;
+ {identidad&&emitido&&<section ref={contenido} hidden className="semilla-reporte-impreso"><header>{identidad.logo&&<img src={identidad.logo} alt="Logo institucional"/>}<div><h1>{identidad.institucion}</h1>{identidad.lema&&<small>{identidad.lema}</small>}<h2>{titulo}</h2></div></header><p>Emitido por: {identidad.emisor} · {emitido}</p>{children}<footer>SEMILLA · Documento generado desde el sistema.</footer></section>}</>;
 }

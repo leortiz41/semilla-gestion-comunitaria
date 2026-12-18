@@ -561,7 +561,7 @@ function App() {
 
       {vista === 'sesion' && usuario && (
         <NotificacionesProvider key={usuario.organizacion.id+':'+usuario.id} token={esSuperadministrador?null:accessToken}>
-        <IdentidadDocumentalProvider value={{institucion:configuracion?.nombrePublico||usuario.organizacion.nombre,logo:configuracion?.logo,emisor:usuario.nombre||usuario.email}}>
+        <IdentidadDocumentalProvider value={{institucion:configuracion?.nombrePublico||usuario.organizacion.nombre,logo:configuracion?.pdfMostrarLogo===false?null:configuracion?.logo,lema:configuracion?.pdfMostrarLema?configuracion.lema:undefined,emisor:usuario.nombre||usuario.email,papel:configuracion?.pdfPapel,orientacion:configuracion?.pdfOrientacion,margenMm:configuracion?.pdfMargenMm}}>
         <EstructuraAdministrativa
           menuMovilPlegable
           barraLateral={(
