@@ -37,17 +37,20 @@ export async function bandejaInterna(db:DB,org:string,usuario:string,accesoPagos
  FROM notificaciones_internas WHERE organizacion_id=$1 AND usuario_id=$2 ORDER BY creado_en DESC,id DESC LIMIT 30`,[org,usuario]),
  db.query<{cantidad:number}>(`SELECT COUNT(*)::int AS cantidad FROM notificaciones_internas WHERE organizacion_id=$1 AND usuario_id=$2 AND leido_en IS NULL`,[org,usuario])
  ]);
- const ids = (tipos:Set<string>) => lista.rows.filter(n => tipos.has(n.tipo)).map(n => n.id);
+ return {notificaciones:await resolverDestinos(db,org,usuario,lista.rows,accesoPagos),noLeidas:total.rows[0]?.cantidad??0};
+}
+async function resolverDestinos(db:DB,org:string,usuario:string,filas:Record<string,any>[],accesoPagos:AccesoSolicitudes){
+ const ids = (tipos:Set<string>) => filas.filter(n => tipos.has(n.tipo)).map(n => n.id);
  const [proyectos,pagos] = await Promise.all([
    destinosProyectos(db,org,usuario,ids(tiposProyecto)),
    destinosPagos(db,org,usuario,ids(tiposPago),accesoPagos),
  ]);
- const notificaciones = lista.rows.map(n => {
+ const notificaciones = filas.map(n => {
    if(tiposProyecto.has(n.tipo))return {...n,destinoProyecto:proyectos.get(n.id)??null};
    if(tiposPago.has(n.tipo))return {...n,destinoPago:pagos.get(n.id)??null};
    return n;
  });
- return {notificaciones,noLeidas:total.rows[0]?.cantidad??0};
+ return notificaciones;
 }
 export async function marcarInterna(db:DB,org:string,usuario:string,id:string|null){
  const {rowCount}=await db.query(`UPDATE notificaciones_internas SET leido_en=COALESCE(leido_en,NOW())
@@ -241,4 +244,19 @@ export async function indicadoresInternos(db:DB,org:string,usuario:string,dias:7
   total+=fila.total;leidas+=fila.leidas;
  }
  return {dias,total,leidas,pendientes:total-leidas,categorias};
+}
+
+export async function historialInterno(db:DB,org:string,usuario:string,accesoPagos:AccesoSolicitudes,f:{pagina:number;categoria:string;estado:string;dias:number;busqueda:string}){
+ const {rows}=await db.query(`SELECT id,tipo,titulo,mensaje,referencia_id AS "referenciaId",creado_en AS "creadoEn",leido_en AS "leidoEn"
+ FROM notificaciones_internas WHERE organizacion_id=$1 AND usuario_id=$2
+ AND ($3::text='' OR (CASE
+ WHEN tipo IN ('PAGO_SOLICITADO','PAGO_APROBADO','PAGO_RECHAZADO') THEN 'pagos'
+ WHEN tipo IN ('ACTIVIDAD_POR_VENCER','ACTIVIDAD_VENCIDA') THEN 'vencimientos'
+ WHEN tipo IN ('ACTIVIDAD_ASIGNADA','AVANCE_ENVIADO','AVANCE_VALIDADO','AVANCE_DEVUELTO') THEN 'actividades'
+ WHEN tipo='PROYECTO_FINALIZADO' THEN 'proyectos' ELSE 'otros' END)=$3)
+ AND ($4::text='' OR ($4='leidas' AND leido_en IS NOT NULL) OR ($4='pendientes' AND leido_en IS NULL))
+ AND ($5::int=0 OR creado_en>=NOW()-($5::int*INTERVAL '24 hours'))
+ AND ($6::text='' OR strpos(lower(titulo||' '||mensaje),lower($6))>0)
+ ORDER BY creado_en DESC,id DESC LIMIT 21 OFFSET $7`,[org,usuario,f.categoria,f.estado,f.dias,f.busqueda,(f.pagina-1)*20]);
+ return {notificaciones:await resolverDestinos(db,org,usuario,rows.slice(0,20),accesoPagos),pagina:f.pagina,hayMas:rows.length>20};
 }

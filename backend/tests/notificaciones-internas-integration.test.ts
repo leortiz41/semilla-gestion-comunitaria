@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {PGlite} from '@electric-sql/pglite';
 import type {Pool} from 'pg';
-import {registrarNuevaSolicitudPago,registrarRevisionPago,bandejaInterna,marcarInterna,indicadoresInternos} from '../src/modules/notificaciones/internas.repository.js';
+import {registrarNuevaSolicitudPago,registrarRevisionPago,bandejaInterna,marcarInterna,indicadoresInternos,historialInterno} from '../src/modules/notificaciones/internas.repository.js';
 
 test('notificaciones internas: SQL parametrizado real, duplicados, lectura y aislamiento',async()=>{
  const db=new PGlite();
@@ -32,6 +32,11 @@ test('notificaciones internas: SQL parametrizado real, duplicados, lectura y ais
   await db.query("UPDATE notificaciones_internas SET creado_en=NOW()-INTERVAL '10 days' WHERE usuario_id=$1",[usuario]);
   assert.equal((await indicadoresInternos(pool,org,usuario,7)).total,0);
   assert.equal((await indicadoresInternos(pool,org,usuario,30)).total,1);
+  const filtros={pagina:1,categoria:'pagos',estado:'leidas',dias:30,busqueda:'aprobada'};
+  assert.equal((await historialInterno(pool,org,usuario,'ninguno',filtros)).notificaciones.length,1);
+  assert.equal((await historialInterno(pool,otraOrg,usuario,'ninguno',filtros)).notificaciones.length,0);
+  assert.equal((await historialInterno(pool,org,usuario,'ninguno',{...filtros,estado:'pendientes'})).notificaciones.length,0);
+  assert.equal((await historialInterno(pool,org,usuario,'ninguno',{...filtros,pagina:2})).notificaciones.length,0);
   await db.exec('BEGIN');
   assert.equal(await registrarRevisionPago(pool,org,usuario,solicitud,'RECHAZADA'),1);
   await db.exec('ROLLBACK');
