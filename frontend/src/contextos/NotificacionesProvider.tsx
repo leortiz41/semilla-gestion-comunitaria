@@ -1,5 +1,5 @@
 import {createContext,useContext,useEffect,useRef,useState,useCallback,type ReactNode} from 'react';
-import {obtenerBandejaInterna,leerNotificacionInterna,leerTodasNotificacionesInternas} from '../../lib/api';
+import {obtenerBandejaInterna,leerNotificacionInterna,leerTodasNotificacionesInternas} from '../lib/api';
 type Datos=Awaited<ReturnType<typeof obtenerBandejaInterna>>;
 type Estado={datos:Datos|null;error:string;ocupado:boolean;actualizar:()=>void;marcar:(id?:string)=>Promise<void>};
 const Contexto=createContext<Estado|null>(null);

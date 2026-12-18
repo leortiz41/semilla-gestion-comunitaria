@@ -1,4 +1,4 @@
-import {useNotificacionesInternas} from '../../notificaciones/NotificacionesProvider';
+import {useNotificacionesInternas} from '../../../contextos/NotificacionesProvider';
 
 export default function WidgetNotificacionesInternas(){
  const {datos,error}=useNotificacionesInternas();

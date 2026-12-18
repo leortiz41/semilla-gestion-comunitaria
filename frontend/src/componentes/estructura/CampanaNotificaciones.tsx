@@ -1,6 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
 import type {DestinoProyecto} from '../../lib/api';
-import {useNotificacionesInternas} from '../../modulos/notificaciones/NotificacionesProvider';
+import {useNotificacionesInternas} from '../../contextos/NotificacionesProvider';
 export default function CampanaNotificaciones({alAbrirPagos,alAbrirProyectos}:{
  token:string;
  alAbrirPagos?:(solicitudId:string)=>void;

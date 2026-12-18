@@ -1,4 +1,4 @@
-import NotificacionesProvider from './modulos/notificaciones/NotificacionesProvider';
+import NotificacionesProvider from './contextos/NotificacionesProvider';
 import { FormEvent, lazy, Suspense, useEffect, useState } from 'react';
 import logoSemilla from './assets/logo-semilla-app.webp';
 import BarraLateral from './componentes/estructura/BarraLateral';
