@@ -1,3 +1,4 @@
+import { calcularIndicadores } from './indicadoresReporte';
 import { useFiltrosReporte } from './useFiltrosReporte';
 import { exportar } from './archivoReporte';
 import {estadoCartera,formatoMonto,resumirCartera} from './cartera';
@@ -28,13 +29,7 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
  const informe=autorizado&&resultado?.id===id&&resultado.token===token?resultado.informe:null;
  const {busqueda,setBusqueda,filtros,setFiltros,desde,setDesde,hasta,setHasta,pagina,setPagina,valoresFiltro,periodoValido,indices,filas,avances,resumenFiltros,periodo,limpiar}=useFiltrosReporte(informe);
  const cartera=useMemo(()=>resumirCartera(informe?.proyectos?indices.map(i=>informe.proyectos![i]):[]),[informe,indices]);
- const indicadores=useMemo(()=>{
-  if(!informe)return [];
-  const distintos=(nombre:string)=>{const i=informe.columnas.indexOf(nombre);return new Set(filas.map(f=>f[i]).filter(Boolean)).size;};
-  if((id==='evidencias'||id==='consolidado'))return [{etiqueta:'Avances',valor:avances.length},{etiqueta:'Proyectos',valor:new Set(avances.map(a=>a.proyectoId)).size},{etiqueta:'Avances validados',valor:avances.filter(a=>a.estadoRevision==='VALIDADO').length},{etiqueta:'Evidencias registradas',valor:avances.reduce((n,a)=>n+a.cantidadEvidencias,0)}];
-  if(id==='comunidades')return [{etiqueta:'Comunidades',valor:filas.length},{etiqueta:'Activas',valor:filas.filter(f=>f[4]==='Activa').length},{etiqueta:'Municipios (nombres)',valor:distintos('Municipio')},{etiqueta:'Departamentos',valor:distintos('Departamento')}];
-  return [{etiqueta:'Proyectos',valor:filas.length},{etiqueta:'Comunidades (nombres)',valor:cartera.comunidades},{etiqueta:'Tipos de proyecto',valor:cartera.tipos},{etiqueta:'Estados presentes',valor:cartera.estados}];
- },[id,informe,filas,avances,cartera]);
+ const indicadores=useMemo(()=>calcularIndicadores(id,informe,filas,avances,cartera),[id,informe,filas,avances,cartera]);
  const paginas=Math.max(1,Math.ceil(filas.length/25));const actual=Math.min(pagina,paginas);
  function tabla(registros:Fila[],impresion=false){
   const cartera=impresion&&id==='proyectos';
