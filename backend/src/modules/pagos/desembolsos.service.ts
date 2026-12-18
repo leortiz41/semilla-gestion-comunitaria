@@ -1,4 +1,5 @@
-import {validarEntrega,evidenciasRequeridas,puedeConfirmarEntrega,type DatosEntrega} from './confirmacion-pago.domain.js';
+import {validarEntrega,puedeConfirmarEntrega,type DatosEntrega} from './confirmacion-pago.domain.js';
+import {tipoEvidenciaValido,mimeEvidenciaValido} from './evidencias-pago.domain.js';
 import {almacenamientoPagosR2,type AlmacenamientoPagos} from './almacenamiento-pagos.port.js';
 import type {Pool,PoolClient} from 'pg';
 import {abonoDentroDelSaldo,solicitudTotalmentePagada} from '../../domain/controles-financieros.js';
@@ -27,19 +28,15 @@ export function confirmarDesembolso(pool:Pool,actor:Actor&{roles:readonly string
  const abono=await repo.bloquearAbono(db,id,solicitudId);
  if(!solicitud||!abono||abono.estado_pago!=='REGISTRADO'||!abono.autor||!['APROBADA','PAGADA'].includes(solicitud.estado))throw new ErrorDesembolso(409,'No se puede confirmar este abono o existe autoaprobación.');
  if(!puedeConfirmarEntrega(actor.roles,abono.autor,actor.sub))throw new ErrorDesembolso(403,'El coordinador no puede confirmar su propio desembolso.');
- const requeridas=evidenciasRequeridas(abono.metodo);
- if(!requeridas)throw new ErrorDesembolso(409,'Método de pago sin política documental.');
- const docs=await repo.documentosConfirmacion(db,id);
- if(requeridas.some(tipo=>!docs.some(doc=>doc.tipo===tipo)))throw new ErrorDesembolso(409,'Falta evidencia obligatoria: '+requeridas.filter(tipo=>!docs.some(doc=>doc.tipo===tipo)).join(', '));
+ if(!['EFECTIVO','TRANSFERENCIA','CHEQUE','OTRO'].includes(abono.metodo??''))throw new ErrorDesembolso(409,'Método de pago no válido.');
+ const docs=(await repo.documentosConfirmacion(db,id)).filter(doc=>tipoEvidenciaValido(doc.tipo)&&mimeEvidenciaValido(doc.mime));
+ if(!docs.length)throw new ErrorDesembolso(409,'Adjunta al menos un documento de respaldo válido.');
  if(!almacenamiento.disponible())throw new ErrorDesembolso(503,'Almacenamiento privado no disponible.');
  const respaldo:string[]=[];
- for(const tipo of requeridas){
- let encontrado=false;
- for(const doc of docs.filter(x=>x.tipo===tipo)){
- if(doc.clave===`organizaciones/${actor.organizacionId}/pagos/${id}/${doc.id}`&&await almacenamiento.verificar(doc.clave,doc.mime)){respaldo.push(doc.id);encontrado=true;break;}
+ for(const doc of docs){
+ if(doc.clave===`organizaciones/${actor.organizacionId}/pagos/${id}/${doc.id}`&&await almacenamiento.verificar(doc.clave,doc.mime)){respaldo.push(doc.id);break;}
  }
- if(!encontrado)throw new ErrorDesembolso(409,'No se pudo verificar la evidencia obligatoria: '+tipo);
- }
+ if(!respaldo.length)throw new ErrorDesembolso(409,'No se pudo verificar ningún documento de respaldo.');
  const auto=abono.autor===actor.sub;
  const total=await repo.totalAbonos(db,solicitudId,true);
  if(!abonoDentroDelSaldo(solicitud.monto,total,abono.monto))throw new ErrorDesembolso(409,'El abono supera el monto autorizado.');
