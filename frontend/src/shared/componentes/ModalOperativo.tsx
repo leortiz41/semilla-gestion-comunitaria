@@ -1,3 +1,5 @@
+import Boton from './Boton';
+import {X} from 'lucide-react';
 import './modalOperativo.css';
 import {useEffect,useId,useRef,type ReactNode} from 'react';
 import {createPortal} from 'react-dom';
@@ -13,7 +15,7 @@ export default function ModalOperativo({titulo,children,onCerrar,ocupado=false}:
   return()=>{dialog.close();document.body.style.overflow=overflow;if(previo?.isConnected)previo.focus({preventScroll:true});};
  },[]);
  return createPortal(<dialog ref={ref} className="pagos-dialogo" aria-labelledby={id} onCancel={e=>{e.preventDefault();if(!bloqueado.current)cerrar.current();}}>
- <header className="pagos-dialogo__cabecera"><h2 id={id}>{titulo}</h2><button type="button" aria-label="Cerrar ventana" title="Cerrar ventana" disabled={ocupado} onClick={onCerrar}>×</button></header>
+ <header className="pagos-dialogo__cabecera"><h2 id={id}>{titulo}</h2><Boton tamano="icono" aria-label="Cerrar ventana" title="Cerrar ventana" disabled={ocupado} onClick={onCerrar} icono={<X size={19}/>}/></header>
  <div className="pagos-dialogo__contenido">{children}</div>
  </dialog>,document.body);
 }
