@@ -1,5 +1,7 @@
 import type { CellObject, FileContent, Row, Sheet } from 'write-excel-file/browser';
 
+import { resumenFinanciero, sumarImportes } from './resumenFinanciero';
+
 export type DatosExcel = {
   institucion: string;
   titulo: string;
@@ -20,12 +22,16 @@ function encabezado(value: string): CellObject {
     fontWeight: 'bold', alignVertical: 'center', height: 28, indent: 1 };
 }
 
+const esImporte = (columna: string) => /^(Presupuesto|Comprometido|Registrado|Confirmado|Pendiente de confirmar|Pendiente de registrar|Saldo presupuestario|Saldo por comprometer) \([^)]+\)$/.test(columna);
+const esPorcentaje = (columna: string) => columna === 'Ejecución (%)';
+
 function celda(valor: string, columna: string): CellObject {
   if (['Inicio', 'Fin', 'Fecha'].includes(columna) && /^\d{4}-\d{2}-\d{2}(T|$)/.test(valor)) {
     const fecha = new Date(valor.slice(0, 10) + 'T00:00:00Z');
     if (Number.isFinite(fecha.getTime())) return { value: fecha, type: Date, format: 'dd/mm/yyyy' };
   }
-  const presupuesto = columna.startsWith('Presupuesto (');
+  const presupuesto = esImporte(columna);
+  if (esPorcentaje(columna) && valor.trim() && Number.isFinite(Number(valor))) return { value: Number(valor) / 100, type: Number, format: '0.00%' };
   if ((presupuesto || ['Orden', 'Evidencias', 'Fotos registradas'].includes(columna))
       && valor.trim() && Number.isFinite(Number(valor))) {
     return { value: Number(valor), type: Number, format: presupuesto ? importe : numero };
@@ -45,6 +51,16 @@ function tabla(sheet: string, columnas: string[], filas: string[][]): Sheet<File
       alignVertical: 'center', height: Math.min(400, 10 + 16 * lineas)
     })));
   });
+  const financiero = columnas.includes('Ejecución (%)') && columnas.some(c => c.startsWith('Saldo por comprometer ('));
+  if (financiero && filas.length) {
+    const letra = (j: number) => String.fromCharCode(65 + j);
+    const subtotal = (j: number) => `SUBTOTAL(109,${letra(j)}2:${letra(j)}${filas.length + 1})`;
+    const p = columnas.findIndex(c => c.startsWith('Presupuesto ('));
+    const d = columnas.findIndex(c => c.startsWith('Confirmado ('));
+    data.push(columnas.map((c,j): CellObject => j === 0 ? encabezado('Total visible') :
+      esImporte(c) ? {...encabezado(''), type:'Formula', value:subtotal(j), format:importe} :
+      esPorcentaje(c) ? {...encabezado(''), type:'Formula', value:`IF(${subtotal(p)}>0,${subtotal(d)}/${subtotal(p)},"")`, format:'0.00%'} : encabezado('')));
+  }
   const ultima = columnas[columnas.length - 1];
   if (ultima.startsWith('Presupuesto (') || ['Evidencias', 'Fotos registradas'].includes(ultima)) {
     const letra = String.fromCharCode(64 + columnas.length);
@@ -72,7 +88,14 @@ export function hojasReporte(datos: DatosExcel, fecha: Date): Sheet<FileContent>
     ])
   ];
   const presupuesto = columnas.findIndex(c => c.startsWith('Presupuesto ('));
-  if (presupuesto >= 0) resumen.push([columnas[presupuesto], {
+  const financiero = columnas.includes('Ejecución (%)') && columnas.some(c => c.startsWith('Saldo por comprometer ('));
+  if (financiero) {
+    const r = resumenFinanciero(filas);
+    for (const j of [2,3,4,5,6,7,8,9]) resumen.push([columnas[j], {
+      value: Number(sumarImportes(filas,j))/100, type:Number, format:importe, fontWeight:'bold', textColor:verde, height:26
+    }]);
+    resumen.push(['Ejecución financiera', r.presupuesto > 0n ? {value:Number(r.confirmado)/Number(r.presupuesto),type:Number,format:'0.00%'} : 'Sin presupuesto']);
+  } else if (presupuesto >= 0) resumen.push([columnas[presupuesto], {
     value: filas.reduce((total, f) => total + (Number(f[presupuesto]) || 0), 0),
     format: importe, fontWeight: 'bold', textColor: verde, height: 26
   }]);
