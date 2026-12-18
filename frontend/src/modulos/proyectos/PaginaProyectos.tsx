@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Check, RefreshCw, Plus, LayoutGrid, CheckCircle, List } from 'lucide-react';
 import {
@@ -178,10 +179,10 @@ function PaginaProyectos({
       {mensaje && <p role="status">{mensaje}</p>}
       {puedeVer && !datos && !error && <p role="status">Cargando proyectos…</p>}
       {puedeVer && error && !formulario && (
-        <button className="brigadas-accion" type="button" onClick={() => {
+        <Boton variante="secundario" className="brigadas-accion" type="button" onClick={() => {
           setError('');
           setRecarga((actual) => actual + 1);
-        }}>Volver a cargar</button>
+        }}>Volver a cargar</Boton>
       )}
       {puedeVer && datos && proyectoAbierto && !proyectoSeleccionado && (
         <p role="alert">El proyecto ya no está disponible para tu cuenta.</p>
@@ -219,13 +220,13 @@ function PaginaProyectos({
                   </select>
                 </label>
                 <div className="revision-centro__actualizar-grupo">
-                  <button className="revision-centro__actualizar" type="button" disabled={cargandoPendientes}
+                  <Boton variante="secundario" className="revision-centro__actualizar" type="button" disabled={cargandoPendientes}
                     aria-label={cargandoPendientes ? 'Actualizando avances pendientes' : 'Actualizar lista de avances pendientes'}
                     onClick={() => setRecarga((actual) => actual + 1)}>
                     <RefreshCw className={cargandoPendientes ? 'revision-centro__icono-girando' : ''}
                       size={17} strokeWidth={1.9} aria-hidden="true" />
                     {cargandoPendientes ? 'Actualizando…' : 'Actualizar lista'}
-                  </button>
+                  </Boton>
                   {!cargandoPendientes && revisionActualizada && (
                     <span className="revision-centro__actualizado" role="status">
                       <Check size={14} aria-hidden="true" /> Lista al día
@@ -308,31 +309,31 @@ function PaginaProyectos({
                             ? 'Este avance contará en los resultados oficiales del proyecto.'
                             : 'El avance regresará al responsable para su corrección.'}</p>
                           <div className="revision-centro__acciones">
-                            <button type="button" className="revision-centro__neutral"
-                              onClick={() => setConfirmarRevision(null)}>Cancelar</button>
-                            <button type="button" className="revision-centro__validar" disabled={guardando}
+                            <Boton variante="secundario" type="button" className="revision-centro__neutral"
+                              onClick={() => setConfirmarRevision(null)}>Cancelar</Boton>
+                            <Boton variante={confirmarRevision==='devolver'?'advertencia':'primario'} type="button" className="revision-centro__validar" disabled={guardando}
                               onClick={() => void decidirAvance(avanceSeleccionado, confirmarRevision)}>
                               {guardando ? 'Procesando…' : 'Confirmar decisión'}
-                            </button>
+                            </Boton>
                           </div>
                         </div>
                       )}
                       {!confirmarRevision && (
                         <div className="revision-centro__acciones">
-                          {mostrarDevolucion && <button type="button" className="revision-centro__neutral"
-                            onClick={() => setMostrarDevolucion(false)}>Cancelar</button>}
-                          <button type="button" className="revision-centro__devolver" disabled={guardando}
+                          {mostrarDevolucion && <Boton variante="secundario" type="button" className="revision-centro__neutral"
+                            onClick={() => setMostrarDevolucion(false)}>Cancelar</Boton>}
+                          <Boton variante="advertencia" type="button" className="revision-centro__devolver" disabled={guardando}
                             onClick={() => {
                               if (!mostrarDevolucion) setMostrarDevolucion(true);
                               else if (motivos[avanceSeleccionado.id]?.trim()) setConfirmarRevision('devolver');
                             }}>
                             {mostrarDevolucion ? 'Continuar devolución' : 'Devolver avance'}
-                          </button>
-                          <button type="button" className="revision-centro__validar" disabled={guardando || excedeMeta(avanceSeleccionado)}
+                          </Boton>
+                          <Boton variante="primario" type="button" className="revision-centro__validar" disabled={guardando || excedeMeta(avanceSeleccionado)}
                             title={excedeMeta(avanceSeleccionado) ? 'El avance supera la meta planificada' : undefined}
                             onClick={() => { setMostrarDevolucion(false); setConfirmarRevision('validar'); }}>
                             Validar avance
-                          </button>
+                          </Boton>
                         </div>
                       )}
                     </article>
@@ -402,8 +403,8 @@ function PaginaProyectos({
                   {!datos.donantes.some((d) => d.activo || proyecto?.donanteIds.includes(d.id)) &&
                     <p>Registrá una ficha activa en Donantes para vincularla.</p>}
                 </fieldset>
-                <button type="submit">{guardando ? 'Guardando…' : 'Guardar proyecto'}</button>{' '}
-                <button className="brigadas-accion" type="button" onClick={() => { setFormulario(null); setError(''); }}>Cancelar</button>
+                <Boton variante="primario" type="submit">{guardando ? 'Guardando…' : 'Guardar proyecto'}</Boton>{' '}
+                <Boton variante="secundario" className="brigadas-accion" type="button" onClick={() => { setFormulario(null); setError(''); }}>Cancelar</Boton>
               </fieldset>
             </form></ModalOperativo>
           )}
@@ -415,7 +416,7 @@ function PaginaProyectos({
                 <h2>Seleccioná un proyecto</h2>
                 <p>Consultá rápidamente el estado de tus proyectos y abrí uno para trabajar en él.</p>
               </div>
-              {puedeGestionar&&<button className="proyectos-accion proyectos-accion--principal" type="button" disabled={!datos.comunidades.length||guardando} onClick={()=>{setError('');setMensaje('');setFormulario('nuevo');}}><Plus size={18} aria-hidden="true"/>Nuevo proyecto</button>}
+              {puedeGestionar&&<Boton variante="primario" className="proyectos-accion proyectos-accion--principal" type="button" disabled={!datos.comunidades.length||guardando} onClick={()=>{setError('');setMensaje('');setFormulario('nuevo');}}><Plus size={18} aria-hidden="true"/>Nuevo proyecto</Boton>}
             </div>
             {puedeGestionar&&!datos.comunidades.length&&<p>Registrá una comunidad activa para crear un proyecto.</p>}
             <div className="proyectos-explorador__pestanas proyectos-nav" role="group" aria-label="Filtrar proyectos por estado">
@@ -434,10 +435,10 @@ function PaginaProyectos({
                   <h2>{proyectoSeleccionado.nombre}</h2>
                   <p>{proyectoSeleccionado.comunidad} · {estados[proyectoSeleccionado.estado] ?? proyectoSeleccionado.estado}</p>
                 </div>
-                <button type="button" className="proyectos-espacio__cerrar"
+                <Boton variante="secundario" type="button" className="proyectos-espacio__cerrar"
                   onClick={() => setProyectoAbierto(null)}>
                   ← Volver a proyectos
-                </button>
+                </Boton>
               </header>
               <ActividadesProyecto
                 key={proyectoSeleccionado.id}
