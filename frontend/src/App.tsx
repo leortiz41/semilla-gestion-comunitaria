@@ -1,3 +1,4 @@
+import {IdentidadDocumentalProvider} from './contextos/IdentidadDocumental';
 import NotificacionesProvider from './contextos/NotificacionesProvider';
 import { FormEvent, lazy, Suspense, useEffect, useState } from 'react';
 import logoSemilla from './assets/logo-semilla-app.webp';
@@ -560,6 +561,7 @@ function App() {
 
       {vista === 'sesion' && usuario && (
         <NotificacionesProvider key={usuario.organizacion.id+':'+usuario.id} token={esSuperadministrador?null:accessToken}>
+        <IdentidadDocumentalProvider value={{institucion:configuracion?.nombrePublico||usuario.organizacion.nombre,logo:configuracion?.logo,emisor:usuario.nombre||usuario.email}}>
         <EstructuraAdministrativa
           menuMovilPlegable
           barraLateral={(
@@ -624,6 +626,7 @@ function App() {
             </>
           )}
         />
+        </IdentidadDocumentalProvider>
         </NotificacionesProvider>
       )}
 

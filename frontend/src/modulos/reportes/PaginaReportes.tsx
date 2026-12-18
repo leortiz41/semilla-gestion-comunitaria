@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useState} from 'react';
-import {createPortal} from 'react-dom';
+import BotonDocumento from '../../componentes/documentos/BotonDocumento';
 import {listarComunidades,obtenerProyectosAdministrativos,obtenerIndiceFotografias,type UsuarioSesion} from '../../lib/api';
 import '../../estilos/modulos/reportes/reportes.css';
 type Fila=string[];
@@ -28,7 +28,7 @@ function exportar(informe:Informe,filas:Fila[]){
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='semilla-'+informe.titulo.toLowerCase().replaceAll(' ','-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-export default function PaginaReportes({token,usuario,nombreInstitucional,logo}:{token:string;usuario:UsuarioSesion;nombreInstitucional:string;logo?:string|null}){
+export default function PaginaReportes({token,usuario}:{token:string;usuario:UsuarioSesion;nombreInstitucional:string;logo?:string|null}){
  const opciones=catalogo.filter(c=>usuario.permisos.includes(c.permiso)||(c.id==='evidencias'&&usuario.permisos.includes('evidencias.gestionar')));
  const [id,setId]=useState<Id|null>(opciones[0]?.id??null);
  const [resultado,setResultado]=useState<{id:Id;token:string;informe:Informe}|null>(null);
@@ -53,7 +53,7 @@ export default function PaginaReportes({token,usuario,nombreInstitucional,logo}:
    <div className="reportes-barra"><label>Buscar en el reporte<input value={busqueda} onChange={e=>{setBusqueda(e.target.value);setPagina(1);}} placeholder="Proyecto, comunidad, estado…"/></label>
    <button type="button" className="secondary-button" onClick={()=>setRevision(v=>v+1)}>Actualizar</button>
    <button type="button" className="secondary-button" disabled={!informe||!filas.length} onClick={()=>informe&&exportar(informe,filas)}>Exportar CSV</button>
-   <button type="button" className="primary-button" disabled={!informe||!filas.length} onClick={()=>window.print()}>Imprimir / PDF</button></div>
+   {informe&&<BotonDocumento titulo={informe.titulo} etiqueta="Imprimir / PDF" disabled={!filas.length}><p>Registros: {filas.length} · Búsqueda: {busqueda.trim()||'Sin filtro'}</p>{tabla(filas)}</BotonDocumento>}</div>
    {error?<p role="alert">{error}</p>:!informe?<p role="status">Consultando reporte…</p>:<>
     <h2>{informe.titulo}</h2><p>{filas.length} registros coincidentes</p>
     <div className="reportes-tabla">{tabla(filas.slice((actual-1)*25,actual*25))}</div>
@@ -61,6 +61,5 @@ export default function PaginaReportes({token,usuario,nombreInstitucional,logo}:
     <div className="reportes-paginas"><button type="button" className="secondary-button" disabled={actual===1} onClick={()=>setPagina(actual-1)}>Anterior</button><span>Página {actual} de {paginas}</span><button type="button" className="secondary-button" disabled={actual===paginas} onClick={()=>setPagina(actual+1)}>Siguiente</button></div>
    </>}
   </article>}
-  {informe&&createPortal(<section className="semilla-reporte-impreso"><header>{logo&&<img src={logo} alt="Logo institucional"/>}<div><h1>{nombreInstitucional}</h1><h2>{informe.titulo}</h2></div></header><p>Emitido por: {usuario.nombre||usuario.email} · {new Date().toLocaleString('es-HN')}</p><p>Registros: {filas.length} · Búsqueda: {busqueda.trim()||'Sin filtro'}</p>{tabla(filas)}<footer>SEMILLA · Reporte informativo generado desde el sistema.</footer></section>,document.body)}
  </section>;
 }
