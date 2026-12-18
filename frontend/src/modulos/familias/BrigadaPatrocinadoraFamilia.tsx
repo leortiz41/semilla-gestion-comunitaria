@@ -37,6 +37,7 @@ export default function BrigadaPatrocinadoraFamilia({token,familiaId,perfilId,pu
       await pedir(`/${familiaId}/perfiles/${perfilId}/brigada`,token,{
         method:'PUT',body:JSON.stringify({brigadaId:seleccion||null}),
       });
+      setBrigadas(lista=>lista.map(b=>({...b,asignada:b.id===seleccion})));
       setMensaje(seleccion?'Brigada patrocinadora asignada correctamente.':'Asignación de brigada retirada.');
       setVersion(v=>v+1);
     }catch(e){setError(e instanceof Error?e.message:'No fue posible guardar la asignación.');}
@@ -51,7 +52,7 @@ export default function BrigadaPatrocinadoraFamilia({token,familiaId,perfilId,pu
     {mensaje&&<p role="status" className="familias-aviso">{mensaje}</p>}
     {!cargando&&<div className="familias-acciones">
       <label>Brigada vinculada
-        <select value={seleccion} disabled={!puedeGestionar||guardando}
+        <select data-modal-cambios={seleccion!==(brigadas.find(b=>b.asignada)?.id||'')} value={seleccion} disabled={!puedeGestionar||guardando}
           onChange={e=>setSeleccion(e.target.value)}>
           <option value="">Sin brigada asignada</option>
           {brigadas.map(b=><option value={b.id} key={b.id}>{b.donante} · {b.lider}</option>)}

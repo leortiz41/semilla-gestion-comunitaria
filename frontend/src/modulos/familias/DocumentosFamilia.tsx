@@ -109,7 +109,7 @@ export default function DocumentosFamilia({
         const docs=documentos.filter(d=>d.tipoDocumento===c);
         return <div key={c}><strong>{tipo(c)}</strong><span>{docs.length?`${docs.length} archivo${docs.length===1?'':'s'} adjunto${docs.length===1?'':'s'}`:'Sin archivo adjunto'}</span></div>;
       })}</div>
-      {puedeGestionar&&<form className="familias-evaluacion familias-carga-archivo" onSubmit={cargar}>
+      {puedeGestionar&&<form data-modal-cambios={Boolean(archivo)} className="familias-evaluacion familias-carga-archivo" onSubmit={cargar}>
         <label>Categoría<select disabled={cargando||cargandoArchivo} value={categoriaVigente} onChange={e=>{setCategoria(e.target.value);setArchivo(null);setInputVersion(n=>n+1);}}>{opciones.map(c=><option key={c.codigo} value={c.codigo}>{c.nombre}</option>)}</select></label>
         <label>{fotos?'Seleccionar fotografía':'Seleccionar documento PDF'}<input key={inputVersion} type="file" required disabled={cargandoArchivo} accept={fotos?'image/jpeg,image/png,image/webp':'application/pdf'} onChange={e=>setArchivo(e.target.files?.[0]??null)}/></label>
         <span className="familias-nota">Máximo 10 MB por archivo. {fotos?'JPG, PNG o WebP.':'PDF.'}</span>

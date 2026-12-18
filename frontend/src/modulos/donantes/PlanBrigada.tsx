@@ -30,12 +30,12 @@ function ListaPlan({ nombre, titulo, singular, inicial = [] }: {
             {singular} {indice + 1}
             <textarea name={nombre} defaultValue={texto} required maxLength={3000} />
           </label>
-          <button type="button" onClick={() => setFilas((actual) => actual.filter((fila) => fila.id !== id))}>
+          <button type="button" data-modal-modifica onClick={() => setFilas((actual) => actual.filter((fila) => fila.id !== id))}>
             Quitar {singular.toLowerCase()} {indice + 1}
           </button>
         </div>
       ))}
-      <button type="button" disabled={filas.length >= 50}
+      <button type="button" data-modal-modifica disabled={filas.length >= 50}
         onClick={() => setFilas((actual) => [...actual, { id: crypto.randomUUID(), texto: '' }])}>
         Agregar {singular.toLowerCase()}
       </button>

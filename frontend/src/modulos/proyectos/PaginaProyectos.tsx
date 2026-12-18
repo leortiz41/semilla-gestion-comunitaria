@@ -1,3 +1,4 @@
+import {solicitarCierreModal} from '../../shared/componentes/modal-operativo/tecladoModal';
 import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Check, RefreshCw, Plus, LayoutGrid, CheckCircle, List } from 'lucide-react';
@@ -404,7 +405,7 @@ function PaginaProyectos({
                     <p>Registrá una ficha activa en Donantes para vincularla.</p>}
                 </fieldset>
                 <Boton variante="primario" type="submit">{guardando ? 'Guardando…' : 'Guardar proyecto'}</Boton>{' '}
-                <Boton variante="secundario" className="brigadas-accion" type="button" onClick={() => { setFormulario(null); setError(''); }}>Cancelar</Boton>
+                <Boton variante="secundario" className="brigadas-accion" type="button" onClick={e=>solicitarCierreModal(e.currentTarget.closest('dialog'))}>Cancelar</Boton>
               </fieldset>
             </form></ModalOperativo>
           )}

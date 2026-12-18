@@ -1,3 +1,4 @@
+import {confirmarDescarteFormulario} from '../../shared/componentes/modal-operativo/tecladoModal';
 import {useModalTeclado} from '../../shared/componentes/modal-operativo/useModalTeclado';
 import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState, type FormEvent } from 'react';
@@ -194,6 +195,7 @@ export default function EvaluacionFamilia({
         method: 'POST', body: JSON.stringify({ estado, motivo: motivos[perfil.id] ?? '' }),
       });
       setMensaje('Estado de evaluación actualizado.');
+      setMotivos(actual=>({...actual,[perfil.id]:''}));
       setRecarga((n) => n + 1);
       onActualizacion();
     } catch (e) { setError(e instanceof Error ? e.message : 'No se pudo revisar.'); }
@@ -203,6 +205,10 @@ export default function EvaluacionFamilia({
   const campo = (nombre: keyof Formulario, valor: string | number) =>
     setFormulario((actual) => actual ? { ...actual, [nombre]: valor } : null);
 
+  function cambiarSeccion(id:Seccion){
+    if(id===seccion||!modal.confirmarDescarte())return;
+    setFormulario(null);setMotivos({});setSeccion(id);
+  }
   return (
     <div className="familias-modal-fondo" role="presentation"
       onMouseDown={(e) => { if (e.target === e.currentTarget) modal.cerrar(); }}>
@@ -215,14 +221,14 @@ export default function EvaluacionFamilia({
           </div>
           <div className="familias-acciones"><MenuImpresionFamilia token={token} familiaId={familiaId} nombreFamilia={nombreFamilia} datosGenerales={datosGenerales}/><Boton variante="secundario" type="button" data-modal-foco aria-keyshortcuts="Escape" title="Cerrar (Esc)" onClick={modal.cerrar}>Cerrar ×</Boton></div>
         </header>
-        <nav className="familias-expediente-nav" aria-label="Secciones del expediente">{secciones.map(([id,titulo])=><Boton key={id} variante={seccion===id?'primario':'secundario'} aria-pressed={seccion===id} onClick={()=>{if(!modal.estaOcupado())setSeccion(id);}}>{titulo}</Boton>)}</nav>
+        <nav className="familias-expediente-nav" aria-label="Secciones del expediente">{secciones.map(([id,titulo])=><Boton key={id} variante={seccion===id?'primario':'secundario'} aria-pressed={seccion===id} onClick={()=>cambiarSeccion(id)}>{titulo}</Boton>)}</nav>
         {seccion==='general'&&<section className="familias-expediente-general"><h3>Datos del hogar</h3><dl>
           <div><dt>Código</dt><dd>{datosGenerales.codigo}</dd></div><div><dt>Comunidad</dt><dd>{datosGenerales.comunidad}</dd></div>
           <div><dt>Casa</dt><dd>{datosGenerales.numeroCasa||'Sin asignar'}</dd></div><div><dt>Dirección</dt><dd>{datosGenerales.direccionReferencia||'Sin registrar'}</dd></div>
           <div><dt>Estado</dt><dd>{datosGenerales.activo?'Activo':'Inactivo'}</dd></div><div><dt>Teléfono del referente</dt><dd>{referente?.telefono||'Sin registrar'}</dd></div>
           <div><dt>Estado civil</dt><dd>{referente?.estadoCivil||'Sin registrar'}</dd></div><div><dt>Ocupación</dt><dd>{referente?.ocupacion||'Sin registrar'}</dd></div>
           <div><dt>Integrantes vigentes registrados</dt><dd>{cargandoReferente?'Consultando…':errorReferente?'No disponible':integrantes.filter(i=>!i.fechaSalida).length}</dd></div>
-        </dl>{errorReferente&&<p role="alert" className="familias-error">{errorReferente}</p>}<Boton variante="informativo" onClick={()=>setSeccion('integrantes')}>Consultar o actualizar integrantes</Boton></section>}
+        </dl>{errorReferente&&<p role="alert" className="familias-error">{errorReferente}</p>}<Boton variante="informativo" onClick={()=>cambiarSeccion('integrantes')}>Consultar o actualizar integrantes</Boton></section>}
         {seccion==='evaluacion'&&<>
         <p className="familias-nota">La evaluación se vincula al proyecto y a la comunidad. No otorga automáticamente una vivienda.</p>
         {error && <p role="alert" className="familias-error">{error}</p>}
@@ -267,7 +273,7 @@ export default function EvaluacionFamilia({
                 </p>}
                 {['PENDIENTE','EVALUADO'].includes(p.estado) && (
                   <>
-                    <input value={motivos[p.id] ?? ''} maxLength={2000}
+                    <input data-modal-cambios={Boolean(motivos[p.id]?.trim())} value={motivos[p.id] ?? ''} maxLength={2000}
                       aria-label={`Motivo de no selección de ${p.proyecto}`}
                       placeholder="Motivo de no selección"
                       onChange={(e) => setMotivos({ ...motivos, [p.id]: e.target.value })}/>
@@ -350,7 +356,7 @@ export default function EvaluacionFamilia({
               onChange={(e) => campo('observaciones', e.target.value)}/>
           </label>
           <footer>
-            <Boton variante="secundario" type="button" disabled={guardando} onClick={() => setFormulario(null)}>Cancelar</Boton>
+            <Boton variante="secundario" type="button" disabled={guardando} onClick={e=>{if(confirmarDescarteFormulario(e.currentTarget.closest('form')))setFormulario(null);}}>Cancelar</Boton>
             <Boton variante="primario" type="submit" disabled={guardando} className="familias-boton-principal">
               {guardando ? 'Guardando…' : 'Guardar evaluación'}
             </Boton>
@@ -358,7 +364,7 @@ export default function EvaluacionFamilia({
         </form>}</>}
         {seccion==='integrantes'&&<IntegrantesFamilia token={token} familiaId={familiaId}
           puedeGestionar={puedeGestionar} onActualizacion={actualizarIntegrantes} />}
-        {(seccion==='documentos'||seccion==='fotografias')&&<DocumentosFamilia token={token} familiaId={familiaId}
+        {(seccion==='documentos'||seccion==='fotografias')&&<DocumentosFamilia key={seccion} token={token} familiaId={familiaId}
           puedeGestionar={puedeGestionar} vista={seccion}/>}
         {seccion==='historial'&&<section><h3>Historial de proyectos y apoyos</h3>{cargando&&<p role="status">Consultando historial…</p>}{error&&<p role="alert">{error}</p>}{!cargando&&!perfiles.length&&<p>No hay proyectos asociados al expediente.</p>}
           <div className="familias-lista">{perfiles.map(p=><article className="familias-tarjeta" key={p.id}><h3>{p.proyecto}</h3><p>{p.fechaPerfil} · {estados[p.estado]}</p><BrigadaPatrocinadoraFamilia token={token} familiaId={familiaId} perfilId={p.id} puedeGestionar={puedeGestionar}/></article>)}</div></section>}
