@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import { useEffect, useState } from 'react';
 const API=import.meta.env.VITE_API_URL||'http://localhost:3000/api';
 type Brigada={id:string;donante:string;lider:string;asignada:boolean};
@@ -56,8 +57,8 @@ export default function BrigadaPatrocinadoraFamilia({token,familiaId,perfilId,pu
           {brigadas.map(b=><option value={b.id} key={b.id}>{b.donante} · {b.lider}</option>)}
         </select>
       </label>
-      {puedeGestionar&&<button type="button" disabled={guardando}
-        onClick={()=>void guardar()}>{guardando?'Guardando…':'Guardar asignación'}</button>}
+      {puedeGestionar&&<Boton variante="primario" type="button" disabled={guardando}
+        onClick={()=>void guardar()}>{guardando?'Guardando…':'Guardar asignación'}</Boton>}
     </div>}
     {!cargando&&!brigadas.length&&<p className="familias-nota">
       Aún no hay brigadas activas vinculadas a este proyecto. Primero asigná el proyecto a la brigada desde Donantes.
