@@ -222,7 +222,7 @@ export default function PaginaDashboard({
 
   const mensajeSinDatos = <p className="dashboard-vacio">Todavía no hay registros suficientes para mostrar esta gráfica.</p>;
   const contenido = {
-    notificacionesInternas:{titulo:'Mis notificaciones',contenido:<WidgetNotificacionesInternas/>},
+    notificacionesInternas:{titulo:'Mis notificaciones',contenido:<WidgetNotificacionesInternas token={tokenAcceso??null} revision={recarga}/>},
     ...(puedeVerNotificaciones&&tokenAcceso?{notificaciones:{titulo:'Comunicaciones externas',contenido:<WidgetNotificaciones token={tokenAcceso} revision={recarga}/>}}:{}),
     proyectos: { titulo: 'Proyectos en curso', contenido: indicador(estadisticas?.proyectosActivos ?? '—', 'No incluye proyectos finalizados ni cancelados') },
     actividades: { titulo: 'Avances validados', contenido: indicador(estadisticas?.avancesValidados ?? '—', 'Registros revisados y aprobados') },

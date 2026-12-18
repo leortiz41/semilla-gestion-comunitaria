@@ -96,3 +96,11 @@
 .dashboard-notificaciones-widget__barra{display:flex;height:8px;border-radius:8px;overflow:hidden;background:#edf2eb;}
 .dashboard-notificaciones-widget__barra span:first-child{background:#43865c;}
 .dashboard-notificaciones-widget__barra span:last-child{background:#dfa94e;}
+
+.dashboard-notificaciones-widget--indicadores{align-content:start;}
+.dashboard-notificaciones-widget__periodo{display:flex;align-items:center;justify-content:space-between;gap:.5rem;font-size:.75rem;flex-wrap:wrap;}
+.dashboard-notificaciones-widget__periodo select{max-width:100%;font-size:.75rem;}
+.dashboard-notificaciones-widget__categorias{display:grid;gap:.35rem;}
+.dashboard-notificaciones-widget__categorias>div{display:grid;grid-template-columns:1fr auto;gap:.2rem;font-size:.75rem;}
+.dashboard-notificaciones-widget__categoria-barra{grid-column:1/-1;height:5px;border-radius:5px;background:#edf2eb;overflow:hidden;}
+.dashboard-notificaciones-widget__categoria-barra span{display:block;height:100%;background:#548b65;}

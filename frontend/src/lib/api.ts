@@ -1139,3 +1139,12 @@ export function leerNotificacionInterna(token:string,id:string){
 export function leerTodasNotificacionesInternas(token:string){
  return request<void>('/notificaciones/internas/leer-todas',{method:'PATCH',headers:{Authorization:'Bearer '+token}});
 }
+
+export type PeriodoNotificaciones=7|30|90;
+export interface IndicadoresNotificaciones {
+ dias:PeriodoNotificaciones;total:number;leidas:number;pendientes:number;
+ categorias:Record<'proyectos'|'actividades'|'pagos'|'vencimientos'|'otros',number>;
+}
+export function obtenerIndicadoresNotificaciones(token:string,dias:PeriodoNotificaciones){
+ return request<IndicadoresNotificaciones>('/notificaciones/internas/indicadores?dias='+dias,{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}
