@@ -29,3 +29,5 @@ Estado: propuesta de evaluación, no aprobación de nuevas dependencias ni resul
 
 ## Bloques fotográficos: primera integración
 Foto individual, galería de cuatro espacios y comparativa antes/después. Son espacios reutilizables, no imágenes reales; título, ancho, alineación y orden editables. Máximo 12 bloques fotográficos dentro del límite de 40; sin archivos, URLs ni base64 en el esquema. No se ha conectado todavía la selección autorizada de evidencias R2 ni la emisión PDF. Se conserva el esquema 1 y la migración 045. Pruebas de dominio para límites, propiedades extra y campos obligatorios. No se ha ejecutado benchmark de Tiptap/pdfme ni instalado otro motor.
+
+Prueba de impresión del borrador mediante ventana aislada y CSS de impresión, papel/orientación/margen configurables, marca explícita de datos de ejemplo. No emite documentos ni sustituye el motor operativo. Paginación a cargo del navegador; fidelidad y cortes requieren pruebas reales. Sin dependencias nuevas.
