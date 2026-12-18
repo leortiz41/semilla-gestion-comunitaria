@@ -15,3 +15,14 @@ test('diseño: rechaza propiedades y tamaños fuera de catálogo',()=>{
  assert.equal(validarDiseno({...base,bloques:[{...campo,tamano:99}]},['monto']),null);
  assert.equal(validarDiseno({...base,bloques:[{...campo,html:'<script>'}]},['monto']),null);
 });
+
+test('diseño fotográfico: admite espacios reutilizables sin archivos ni referencias externas',()=>{
+ const foto={...campo,tipo:'foto',valor:'Avance de obra'};
+ const galeria={...campo,tipo:'galeria',valor:'Evidencias de actividad'};
+ const comparativa={...campo,tipo:'comparativa',valor:'Antes y después'};
+ assert.ok(validarDiseno({...base,bloques:[campo,foto,galeria,comparativa]},['monto']));
+ assert.equal(validarDiseno({...base,bloques:[campo,{...foto,src:'https://example.com/foto.jpg'}]},['monto']),null);
+ assert.equal(validarDiseno({...base,bloques:[campo,{...foto,valor:''}]},['monto']),null);
+ assert.equal(validarDiseno({...base,bloques:[campo,...Array(13).fill(foto)]},['monto']),null);
+ assert.equal(validarDiseno({...base,bloques:[foto]},['monto']),null);
+});
