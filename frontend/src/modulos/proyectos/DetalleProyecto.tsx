@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import { LayoutDashboard, CalendarDays, Users, ClipboardList, ChartNoAxesCombined } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import FotografiasAvance from '../../componentes/evidencias/FotografiasAvance';
@@ -429,13 +430,13 @@ export default function DetalleProyecto({
             </div>
             <details className="actividad-plan-form__sugerencias"><summary>Opciones de ponderación manual (avanzado)</summary>
               <span>Ponderación manual asistida</span>
-              <button type="button" className="brigadas-accion" onClick={() => setPesoBorrador(String(sugerenciaRestante))}>
+              <Boton variante="secundario" type="button" className="brigadas-accion" onClick={() => setPesoBorrador(String(sugerenciaRestante))}>
                 Asignar porcentaje restante ({formatoCantidad(sugerenciaRestante)}%)
-              </button>
-              <button type="button" className="brigadas-accion"
+              </Boton>
+              <Boton variante="secundario" type="button" className="brigadas-accion"
                 onClick={() => setPesoBorrador(String(Math.round(10000 / Math.max(1, (actividades?.length ?? 0) + (actividad ? 0 : 1))) / 100))}>
                 Sugerir reparto equitativo
-              </button>
+              </Boton>
             <p className={Math.abs(pesoProyectado - 100) < 0.001 ? 'actividad-plan-form__balance actividad-plan-form__balance--completo' : 'actividad-plan-form__balance'}>
               Ponderación prevista del proyecto: <strong>{formatoCantidad(pesoProyectado)}%</strong> de 100%.
               {Math.abs(pesoProyectado - 100) >= 0.001 && ' Revisá los pesos antes de publicar indicadores globales.'}
@@ -443,9 +444,9 @@ export default function DetalleProyecto({
             <small>En proyectos con una sola actividad no se necesita ponderación. Si todas las actividades carecen de peso manual, Semilla reparte el avance por igual. Una configuración parcial queda pendiente.</small></details>
           </section>
           <div className="actividad-plan-form__acciones">
-            <button type="submit" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar planificación'}</button>
-            <button type="button" className="brigadas-accion" disabled={guardando}
-              onClick={() => { setFormularioActividad(null); setErrorPlanificacion(''); setErroresCamposPlan({}); }}>Cancelar</button>
+            <Boton variante="primario" type="submit" disabled={guardando}>{guardando ? 'Guardando…' : 'Guardar planificación'}</Boton>
+            <Boton variante="secundario" type="button" className="brigadas-accion" disabled={guardando}
+              onClick={() => { setFormularioActividad(null); setErrorPlanificacion(''); setErroresCamposPlan({}); }}>Cancelar</Boton>
           </div>
         </fieldset>
       </form>
@@ -487,16 +488,16 @@ export default function DetalleProyecto({
           </div>
           <p>Tu avance se contará en los resultados solo después de que coordinación lo valide. Si aún faltan datos o fotografías, guardalo para continuar después desde el historial de ejecución.</p>
           <div className="actividad-avance-form__acciones">
-            <button type="submit" name="accionAvance" value="enviar" disabled={guardando}>
+            <Boton variante="primario" type="submit" name="accionAvance" value="enviar" disabled={guardando}>
               {guardando ? 'Procesando…' : corregir ? 'Guardar corrección y enviar' : 'Enviar avance a revisión'}
-            </button>
+            </Boton>
             {!corregir && (
-              <button type="submit" name="accionAvance" value="guardar" className="brigadas-accion" disabled={guardando}>
+              <Boton variante="secundario" type="submit" name="accionAvance" value="guardar" className="brigadas-accion" disabled={guardando}>
                 Guardar para continuar después
-              </button>
+              </Boton>
             )}
-            <button type="button" className="brigadas-accion" disabled={guardando}
-              onClick={() => setAvanceFormulario(null)}>Cancelar</button>
+            <Boton variante="secundario" type="button" className="brigadas-accion" disabled={guardando}
+              onClick={() => setAvanceFormulario(null)}>Cancelar</Boton>
           </div>
         </fieldset>
       </form>
@@ -531,9 +532,9 @@ export default function DetalleProyecto({
               {actividad.pesoResultado !== null && <div><dt>Peso de resultados (avanzado)</dt><dd>{actividad.pesoResultado}%</dd></div>}
             </dl>
             {puedeGestionar && !formularioActividad && (
-              <button type="button" className="brigadas-accion" onClick={() => abrirPlanificacion(actividad)}>
+              <Boton variante="advertencia" type="button" className="brigadas-accion" onClick={() => abrirPlanificacion(actividad)}>
                 Editar planificación
-              </button>
+              </Boton>
             )}
           </>
         ) : (
@@ -589,25 +590,25 @@ export default function DetalleProyecto({
                       {puedeRegistrarAvance && avance.responsable === usuarioEmail &&
                         ['BORRADOR', 'DEVUELTO'].includes(avance.estadoRevision) && (
                           <>
-                            <button type="button" className="brigadas-accion"
-                              onClick={() => setAvanceFormulario({ actividad, avance })}>Editar</button>
-                            <button type="button" className="brigadas-accion" disabled={guardando}
-                              onClick={() => void ejecutarAccion(actividad, avance, 'enviar')}>Enviar a revisión</button>
+                            <Boton variante="advertencia" type="button" className="brigadas-accion"
+                              onClick={() => setAvanceFormulario({ actividad, avance })}>Editar</Boton>
+                            <Boton variante="primario" type="button" className="brigadas-accion" disabled={guardando}
+                              onClick={() => void ejecutarAccion(actividad, avance, 'enviar')}>Enviar a revisión</Boton>
                           </>
                         )}
                       {puedeRevisarAvance && avance.estadoRevision === 'ENVIADO' && (
                           <>
-                            <button type="button" disabled={guardando}
-                              onClick={() => void ejecutarAccion(actividad, avance, 'validar')}>Validar</button>
-                            <button type="button" className="brigadas-accion" disabled={guardando}
-                              onClick={() => setDevolucion({ actividad, avance })}>Devolver</button>
+                            <Boton variante="primario" type="button" disabled={guardando}
+                              onClick={() => void ejecutarAccion(actividad, avance, 'validar')}>Validar</Boton>
+                            <Boton variante="advertencia" type="button" className="brigadas-accion" disabled={guardando}
+                              onClick={() => setDevolucion({ actividad, avance })}>Devolver</Boton>
                           </>
                         )}
                       {puedeCorregirAvance && avance.estadoRevision === 'VALIDADO' && (
-                        <button type="button" className="brigadas-accion"
+                        <Boton variante="advertencia" type="button" className="brigadas-accion"
                           onClick={() => setAvanceFormulario({ actividad, avance, corregir: true })}>
                           Corregir con motivo
-                        </button>
+                        </Boton>
                       )}
                     </div>
                     {devolucion?.avance.id === avance.id && (
@@ -615,9 +616,9 @@ export default function DetalleProyecto({
                         <label>Motivo de devolución
                           <textarea name="motivo" minLength={1} maxLength={3000} required />
                         </label>
-                        <button type="submit" disabled={guardando}>Confirmar devolución</button>
-                        <button type="button" className="brigadas-accion" disabled={guardando}
-                          onClick={() => setDevolucion(null)}>Cancelar</button>
+                        <Boton variante="advertencia" type="submit" disabled={guardando}>Confirmar devolución</Boton>
+                        <Boton variante="secundario" type="button" className="brigadas-accion" disabled={guardando}
+                          onClick={() => setDevolucion(null)}>Cancelar</Boton>
                       </form>
                     )}
                   </li>
@@ -626,10 +627,10 @@ export default function DetalleProyecto({
             </section>
             {puedeRegistrarAvance && !avanceFormulario && actividad.porcentajeResultado < 100 &&
               actividad.estado !== 'COMPLETADA' && actividad.estado !== 'CANCELADA' && (
-              <button type="button" className="brigadas-accion"
+              <Boton variante="primario" type="button" className="brigadas-accion"
                 onClick={() => { setClaveIdempotencia(nuevaClaveIdempotencia()); setAvanceFormulario({ actividad }); }}>
                 + Registrar avance
-              </button>
+              </Boton>
             )}
             {puedeRegistrarAvance && actividad.porcentajeResultado >= 100 && (
               <p role="status" className="actividad-avance__meta-alcanzada">
@@ -652,9 +653,9 @@ export default function DetalleProyecto({
       {mensaje && <p role="status">{mensaje}</p>}
       {!actividades && !error && <p role="status">Cargando detalle del proyecto…</p>}
       {!actividades && error && (
-        <button type="button" className="brigadas-accion" onClick={() => { setError(''); refrescar(); }}>
+        <Boton variante="secundario" type="button" className="brigadas-accion" onClick={() => { setError(''); refrescar(); }}>
           Volver a cargar
-        </button>
+        </Boton>
       )}
       {actividades && (
         <>
@@ -702,8 +703,8 @@ export default function DetalleProyecto({
                   por separado; llegar al 100 % no lo archiva automáticamente.
                 </p>
                 <div className="proyecto-resumen__acciones">
-                  <button type="button" onClick={() => setVista('planificacion')}>Ver planificación</button>
-                  <button type="button" onClick={() => setVista('ejecucion')}>Ver ejecución y fotografías</button>
+                  <Boton variante="informativo" type="button" onClick={() => setVista('planificacion')}>Ver planificación</Boton>
+                  <Boton variante="informativo" type="button" onClick={() => setVista('ejecucion')}>Ver ejecución y fotografías</Boton>
                 </div>
               </section>
             )}
@@ -712,8 +713,8 @@ export default function DetalleProyecto({
                 <header className="proyecto-detalle__resumen">
                   <h3>Planificación</h3>
                   {puedeGestionar && !formularioActividad && (
-                    <button type="button" className="brigadas-accion"
-                      onClick={() => abrirPlanificacion('nueva')}>+ Nueva actividad</button>
+                    <Boton variante="primario" type="button" className="brigadas-accion"
+                      onClick={() => abrirPlanificacion('nueva')}>+ Nueva actividad</Boton>
                   )}
                 </header>
                 <p>El presupuesto por actividad es una asignación estimada dentro del presupuesto del proyecto.</p>
