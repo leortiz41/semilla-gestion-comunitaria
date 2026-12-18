@@ -1,8 +1,9 @@
+import TablaReporte from './TablaReporte';
 import { calcularIndicadores } from './indicadoresReporte';
 import { useFiltrosReporte } from './useFiltrosReporte';
 import { exportar } from './archivoReporte';
-import {estadoCartera,formatoMonto,resumirCartera} from './cartera';
-import {catalogo,consultar,type Id,type Informe,type Fila} from './consultarReporte';
+import {resumirCartera} from './cartera';
+import {catalogo,consultar,type Id,type Informe} from './consultarReporte';
 import ResumenCartera from './ResumenCartera';
 import HistorialReportes from './HistorialReportes';
 import {useRegistrarInforme} from './SesionReportes';
@@ -31,18 +32,6 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
  const cartera=useMemo(()=>resumirCartera(informe?.proyectos?indices.map(i=>informe.proyectos![i]):[]),[informe,indices]);
  const indicadores=useMemo(()=>calcularIndicadores(id,informe,filas,avances,cartera),[id,informe,filas,avances,cartera]);
  const paginas=Math.max(1,Math.ceil(filas.length/25));const actual=Math.min(pagina,paginas);
- function tabla(registros:Fila[],impresion=false){
-  const cartera=impresion&&id==='proyectos';
-  function mostrar(valor:string,columna:number){
-   if(!cartera)return valor;
-   if(!valor.trim())return '—';
-   const nombre=informe?.columnas[columna];
-   if(nombre==='Estado')return estadoCartera(valor);
-   if(nombre==='Inicio'||nombre==='Fin')return valor.slice(0,10).split('-').reverse().join('/');
-   if(nombre?.startsWith('Presupuesto (')&&Number.isFinite(Number(valor)))return formatoMonto(Number(valor));
-   return valor;
-  }
-  return <table className={cartera?'documento-cartera':undefined}><thead><tr>{informe?.columnas.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{registros.map((f,i)=><tr key={i}>{f.map((c,j)=><td key={j}>{mostrar(c,j)}</td>)}</tr>)}</tbody></table>;}
  return <section className="reportes-centro">
   <header><p className="eyebrow">Administración / Reportes</p><h1>Centro de reportes</h1><p>Consulta, imprime y exporta información autorizada de tu organización.</p></header>
   <HistorialReportes/>
@@ -58,10 +47,10 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
    {informe&&id!=='consolidado'&&<BotonDocumento portada={portada?{periodo,proyecto:filtros.Proyecto,
     resumen:id==='proyectos'?<ResumenCartera resumen={cartera} moneda={informe.moneda??''}/>:<ResumenDocumento indicadores={indicadores} contexto=""/>,
     alcance:resumenFiltros==='Sin filtros'?'Todos los registros autorizados':resumenFiltros}:undefined}
-    onVista={captura=>registrar?.({tipo:'Vista PDF',titulo:informe.titulo,filtros:resumenFiltros,captura})} titulo={informe.titulo} etiqueta="Vista previa del reporte / PDF" disabled={!filas.length||filas.length>200}>{!portada&&<ResumenDocumento indicadores={indicadores} contexto={resumenFiltros}/>}<h3>{id==='proyectos'?'Detalle de la cartera':'Detalle de registros'}</h3>{portada&&id==='proyectos'&&<p>Tipos de proyecto · {cartera.tipos} &nbsp; | &nbsp; Estados presentes · {cartera.estados}</p>}{tabla(filas,true)}<p>Alcance: información disponible según los permisos y filtros aplicados.</p></BotonDocumento>}</div>
+    onVista={captura=>registrar?.({tipo:'Vista PDF',titulo:informe.titulo,filtros:resumenFiltros,captura})} titulo={informe.titulo} etiqueta="Vista previa del reporte / PDF" disabled={!filas.length||filas.length>200}>{!portada&&<ResumenDocumento indicadores={indicadores} contexto={resumenFiltros}/>}<h3>{id==='proyectos'?'Detalle de la cartera':'Detalle de registros'}</h3>{portada&&id==='proyectos'&&<p>Tipos de proyecto · {cartera.tipos} &nbsp; | &nbsp; Estados presentes · {cartera.estados}</p>}<TablaReporte registros={filas} columnas={informe.columnas} id={id} impresion/><p>Alcance: información disponible según los permisos y filtros aplicados.</p></BotonDocumento>}</div>
    {error?<p role="alert">{error}</p>:!informe?<p role="status">Consultando reporte…</p>:<>
     <h2>{informe.titulo}</h2><p>{filas.length} registros coincidentes</p>{filas.length>200&&<p>Para imprimir, reducí los filtros a 200 registros o menos. La exportación conserva todos los resultados filtrados.</p>}{id==='consolidado'&&<InformeConsolidado portada={portada} key={token+':'+revision} token={token} avances={avances} institucion={nombreInstitucional} filtros={resumenFiltros}/>}
-    {id!=='consolidado'&&<><div className="reportes-tabla">{tabla(filas.slice((actual-1)*25,actual*25))}</div>
+    {id!=='consolidado'&&<><div className="reportes-tabla"><TablaReporte registros={filas.slice((actual-1)*25,actual*25)} columnas={informe.columnas} id={id}/></div>
     {!filas.length&&<p>No hay registros para los filtros seleccionados.</p>}
     <div className="reportes-paginas"><button type="button" className="secondary-button" disabled={actual===1} onClick={()=>setPagina(actual-1)}>Anterior</button><span>Página {actual} de {paginas}</span><button type="button" className="secondary-button" disabled={actual===paginas} onClick={()=>setPagina(actual+1)}>Siguiente</button></div></>}
    </>}
