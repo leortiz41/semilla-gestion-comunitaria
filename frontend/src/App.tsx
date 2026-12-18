@@ -22,7 +22,6 @@ const PaginaReportes = lazy(() => import('./modulos/reportes/PaginaReportes'));
 const PaginaDonantes = lazy(() => import('./modulos/donantes/PaginaDonantes'));
 const SeguimientoDonante = lazy(() => import('./modulos/proyectos/SeguimientoDonante'));
 const PaginaAuditoria = lazy(() => import('./modulos/auditoria/PaginaAuditoria'));
-const EditorPlantillas = lazy(() => import('./modulos/configuracion/EditorPlantillas'));
 const PaginaConfiguracion = lazy(() => import('./modulos/configuracion/PaginaConfiguracion'));
 const PaginaComunidades = lazy(() => import('./modulos/comunidades/PaginaComunidades'));
 const PaginaDashboard = lazy(() => import('./modulos/dashboard/PaginaDashboard'));
@@ -82,7 +81,7 @@ function mostrarRutaInicio(): void {
   }
 }
 
-const SECCIONES_CON_RUTA = ['comunidades', 'familias', 'proyectos', 'pagos', 'donantes', 'usuarios', 'auditoria', 'plantillas'] as const;
+const SECCIONES_CON_RUTA = ['comunidades', 'familias', 'proyectos', 'pagos', 'donantes', 'usuarios', 'auditoria'] as const;
 function seccionDeRuta(): SeccionAdministrativa {
   const segmento = window.location.pathname.replace(/^\/+|\/+$/g, '');
   return SECCIONES_CON_RUTA.find(seccion => seccion === segmento) ?? 'dashboard';
@@ -393,9 +392,6 @@ function App() {
       case 'auditoria':
         return usuario&&accessToken&&usuario.permisos.includes('auditoria.ver')
           ? <PaginaAuditoria token={accessToken}/> : null;
-      case 'plantillas':
-        return !esDonante&&!esSuperadministrador&&usuario&&accessToken&&usuario.roles.includes('ADMINISTRADOR')&&usuario.permisos.includes('usuarios.gestionar')
-          ? configuracion ? <EditorPlantillas key={accessToken} token={accessToken} identidad={configuracion}/> : <p role="status">Cargando identidad institucional…</p> : null;
       case 'configuracion':
         return usuario&&accessToken&&usuario.roles.includes('ADMINISTRADOR')&&usuario.permisos.includes('usuarios.gestionar')
           ? <PaginaConfiguracion token={accessToken} onActualizar={setConfiguracion}/> : null;
@@ -572,7 +568,6 @@ function App() {
             <BarraLateral
               seccionActiva={seccionVisible === 'perfil' || seccionVisible === 'notificaciones' ? undefined : seccionVisible}
               esDonante={esDonante}
-              puedeGestionarPlantillas={usuario.roles.includes('ADMINISTRADOR')&&usuario.permisos.includes('usuarios.gestionar')}
               puedeVerReportes={usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR')}
               esSuperadministrador={esSuperadministrador}
               permisos={usuario.permisos}

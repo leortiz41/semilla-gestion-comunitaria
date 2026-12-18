@@ -3,12 +3,14 @@ import type { ConfiguracionInstitucional } from './configuracionInstitucional';
 import { cargarConfiguracion,guardarConfiguracion,contraste } from './configuracionInstitucional';
 import logoSemilla from '../../assets/logo-semilla-app.webp';
 import '../../estilos/modulos/configuracionInstitucional.css';
-type Seccion='identidad'|'apariencia'|'bienvenida'|'pdf';
+import EditorPlantillas from './EditorPlantillas';
+type Seccion='identidad'|'apariencia'|'bienvenida'|'pdf'|'plantillas';
 const menus:[Seccion,string,string][]=[
  ['identidad','Identidad institucional','Nombre, lema y logotipo'],
  ['apariencia','Apariencia y colores','Paleta institucional'],
  ['bienvenida','Pantalla de bienvenida','Mensaje para los usuarios'],
  ['pdf','Documentos y PDF','Papel, márgenes y encabezado'],
+ ['plantillas','Plantillas documentales','Abrir diseñador de formatos y versiones'],
 ];
 export default function PaginaConfiguracion({token,onActualizar}:{
  token:string;onActualizar:(c:ConfiguracionInstitucional)=>void;
@@ -54,6 +56,7 @@ export default function PaginaConfiguracion({token,onActualizar}:{
   finally{setGuardando(false);}
  }
  const cambio=JSON.stringify(datos)!==JSON.stringify(original);
+ if(seccion==='plantillas'&&original)return <EditorPlantillas key={token} token={token} identidad={original} alVolver={()=>setSeccion('pdf')}/>;
  return <section className="config-institucional" aria-labelledby="config-institucional-titulo">
   <header className="config-institucional__header">
    <div>
@@ -70,7 +73,7 @@ export default function PaginaConfiguracion({token,onActualizar}:{
   {datos&&<div className="config-institucional__layout">
    <nav className="config-institucional__menu" aria-label="Apartados de configuración">
     {menus.map(([id,nombre,descripcion])=><button type="button" key={id} aria-current={seccion===id?'page':undefined}
-     className={seccion===id?'activo':''} onClick={()=>setSeccion(id)}>
+     className={seccion===id?'activo':''} onClick={()=>{if(id==='plantillas'&&cambio){if(!window.confirm('El diseñador usa la identidad guardada. Tus cambios generales seguirán pendientes al regresar. ¿Continuar?'))return;}setSeccion(id);}}>
      <strong>{nombre}</strong><small>{descripcion}</small>
     </button>)}
    </nav>
