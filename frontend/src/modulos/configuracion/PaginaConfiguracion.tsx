@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import ImagenPortada from './ImagenPortada';
 import { useEffect,useState,useCallback,type ChangeEvent } from 'react';
 import type { ConfiguracionInstitucional } from './configuracionInstitucional';
@@ -70,8 +71,8 @@ export default function PaginaConfiguracion({token,onActualizar}:{
     <h1 id="config-institucional-titulo">Configuración institucional</h1>
     <p>Personalizá la identidad de tu organización sin alterar las demás organizaciones de Semilla.</p>
    </div>
-   <button type="button" className="config-institucional__guardar" onClick={()=>void guardar()}
-    disabled={!datos||guardando||procesando||!cambio}>{guardando?'Guardando…':'Guardar cambios'}</button>
+   <Boton variante="primario" type="button" className="config-institucional__guardar" onClick={()=>void guardar()}
+    disabled={!datos||guardando||procesando||!cambio}>{guardando?'Guardando…':'Guardar cambios'}</Boton>
   </header>
   {error&&<p role="alert" className="config-institucional__error">{error}</p>}
   {mensaje&&<p role="status" className="config-institucional__exito">{mensaje}</p>}
@@ -102,7 +103,7 @@ export default function PaginaConfiguracion({token,onActualizar}:{
        <input id="institucion-logo" type="file" accept="image/png,image/jpeg,image/webp"
         onChange={archivoLogo}/>
       </label><small>PNG, JPG o WEBP. Tamaño máximo: 200 KB. Recomendado: imagen cuadrada con fondo transparente.</small>
-       {datos.logo&&<button type="button" onClick={()=>cambiar('logo',null)}>Quitar logo personalizado</button>}
+       {datos.logo&&<Boton variante="destructivo" type="button" onClick={()=>cambiar('logo',null)}>Quitar logo personalizado</Boton>}
       </div>
      </div>
     </div>}
@@ -124,10 +125,10 @@ export default function PaginaConfiguracion({token,onActualizar}:{
       <small style={{color:'#425F49'}}>{datos.lema}</small>
       <span style={{background:datos.colorSecundario,color:contraste(datos.colorSecundario)}}>Acción destacada</span>
      </div>
-     <button type="button" onClick={()=>{
+     <Boton variante="advertencia" type="button" onClick={()=>{
       cambiar('colorPrimario','#2D7545');setDatos(actual=>actual?{...actual,
        colorPrimario:'#2D7545',colorSecundario:'#D98B36',colorFondo:'#F5F8F2'}:actual);
-     }}>Restaurar colores</button>
+     }}>Restaurar colores</Boton>
     </div>}
     {seccion==='bienvenida'&&<div className="config-institucional__panel">
      <h2>Pantalla de bienvenida</h2>
