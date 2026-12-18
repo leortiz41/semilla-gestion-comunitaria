@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import { useEffect, useState, type FormEvent } from 'react';
 import IntegrantesFamilia from './IntegrantesFamilia';
 import BrigadaPatrocinadoraFamilia from './BrigadaPatrocinadoraFamilia';
@@ -191,7 +192,7 @@ export default function EvaluacionFamilia({
             <span className="familias-tarjeta__etiqueta">Expediente de vivienda</span>
             <h2 id="perfil-familia-titulo">{nombreFamilia}</h2>
           </div>
-          <button type="button" onClick={onCerrar}>Cerrar ×</button>
+          <Boton variante="secundario" type="button" onClick={onCerrar}>Cerrar ×</Boton>
         </header>
         <p className="familias-nota">La evaluación se vincula al proyecto y a la comunidad de la familia.
           El registro no otorga automáticamente una vivienda.</p>
@@ -222,10 +223,10 @@ export default function EvaluacionFamilia({
               {p.motivoRevision && <p>Motivo de revisión: {p.motivoRevision}</p>}
               {puedeGestionar && <div className="familias-acciones">
                 {['PENDIENTE', 'EVALUADO'].includes(p.estado) && (
-                  <button type="button" onClick={() => editar(p)}>Editar evaluación</button>)}
+                  <Boton variante="advertencia" type="button" onClick={() => editar(p)}>Editar evaluación</Boton>)}
                 {p.estado === 'PENDIENTE' && (
-                  <button type="button" disabled={guardando}
-                    onClick={() => void revisar(p, 'EVALUADO')}>Marcar evaluado</button>)}
+                  <Boton variante="primario" type="button" disabled={guardando}
+                    onClick={() => void revisar(p, 'EVALUADO')}>Marcar evaluado</Boton>)}
                 {p.estado === 'EVALUADO' && <p className="familias-nota">
                   La selección para recibir vivienda quedará disponible una vez verificados los PDF obligatorios.
                 </p>}
@@ -235,8 +236,8 @@ export default function EvaluacionFamilia({
                       aria-label={`Motivo de no selección de ${p.proyecto}`}
                       placeholder="Motivo de no selección"
                       onChange={(e) => setMotivos({ ...motivos, [p.id]: e.target.value })}/>
-                    <button type="button" disabled={guardando || !motivos[p.id]?.trim()}
-                      onClick={() => void revisar(p, 'DESCARTADO')}>No seleccionar</button>
+                    <Boton variante="destructivo" type="button" disabled={guardando || !motivos[p.id]?.trim()}
+                      onClick={() => void revisar(p, 'DESCARTADO')}>No seleccionar</Boton>
                   </>
                 )}
               </div>}
@@ -245,9 +246,9 @@ export default function EvaluacionFamilia({
         </div>
 
         {puedeGestionar && !formulario && proyectos.length > 0 && (
-          <button className="familias-boton-principal" type="button" onClick={() => editar()}>
+          <Boton variante="primario" className="familias-boton-principal" type="button" onClick={() => editar()}>
             + Nueva evaluación de vivienda
-          </button>
+          </Boton>
         )}
 
         {formulario && <form className="familias-evaluacion" onSubmit={(e) => void guardar(e)}>
@@ -322,10 +323,10 @@ export default function EvaluacionFamilia({
               onChange={(e) => campo('observaciones', e.target.value)}/>
           </label>
           <footer>
-            <button type="button" disabled={guardando} onClick={() => setFormulario(null)}>Cancelar</button>
-            <button type="submit" disabled={guardando} className="familias-boton-principal">
+            <Boton variante="secundario" type="button" disabled={guardando} onClick={() => setFormulario(null)}>Cancelar</Boton>
+            <Boton variante="primario" type="submit" disabled={guardando} className="familias-boton-principal">
               {guardando ? 'Guardando…' : 'Guardar evaluación'}
-            </button>
+            </Boton>
           </footer>
         </form>}
         <IntegrantesFamilia token={token} familiaId={familiaId}
