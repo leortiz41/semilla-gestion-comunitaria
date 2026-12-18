@@ -79,3 +79,32 @@ test('confirmación final requiere sesión y código válido',async()=>{
  assert.equal(await s.confirmarSesion('usuario','org','a'.repeat(32)),true);
  assert.deepEqual(llamadas[0],['usuario','org',createHash('sha256').update('a'.repeat(32)).digest('hex')]);
 });
+
+// Ejecuta las consultas de encolado y autorización sobre PostgreSQL embebido.
+test('Telegram bloquea organizaciones desactivadas antes de encolar y enviar',async()=>{
+ const {PGlite}=await import('@electric-sql/pglite');
+ const {encolarPagoAprobado,destinatarioTelegram}=await import('../src/modules/notificaciones/notificaciones.repository.js');
+ const db=new PGlite();
+ try{
+  await db.exec(`CREATE TABLE organizaciones(id uuid PRIMARY KEY,activo boolean);
+  CREATE TABLE usuarios(id uuid PRIMARY KEY,organizacion_id uuid,activo boolean);
+  CREATE TABLE preferencias_notificaciones(usuario_id uuid,organizacion_id uuid,canal text,habilitado boolean);
+  CREATE TABLE vinculaciones_telegram(usuario_id uuid,organizacion_id uuid,chat_id bigint);
+  CREATE TABLE notificaciones(id uuid DEFAULT gen_random_uuid(),organizacion_id uuid,usuario_id uuid,tipo text,canal text,asunto text,mensaje text,clave_idempotencia text,referencia_id uuid,estado text DEFAULT 'PENDIENTE',lease_token uuid,lease_expira_en timestamptz,UNIQUE(organizacion_id,canal,clave_idempotencia));`);
+  const org='00000000-0000-4000-8000-000000000001',usuario='00000000-0000-4000-8000-000000000002',solicitud='00000000-0000-4000-8000-000000000003',lease='00000000-0000-4000-8000-000000000004';
+  await db.query('INSERT INTO organizaciones VALUES($1,false)',[org]);
+  await db.query('INSERT INTO usuarios VALUES($1,$2,true)',[usuario,org]);
+  await db.query("INSERT INTO preferencias_notificaciones VALUES($1,$2,'TELEGRAM',true)",[usuario,org]);
+  await db.query('INSERT INTO vinculaciones_telegram VALUES($1,$2,123)',[usuario,org]);
+  const pool={query:async(sql:string,args?:unknown[])=>{const r=await db.query(sql,args);return {...r,rowCount:r.affectedRows??r.rows.length};}} as unknown as Pool;
+  assert.equal(await encolarPagoAprobado(pool,org,usuario,solicitud),0);
+  await db.query('UPDATE organizaciones SET activo=true WHERE id=$1',[org]);
+  assert.equal(await encolarPagoAprobado(pool,org,usuario,solicitud),1);
+  assert.equal(await encolarPagoAprobado(pool,org,usuario,solicitud),0);
+  const {rows}=await db.query<{id:string}>("UPDATE notificaciones SET estado='PROCESANDO',lease_token=$1,lease_expira_en=NOW()+INTERVAL '60 seconds' RETURNING id",[lease]);
+  const trabajo={id:rows[0].id,lease_token:lease,intentos:1,mensaje:'prueba'};
+  assert.equal(await destinatarioTelegram(pool,trabajo),'123');
+  await db.query('UPDATE organizaciones SET activo=false WHERE id=$1',[org]);
+  assert.equal(await destinatarioTelegram(pool,trabajo),null);
+ }finally{await db.close();}
+});

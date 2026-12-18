@@ -8,6 +8,7 @@ export async function encolarPagoAprobado(db:Pick<PoolClient,'query'>,organizaci
  'Tu solicitud de pago fue aprobada. Ingresa a SEMILLA para consultar el estado.',
  'PAGO_APROBADO:' || $3::uuid::text || ':' || u.id::text,$3::uuid
  FROM usuarios u
+ JOIN organizaciones o ON o.id=u.organizacion_id AND o.activo
  JOIN preferencias_notificaciones p ON p.usuario_id=u.id AND p.organizacion_id=u.organizacion_id
  JOIN vinculaciones_telegram v ON v.usuario_id=u.id AND v.organizacion_id=u.organizacion_id
  WHERE u.organizacion_id=$1 AND u.id=$2 AND u.activo
@@ -41,6 +42,7 @@ export async function reclamarTelegram(db:Conexion):Promise<TrabajoTelegram|null
 export async function destinatarioTelegram(db:Conexion,t:TrabajoTelegram):Promise<string|null>{
  const {rows}=await db.query<{chat_id:string}>(`SELECT v.chat_id::text AS chat_id FROM notificaciones n
  JOIN usuarios u ON u.id=n.usuario_id AND u.organizacion_id=n.organizacion_id
+ JOIN organizaciones o ON o.id=n.organizacion_id AND o.activo
  JOIN preferencias_notificaciones p ON p.usuario_id=u.id AND p.organizacion_id=u.organizacion_id AND p.canal='TELEGRAM'
  JOIN vinculaciones_telegram v ON v.usuario_id=u.id AND v.organizacion_id=u.organizacion_id
  WHERE n.id=$1 AND n.lease_token=$2 AND n.estado='PROCESANDO' AND n.lease_expira_en>NOW()
