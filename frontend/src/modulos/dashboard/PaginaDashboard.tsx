@@ -1,3 +1,5 @@
+import WidgetNotificacionesInternas from './componentes/WidgetNotificacionesInternas';
+import type {DestinoProyecto} from '../../lib/api';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { EChartsCoreOption } from 'echarts/core';
 import '../../estilos/modulos/dashboard/dashboard.css';
@@ -29,8 +31,10 @@ const etiquetasArea: Record<string, string> = {
 const colores = ['#377c54', '#82b68b', '#e1aa58', '#749bb4', '#b8c4af', '#c28076'];
 
 export default function PaginaDashboard({
-  tokenAcceso, usuarioEmail = 'sesion', puedeVerNotificaciones=false,
+  tokenAcceso, usuarioEmail = 'sesion', puedeVerNotificaciones=false, alAbrirPagos, alAbrirProyectos,
 }: {
+  alAbrirPagos?: (id:string)=>void;
+  alAbrirProyectos?: (destino:DestinoProyecto)=>void;
   tokenAcceso?: string | null;
   usuarioEmail?: string;
   puedeVerNotificaciones?: boolean;
@@ -221,7 +225,8 @@ export default function PaginaDashboard({
 
   const mensajeSinDatos = <p className="dashboard-vacio">Todavía no hay registros suficientes para mostrar esta gráfica.</p>;
   const contenido = {
-    ...(puedeVerNotificaciones&&tokenAcceso?{notificaciones:{titulo:'Notificaciones',contenido:<WidgetNotificaciones token={tokenAcceso} revision={recarga} alAbrir={()=>setCentroAbierto(true)}/>}}:{}),
+    notificacionesInternas:{titulo:'Mis notificaciones',contenido:<WidgetNotificacionesInternas alAbrirPagos={alAbrirPagos} alAbrirProyectos={alAbrirProyectos}/>},
+    ...(puedeVerNotificaciones&&tokenAcceso?{notificaciones:{titulo:'Comunicaciones externas',contenido:<WidgetNotificaciones token={tokenAcceso} revision={recarga} alAbrir={()=>setCentroAbierto(true)}/>}}:{}),
     proyectos: { titulo: 'Proyectos en curso', contenido: indicador(estadisticas?.proyectosActivos ?? '—', 'No incluye proyectos finalizados ni cancelados') },
     actividades: { titulo: 'Avances validados', contenido: indicador(estadisticas?.avancesValidados ?? '—', 'Registros revisados y aprobados') },
     presupuesto: { titulo: 'Presupuesto asignado', contenido: indicador(estadisticas ? dinero(estadisticas.presupuestoAsignado) : '—', 'No representa dinero gastado') },
@@ -243,7 +248,7 @@ export default function PaginaDashboard({
           <h1 id="titulo-dashboard" className="pagina-dashboard__titulo">Dashboard</h1>
           <p className="pagina-dashboard__descripcion">Indicadores institucionales basados en registros reales, con paneles organizables.</p>
         </div>
-        {puedeVerNotificaciones&&tokenAcceso&&<button type="button" onClick={()=>setCentroAbierto(true)}>Centro de notificaciones</button>}
+        {puedeVerNotificaciones&&tokenAcceso&&<button type="button" onClick={()=>setCentroAbierto(true)}>Centro de comunicaciones externas</button>}
         <button type="button" disabled={cargando || !tokenAcceso} onClick={() => setRecarga((n) => n + 1)}>
           {cargando ? 'Actualizando…' : 'Actualizar indicadores'}
         </button>

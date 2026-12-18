@@ -1,3 +1,4 @@
+import NotificacionesProvider from './modulos/notificaciones/NotificacionesProvider';
 import { FormEvent, lazy, Suspense, useEffect, useState } from 'react';
 import logoSemilla from './assets/logo-semilla-app.webp';
 import BarraLateral from './componentes/estructura/BarraLateral';
@@ -416,7 +417,7 @@ function App() {
         );
       case 'dashboard':
       default:
-        return <PaginaDashboard tokenAcceso={accessToken} usuarioEmail={usuario?.email ?? 'sesion'} puedeVerNotificaciones={!!usuario?.roles.includes('ADMINISTRADOR')&&!!usuario?.permisos.includes('auditoria.ver')} />;
+        return <PaginaDashboard alAbrirPagos={usuario?.permisos.includes('pagos.ver')&&!esDonante&&!esSuperadministrador?abrirSolicitudDesdeAviso:undefined} alAbrirProyectos={usuario?.permisos.includes('proyectos.ver')&&!esDonante&&!esSuperadministrador?abrirProyectoDesdeAviso:undefined} tokenAcceso={accessToken} usuarioEmail={usuario?.email ?? 'sesion'} puedeVerNotificaciones={!!usuario?.roles.includes('ADMINISTRADOR')&&!!usuario?.permisos.includes('auditoria.ver')} />;
     }
   }
 
@@ -551,6 +552,7 @@ function App() {
       )}
 
       {vista === 'sesion' && usuario && (
+        <NotificacionesProvider key={usuario.organizacion.id+':'+usuario.id} token={esSuperadministrador?null:accessToken}>
         <EstructuraAdministrativa
           menuMovilPlegable
           barraLateral={(
@@ -613,6 +615,7 @@ function App() {
             </>
           )}
         />
+        </NotificacionesProvider>
       )}
 
       <footer>

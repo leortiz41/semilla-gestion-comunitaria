@@ -6,7 +6,8 @@ const catalogo = [
   { id: 'estados', titulo: 'Proyectos por estado', descripcion: 'Distribución de proyectos' },
   { id: 'areas', titulo: 'Proyectos por área', descripcion: 'Clasificación de proyectos comunitarios' },
   { id: 'avances', titulo: 'Avances registrados por mes', descripcion: 'Historial de validaciones y revisiones' },
-  { id: 'notificaciones', titulo: 'Notificaciones', descripcion: 'Estado de comunicaciones institucionales' },
+  { id: 'notificaciones', titulo: 'Comunicaciones externas', descripcion: 'Estado de comunicaciones institucionales' },
+  { id: 'notificacionesInternas', titulo: 'Mis notificaciones', descripcion: 'Avisos personales y asignaciones' },
 ] as const;
 
 export const idsWidgets = catalogo.map((widget) => widget.id);

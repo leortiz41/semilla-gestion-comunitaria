@@ -13,6 +13,7 @@ const posicionesIniciales: Posicion[] = [
   { id: 'areas', x: 6, y: 2, w: 6, h: 4 },
   { id: 'avances', x: 0, y: 6, w: 12, h: 4 },
   { id: 'notificaciones', x: 0, y: 10, w: 6, h: 3 },
+  { id: 'notificacionesInternas', x: 6, y: 10, w: 6, h: 4 },
 ];
 
 export default function TableroGrid({
