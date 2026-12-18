@@ -86,3 +86,13 @@
 .centro-notificaciones__estado.estado-pendiente {color:#986400;}
 .centro-notificaciones__indicadores {grid-template-columns:repeat(3,minmax(0,1fr));}
 @media(max-width:700px){.centro-notificaciones__indicadores {grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+/* Indicadores compactos: el detalle permanece en la campana y el centro administrativo. */
+.dashboard-notificaciones-widget--resumen{flex:1;min-height:0;min-width:0;align-content:center;gap:.55rem;overflow:auto;}
+.dashboard-notificaciones-widget--resumen .dashboard-notificaciones-widget__totales strong{color:#315d3b;font-size:clamp(1.15rem,2vw,1.7rem);line-height:1.2;font-variant-numeric:tabular-nums;}
+.dashboard-notificaciones-widget--resumen .dashboard-notificaciones-widget__totales span,.dashboard-notificaciones-widget--resumen small{color:#65766a;line-height:1.35;}
+.dashboard-notificaciones-widget--resumen .dashboard-notificaciones-widget__totales .indicador-leidas{color:#377c54;}
+.dashboard-notificaciones-widget--resumen .dashboard-notificaciones-widget__totales .indicador-pendientes{color:#986400;}
+.dashboard-notificaciones-widget__barra{display:flex;height:8px;border-radius:8px;overflow:hidden;background:#edf2eb;}
+.dashboard-notificaciones-widget__barra span:first-child{background:#43865c;}
+.dashboard-notificaciones-widget__barra span:last-child{background:#dfa94e;}

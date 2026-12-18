@@ -417,7 +417,7 @@ function App() {
         );
       case 'dashboard':
       default:
-        return <PaginaDashboard alAbrirPagos={usuario?.permisos.includes('pagos.ver')&&!esDonante&&!esSuperadministrador?abrirSolicitudDesdeAviso:undefined} alAbrirProyectos={usuario?.permisos.includes('proyectos.ver')&&!esDonante&&!esSuperadministrador?abrirProyectoDesdeAviso:undefined} tokenAcceso={accessToken} usuarioEmail={usuario?.email ?? 'sesion'} puedeVerNotificaciones={!!usuario?.roles.includes('ADMINISTRADOR')&&!!usuario?.permisos.includes('auditoria.ver')} />;
+        return <PaginaDashboard tokenAcceso={accessToken} usuarioEmail={usuario?.email ?? 'sesion'} puedeVerNotificaciones={!!usuario?.roles.includes('ADMINISTRADOR')&&!!usuario?.permisos.includes('auditoria.ver')} />;
     }
   }
 

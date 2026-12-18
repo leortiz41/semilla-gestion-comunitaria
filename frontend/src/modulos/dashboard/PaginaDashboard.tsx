@@ -1,5 +1,4 @@
 import WidgetNotificacionesInternas from './componentes/WidgetNotificacionesInternas';
-import type {DestinoProyecto} from '../../lib/api';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { EChartsCoreOption } from 'echarts/core';
 import '../../estilos/modulos/dashboard/dashboard.css';
@@ -31,10 +30,8 @@ const etiquetasArea: Record<string, string> = {
 const colores = ['#377c54', '#82b68b', '#e1aa58', '#749bb4', '#b8c4af', '#c28076'];
 
 export default function PaginaDashboard({
-  tokenAcceso, usuarioEmail = 'sesion', puedeVerNotificaciones=false, alAbrirPagos, alAbrirProyectos,
+  tokenAcceso, usuarioEmail = 'sesion', puedeVerNotificaciones=false,
 }: {
-  alAbrirPagos?: (id:string)=>void;
-  alAbrirProyectos?: (destino:DestinoProyecto)=>void;
   tokenAcceso?: string | null;
   usuarioEmail?: string;
   puedeVerNotificaciones?: boolean;
@@ -225,8 +222,8 @@ export default function PaginaDashboard({
 
   const mensajeSinDatos = <p className="dashboard-vacio">Todavía no hay registros suficientes para mostrar esta gráfica.</p>;
   const contenido = {
-    notificacionesInternas:{titulo:'Mis notificaciones',contenido:<WidgetNotificacionesInternas alAbrirPagos={alAbrirPagos} alAbrirProyectos={alAbrirProyectos}/>},
-    ...(puedeVerNotificaciones&&tokenAcceso?{notificaciones:{titulo:'Comunicaciones externas',contenido:<WidgetNotificaciones token={tokenAcceso} revision={recarga} alAbrir={()=>setCentroAbierto(true)}/>}}:{}),
+    notificacionesInternas:{titulo:'Mis notificaciones',contenido:<WidgetNotificacionesInternas/>},
+    ...(puedeVerNotificaciones&&tokenAcceso?{notificaciones:{titulo:'Comunicaciones externas',contenido:<WidgetNotificaciones token={tokenAcceso} revision={recarga}/>}}:{}),
     proyectos: { titulo: 'Proyectos en curso', contenido: indicador(estadisticas?.proyectosActivos ?? '—', 'No incluye proyectos finalizados ni cancelados') },
     actividades: { titulo: 'Avances validados', contenido: indicador(estadisticas?.avancesValidados ?? '—', 'Registros revisados y aprobados') },
     presupuesto: { titulo: 'Presupuesto asignado', contenido: indicador(estadisticas ? dinero(estadisticas.presupuestoAsignado) : '—', 'No representa dinero gastado') },
