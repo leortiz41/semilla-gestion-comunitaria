@@ -59,3 +59,4 @@
 .familias-acciones button.familias-boton-desactivar,.familias-modal button.familias-boton-desactivar{background:#fff5f3;border-color:#e5b7ae;color:#963629}
 .familias-acciones button.familias-boton-activar{background:#edf8ec;border-color:#a4cba3;color:#28643b}
 .familias-modal button:disabled,.familias-acciones button:disabled{opacity:.5;cursor:not-allowed}
+.familias-paginacion{justify-content:flex-end}.familias-paginacion>span{margin-right:auto}

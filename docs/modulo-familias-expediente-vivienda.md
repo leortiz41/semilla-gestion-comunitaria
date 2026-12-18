@@ -80,3 +80,14 @@ No trasladar datos de Development a Production ni marcar documentos como aprobad
 - Los datos se actualizan al consultar/refrescar la pantalla, no mediante WebSocket.
 - Migración 029 aplicada solamente a Neon Development; no aplicar a Production sin comprobaciones de seguridad.
 - Pruebas pendientes: 2 brigadas de una misma organización con 2 cuentas donantes; permisos cruzados; familia de otra organización; proyecto de otra comunidad; múltiples cuentas por brigada; colisión familia-proyecto; rollback por conflicto; fechas inválidas; no exposición de documentos.
+
+## Identificación del expediente y búsqueda institucional
+
+La migración aditiva `database/sql/046_identificacion_familiar.sql` asigna un código estable `FAM-<número>` a cada expediente (incluidos los existentes) y permite un referente vigente por familia. El referente es un **miembro del hogar**, vinculado a su persona; `referente_tipo` distingue madre, padre, abuela, abuelo, tutor u otro. No implica jefatura del hogar. Los expedientes históricos mantienen el nombre previamente registrado hasta que el equipo designe un integrante. Si el referente sale del hogar, deja de ser el nombre visible sin borrar su historial. No se deduce la relación de forma automática.
+
+- Registro inicial: comunidad, persona referente (madre por defecto; nombre/apellidos separados; ocupación, nacimiento, teléfono y estado civil opcionales) y datos de vivienda. El expediente, persona e integrante se crean en una única operación atómica. La referencia histórica es opcional, no se sincroniza como copia del nombre de la persona.
+- Consulta: filtros de nombre del referente, apellidos, integrantes, código, comunidad y estado desde el servidor, con 24 registros por página y totales institucionales. Las búsquedas ignoran mayúsculas y tildes comunes y admiten palabras en diferente orden. La UI advierte de coincidencias de nombre en la comunidad (incluyendo integrantes y referencias históricas); nunca bloquea hogares distintos por nombres similares.
+- Expedientes existentes: abrir Integrantes del hogar, seleccionar un integrante vigente, usar «Designar como referente» y confirmar su relación. Cambiar la persona referente conserva el expediente, archivos, evaluaciones y asignaciones.
+- El API mantiene los permisos previos: ADMINISTRADOR y COORDINADOR con permiso de gestión pueden modificar; CAMPO con permiso de consulta puede buscar. DONANTE no accede a estos datos personales. La búsqueda no devuelve teléfono, estado civil ni fecha de nacimiento.
+
+**Despliegue:** respaldar y confirmar la rama de Neon Development; ejecutar primero la migración 046 (después de las previamente requeridas) y luego actualizar backend y frontend de `develop`. No aplicar a producción hasta aprobar pruebas y flujo visual. El backend nuevo requiere 046; no desplegarlo antes de la migración. No es necesario volver a cargar familias existentes.

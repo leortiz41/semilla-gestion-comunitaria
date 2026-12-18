@@ -1,7 +1,9 @@
 import Boton from '../../shared/componentes/boton/Boton';
 import TarjetaIndicador from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
 import {Users,ClipboardCheck,MapPin} from 'lucide-react';
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
+import ReferenteHogar,{referenteVacio,tiposReferente,type TipoReferente} from './componentes/referente-hogar/ReferenteHogar';
+import {parametrosBusquedaFamilias,parametrosPosibleDuplicado} from './busquedaFamilias';
 import EvaluacionFamilia from './EvaluacionFamilia';
 import AsignacionViviendas from './AsignacionViviendas';
 import '../../estilos/modulos/paginaModuloBase.css';
@@ -19,6 +21,10 @@ interface Familia {
   comunidadId: string;
   comunidad: string;
   nombreReferencia: string;
+  nombreHistorico: string | null;
+  codigo: string;
+  referenteId: string | null;
+  referenteTipo: TipoReferente | null;
   numeroCasa: string | null;
   direccionReferencia: string | null;
   activo: boolean;
@@ -59,6 +65,10 @@ export default function PaginaFamilias({
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
   const [busqueda, setBusqueda] = useState('');
+  const [campo,setCampo]=useState('todos');
+  const [pagina,setPagina]=useState(1);
+  const [resumen,setResumen]=useState({total:0,activas:0,evaluadas:0,comunidades:0,limite:24});
+  const [referente,setReferente]=useState({...referenteVacio});
   const [comunidad, setComunidad] = useState('');
   const [estado, setEstado] = useState<'activas' | 'inactivas' | 'todas'>('activas');
   const [formulario, setFormulario] = useState<DatosFamilia | null>(null);
@@ -72,36 +82,32 @@ export default function PaginaFamilias({
   const [vista, setVista] = useState<'familias'|'asignaciones'>('familias');
 
   useEffect(() => {
-    let vigente = true;
-    setCargando(true);
-    setError('');
-    Promise.all([
-      solicitar<{ familias: Familia[] }>('', token),
-      solicitar<{ comunidades: Comunidad[] }>('/comunidades', token),
-    ]).then(([resultado, lista]) => {
-      if (!vigente) return;
-      setFamilias(resultado.familias);
-      setComunidades(lista.comunidades);
-    }).catch((fallo: Error) => {
-      if (vigente) setError(fallo.message);
-    }).finally(() => { if (vigente) setCargando(false); });
-    return () => { vigente = false; };
-  }, [token, recarga]);
-
-  const visibles = useMemo(() => familias.filter((familia) => {
-    const texto = `${familia.nombreReferencia} ${familia.numeroCasa ?? ''} ${familia.comunidad}`.toLocaleLowerCase('es');
-    return (estado === 'todas' || familia.activo === (estado === 'activas')) &&
-      (!comunidad || familia.comunidadId === comunidad) &&
-      texto.includes(busqueda.trim().toLocaleLowerCase('es'));
-  }), [familias, estado, comunidad, busqueda]);
+    let vigente=true;
+    solicitar<{comunidades:Comunidad[]}>('/comunidades',token).then(r=>{if(vigente)setComunidades(r.comunidades);}).catch((e:Error)=>{if(vigente)setError(e.message);});
+    return ()=>{vigente=false;};
+  },[token,recarga]);
+  useEffect(() => {
+    let vigente=true;
+    setCargando(true);setError('');
+    const espera=setTimeout(()=>{
+      const params=parametrosBusquedaFamilias({q:busqueda,campo,estado,comunidadId:comunidad,pagina});
+      solicitar<{familias:Familia[];total:number;activas:number;evaluadas:number;comunidades:number;limite:number}>(`/buscar?${params}`,token)
+      .then(r=>{if(!vigente)return;setFamilias(r.familias);setResumen(r);if(pagina>1&&!r.familias.length)setPagina(1);})
+      .catch((e:Error)=>{if(vigente){setError(e.message);setFamilias([]);}})
+      .finally(()=>{if(vigente)setCargando(false);});
+    },200);
+    return ()=>{vigente=false;clearTimeout(espera);};
+  },[token,recarga,busqueda,campo,estado,comunidad,pagina]);
+  const visibles=cargando?[]:familias;
 
   function abrir(familia?: Familia) {
     setError('');
     setMensaje('');
     setEditandoId(familia?.id ?? null);
+    setReferente({...referenteVacio});
     setFormulario(familia ? {
       comunidadId: familia.comunidadId,
-      nombreReferencia: familia.nombreReferencia ?? '',
+      nombreReferencia: familia.nombreHistorico ?? '',
       numeroCasa: familia.numeroCasa ?? '',
       direccionReferencia: familia.direccionReferencia ?? '',
       activo: familia.activo,
@@ -134,14 +140,19 @@ export default function PaginaFamilias({
     setGuardando(true);
     setError('');
     try {
-      await solicitar(editandoId ? `/${editandoId}` : '/', token, {
+      if(!editandoId){
+        const params=parametrosPosibleDuplicado(referente,formulario.comunidadId);
+        const coincidencias=await solicitar<{total:number}>(`/buscar?${params}`,token);
+        if(coincidencias.total&&!window.confirm(`Hay ${coincidencias.total} expediente(s) con nombre similar en esta comunidad. ¿Registrar un hogar distinto?`))return;
+      }
+      await solicitar(editandoId ? `/${editandoId}` : '/identificacion', token, {
         method: editandoId ? 'PUT' : 'POST',
-        body: JSON.stringify(formulario),
+        body: JSON.stringify(editandoId?formulario:{...formulario,referente}),
       });
       setMensaje(editandoId ? 'Expediente actualizado correctamente.' : 'Familia registrada. Completá su evaluación y documentación antes de aprobar el apoyo.');
       setFormulario(null);
       setEditandoId(null);
-      setRecarga((n) => n + 1);
+      setPagina(1);setRecarga((n) => n + 1);
     } catch (fallo) {
       setError(fallo instanceof Error ? fallo.message : 'Error al guardar.');
     } finally { setGuardando(false); }
@@ -150,11 +161,10 @@ export default function PaginaFamilias({
   return (
     <section className="pagina-modulo familias-pagina" aria-labelledby="titulo-familias">
       <header className="pagina-modulo__encabezado">
-        <p className="pagina-modulo__etiqueta">Gestión social · Programa de vivienda</p>
+        <p className="pagina-modulo__etiqueta">Gestión social · Expedientes familiares</p>
         <h1 id="titulo-familias" className="pagina-modulo__titulo">Familias beneficiarias</h1>
         <p className="pagina-modulo__descripcion">
-          Registrá y consultá los expedientes de las familias acompañadas. El registro inicial
-          no implica aprobación ni entrega de vivienda.
+          Consultá los hogares acompañados, sus integrantes y su historial. El registro inicial no implica aprobación de apoyo.
         </p>
       </header>
 
@@ -164,24 +174,27 @@ export default function PaginaFamilias({
       </div>
       {vista==='asignaciones'&&puedeGestionar?<AsignacionViviendas token={token} onTerminar={()=>setRecarga(n=>n+1)} />:<>
       <div className="familias-resumen" aria-label="Resumen de familias">
-        <TarjetaIndicador etiqueta="Familias activas" valor={familias.filter((f) => f.activo).length} tono="verde" icono={<Users size={19}/>} />
-        <TarjetaIndicador etiqueta="Con evaluaciones" valor={familias.filter((f) => f.evaluacionesRegistradas > 0).length} tono="azul" icono={<ClipboardCheck size={19}/>} />
-        <TarjetaIndicador etiqueta="Comunidades registradas" valor={new Set(familias.map((f) => f.comunidadId)).size} tono="naranja" icono={<MapPin size={19}/>} />
+        <TarjetaIndicador etiqueta="Familias activas" valor={resumen.activas} tono="verde" icono={<Users size={19}/>} />
+        <TarjetaIndicador etiqueta="Con evaluaciones" valor={resumen.evaluadas} tono="azul" icono={<ClipboardCheck size={19}/>} />
+        <TarjetaIndicador etiqueta="Comunidades registradas" valor={resumen.comunidades} tono="naranja" icono={<MapPin size={19}/>} />
       </div>
 
       <div className="familias-barra">
+        <label>Buscar por<select value={campo} onChange={e=>{setCampo(e.target.value);setPagina(1);}}>
+          <option value="todos">Todos los datos</option><option value="referente">Nombre del referente</option><option value="apellido">Apellidos del referente</option><option value="integrante">Integrante del hogar</option><option value="codigo">Código de expediente</option>
+        </select></label>
         <label htmlFor="familias-buscar">Buscar familia
-          <input id="familias-buscar" type="search" value={busqueda} onChange={(e) => setBusqueda(e.target.value)}
-            placeholder="Nombre, comunidad o número de casa" />
+          <input id="familias-buscar" type="search" maxLength={420} value={busqueda} onChange={(e) => {setBusqueda(e.target.value);setPagina(1);}}
+            placeholder="Ej. María Hernández López" />
         </label>
         <label htmlFor="familias-filtrar-comunidad">Comunidad
-          <select id="familias-filtrar-comunidad" value={comunidad} onChange={(e) => setComunidad(e.target.value)}>
+          <select id="familias-filtrar-comunidad" value={comunidad} onChange={(e) => {setComunidad(e.target.value);setPagina(1);}}>
             <option value="">Todas</option>
             {comunidades.map((c) => <option key={c.id} value={c.id}>{c.nombre} · {c.municipio}</option>)}
           </select>
         </label>
         <label htmlFor="familias-filtrar-estado">Estado
-          <select id="familias-filtrar-estado" value={estado} onChange={(e) => setEstado(e.target.value as typeof estado)}>
+          <select id="familias-filtrar-estado" value={estado} onChange={(e) => {setEstado(e.target.value as typeof estado);setPagina(1);}}>
             <option value="activas">Activas</option>
             <option value="inactivas">Inactivas</option>
             <option value="todas">Todas</option>
@@ -192,7 +205,7 @@ export default function PaginaFamilias({
       </div>
 
       {mensaje && <p role="status" className="familias-aviso">{mensaje}</p>}
-      {error && <p role="alert" className="familias-error">{error}</p>}
+      {error && !formulario && <p role="alert" className="familias-error">{error}</p>}
       {cargando && <p role="status">Cargando expedientes familiares…</p>}
       {!cargando && !error && !visibles.length && (
         <div className="familias-vacio">No hay familias que coincidan con los filtros.</div>
@@ -203,8 +216,9 @@ export default function PaginaFamilias({
           <article key={familia.id} className="familias-tarjeta">
             <header>
               <div>
-                <span className="familias-tarjeta__etiqueta">Expediente familiar</span>
+                <span className="familias-tarjeta__etiqueta">{familia.codigo}</span>
                 <h2>{familia.nombreReferencia}</h2>
+                <p className="familias-nota">{familia.referenteTipo?`${tiposReferente[familia.referenteTipo]} · Referente del hogar`:'Sin referente asignado'}</p>
               </div>
               <span className={familia.activo ? 'familias-estado familias-estado--activo' : 'familias-estado'}>
                 {familia.activo ? 'Activo' : 'Inactivo'}
@@ -228,10 +242,15 @@ export default function PaginaFamilias({
         ))}
       </div>
 
+      {!cargando&&!error&&resumen.total>0&&<nav className="familias-acciones familias-paginacion" aria-label="Paginación de familias">
+        <span role="status">{resumen.total} expedientes · Página {pagina} de {Math.max(1,Math.ceil(resumen.total/resumen.limite))}</span>
+        <Boton disabled={pagina===1} onClick={()=>setPagina(n=>n-1)}>Anterior</Boton>
+        <Boton disabled={pagina*resumen.limite>=resumen.total} onClick={()=>setPagina(n=>n+1)}>Siguiente</Boton>
+      </nav>}
       {familiaPerfil && (
         <EvaluacionFamilia key={familiaPerfil.id} token={token}
           familiaId={familiaPerfil.id} comunidadId={familiaPerfil.comunidadId}
-          nombreFamilia={familiaPerfil.nombreReferencia} puedeGestionar={puedeGestionar}
+          nombreFamilia={familias.find(f=>f.id===familiaPerfil.id)?.nombreReferencia??familiaPerfil.nombreReferencia} puedeGestionar={puedeGestionar}
           onCerrar={() => setFamiliaPerfil(null)} onActualizacion={() => setRecarga((n) => n + 1)} />
       )}
       </>}
@@ -274,13 +293,15 @@ export default function PaginaFamilias({
                   {comunidades.map((c) => <option key={c.id} value={c.id}>{c.nombre} · {c.municipio}</option>)}
                 </select>
               </label>
-              <label>Nombre de referencia de la familia *
-                <input required maxLength={180} value={formulario.nombreReferencia}
+              {!editandoId&&<ReferenteHogar datos={referente} onChange={setReferente}/>}
+              {editandoId&&<p className="familias-nota">Para cambiar el referente, abrí el expediente y elegí un integrante del hogar.</p>}
+              <label>Nombre histórico del hogar (opcional)
+                <input maxLength={180} value={formulario.nombreReferencia}
                   onChange={(e) => setFormulario({ ...formulario, nombreReferencia: e.target.value })}
                   placeholder="Ej. Familia Hernández" />
               </label>
               <label>Número de vivienda / casa
-                <input maxLength={60} value={formulario.numeroCasa}
+                <input maxLength={30} value={formulario.numeroCasa}
                   onChange={(e) => setFormulario({ ...formulario, numeroCasa: e.target.value })}
                   placeholder="Si está asignado" />
               </label>
@@ -288,6 +309,7 @@ export default function PaginaFamilias({
                 <textarea rows={3} maxLength={1200} value={formulario.direccionReferencia}
                   onChange={(e) => setFormulario({ ...formulario, direccionReferencia: e.target.value })} />
               </label>
+              {error&&<p role="alert" className="familias-error">{error}</p>}
               <p className="familias-nota">No ingresés números de identidad ni documentos personales en observaciones. La documentación tendrá una sección protegida.</p>
               <footer>
                 <Boton variante="secundario" type="button" onClick={() => setFormulario(null)} disabled={guardando}>Cancelar</Boton>

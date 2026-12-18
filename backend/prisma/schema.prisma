@@ -258,6 +258,7 @@ model evidencias {
 }
 
 model familias {
+  codigo_expediente    BigInt             @unique(map: "idx_familias_codigo_expediente") @default(autoincrement())
   id                   String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   comunidad_id         String             @db.Uuid
   numero_casa          String?            @db.VarChar(30)
@@ -276,6 +277,7 @@ model familias {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model miembros_familia {
+  referente_tipo String?      @db.VarChar(20)
   id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   familia_id     String       @db.Uuid
   persona_id     String       @db.Uuid

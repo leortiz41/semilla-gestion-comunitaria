@@ -1,10 +1,11 @@
+import {nombreFamiliaSQL,unionReferenteSQL} from './identificacion-familia.repository.js';
 import type { Pool } from 'pg';
 import type { DatosFamilia } from './familias.domain.js';
 
 // SQL tenant-scoped conservado de las rutas originales.
 const columnas = `
   f.id, f.comunidad_id AS "comunidadId", c.nombre AS comunidad,
-  f.numero_casa AS "numeroCasa", f.nombre_referencia AS "nombreReferencia",
+  f.numero_casa AS "numeroCasa", ${nombreFamiliaSQL} AS "nombreReferencia",
   f.direccion_referencia AS "direccionReferencia", f.activo,
   f.creado_en AS "creadoEn", f.actualizado_en AS "actualizadoEn"
 `;
@@ -26,7 +27,7 @@ export async function consultarFamiliasPorOrganizacion(pool: Pool, organizacionI
           (SELECT count(*)::int FROM perfiles_familia pf
            WHERE pf.familia_id = f.id) AS "evaluacionesRegistradas"
        FROM familias f
-       JOIN comunidades c ON c.id=f.comunidad_id
+       JOIN comunidades c ON c.id=f.comunidad_id ${unionReferenteSQL}
        WHERE c.organizacion_id = $1
        ORDER BY f.activo DESC, f.actualizado_en DESC, f.id DESC LIMIT 500`,
       [organizacionId],
@@ -36,7 +37,7 @@ export async function consultarFamiliasPorOrganizacion(pool: Pool, organizacionI
 export async function consultarFamiliaPorId(pool: Pool, familiaId: string, organizacionId: string) {
   return pool.query(
       `SELECT ${columnas}
-       FROM familias f JOIN comunidades c ON c.id=f.comunidad_id
+       FROM familias f JOIN comunidades c ON c.id=f.comunidad_id ${unionReferenteSQL}
        WHERE f.id = $1 AND c.organizacion_id = $2`,
       [familiaId, organizacionId],
     );

@@ -1,8 +1,9 @@
+import {nombreFamiliaSQL,unionReferenteSQL} from './identificacion-familia.repository.js';
 import type {Pool} from 'pg';
 type DB=Pick<Pool,'query'>;
-export function familias(db:DB,org:string){return db.query(`SELECT f.id, f.nombre_referencia AS nombre, c.nombre AS comunidad, f.comunidad_id AS "comunidadId"
-         FROM familias f JOIN comunidades c ON c.id=f.comunidad_id
-         WHERE c.organizacion_id=$1 AND f.activo ORDER BY c.nombre,f.nombre_referencia,f.id`,[org]);}
+export function familias(db:DB,org:string){return db.query(`SELECT f.id, ${nombreFamiliaSQL} AS nombre, c.nombre AS comunidad, f.comunidad_id AS "comunidadId"
+         FROM familias f JOIN comunidades c ON c.id=f.comunidad_id ${unionReferenteSQL}
+         WHERE c.organizacion_id=$1 AND f.activo ORDER BY c.nombre,nombre,f.id`,[org]);}
 export function brigadas(db:DB,org:string){return db.query(`SELECT b.id,b.lider,d.nombre AS donante,d.id AS "donanteId"
          FROM brigadas_donantes b JOIN donantes d ON d.id=b.donante_id
          WHERE d.organizacion_id=$1 AND d.activo AND b.activo

@@ -66,7 +66,7 @@ export function crearControladoresFamilias(casos:CasosUsoFamilias|null){
     const datos = camposFamilia(req.body);
     const activo = req.body?.activo;
     if (!esUuid(req.params.familiaId) || !datos.comunidadId || !esUuid(datos.comunidadId) ||
-        !datos.nombreReferencia || datos.numeroCasa === null || datos.direccionReferencia === null ||
+        (!datos.nombreReferencia && req.body?.nombreReferencia !== '') || datos.numeroCasa === null || datos.direccionReferencia === null ||
         typeof activo !== 'boolean') {
       res.status(400).json({ message: 'Datos del expediente no válidos.' }); return;
     }

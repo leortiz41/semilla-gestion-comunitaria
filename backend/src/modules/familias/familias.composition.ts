@@ -1,3 +1,6 @@
+import {crearControladoresIdentificacionFamilia} from './identificacion-familia.controller.js';
+import {crearServicioIdentificacionFamilia} from './identificacion-familia.service.js';
+import * as identificacion from './identificacion-familia.repository.js';
 import { databasePool } from '../../config/database.js';
 import {crearControladoresAsignacionesFamilia} from './asignaciones-familias.controller.js';
 import {crearServicioAsignacionesFamilia} from './asignaciones-familias.service.js';
@@ -11,6 +14,7 @@ import * as perfilesRepo from './perfiles-familia.repository.js';
 
 import type {Pool} from 'pg';
 export function componerFamilias(db:Pool|null){
+const {buscarFamiliasPaginadas,registrarConReferente,actualizarReferente}=crearControladoresIdentificacionFamilia(db?crearServicioIdentificacionFamilia({buscar:(org,f)=>identificacion.buscarFamilias(db,org,f),registrar:(d,r,org)=>identificacion.registrarFamiliaConReferente(db,d,r,org),asignar:(f,m,t,org,a)=>identificacion.asignarReferenteFamilia(db,f,m,t,org,a)}):null);
 const actualizarEstadoFamilia=crearControladorEstadoFamilia(db?crearServicioEstadoFamilia((id,activo,actor,org)=>familiasRepo.cambiarEstadoFamilia(db,id,activo,actor,org)):null);
 
 const {consultarBrigadasFamiliares,actualizarBrigadaFamiliar}=crearControladoresAsignacionesFamilia(db?crearServicioAsignacionesFamilia({
@@ -31,6 +35,6 @@ const {listarProyectosElegibles,listarEvaluacionesFamiliares,guardarEvaluacionFa
  persistirRevisionFamiliar:(parametros)=>perfilesRepo.persistirRevisionFamiliarEnRepositorio(db,parametros),
 }):null);
 
-return {consultarBrigadasFamiliares,actualizarBrigadaFamiliar,listarComunidadesPermitidas,listarExpedientesFamiliares,consultarExpedienteFamiliar,registrarFamilia,modificarFamilia,actualizarEstadoFamilia,listarProyectosElegibles,listarEvaluacionesFamiliares,guardarEvaluacionFamiliar,revisarEvaluacionFamiliar};
+return {buscarFamiliasPaginadas,registrarConReferente,actualizarReferente,consultarBrigadasFamiliares,actualizarBrigadaFamiliar,listarComunidadesPermitidas,listarExpedientesFamiliares,consultarExpedienteFamiliar,registrarFamilia,modificarFamilia,actualizarEstadoFamilia,listarProyectosElegibles,listarEvaluacionesFamiliares,guardarEvaluacionFamiliar,revisarEvaluacionFamiliar};
 }
-export const {consultarBrigadasFamiliares,actualizarBrigadaFamiliar,listarComunidadesPermitidas,listarExpedientesFamiliares,consultarExpedienteFamiliar,registrarFamilia,modificarFamilia,actualizarEstadoFamilia,listarProyectosElegibles,listarEvaluacionesFamiliares,guardarEvaluacionFamiliar,revisarEvaluacionFamiliar}=componerFamilias(databasePool);
+export const {buscarFamiliasPaginadas,registrarConReferente,actualizarReferente,consultarBrigadasFamiliares,actualizarBrigadaFamiliar,listarComunidadesPermitidas,listarExpedientesFamiliares,consultarExpedienteFamiliar,registrarFamilia,modificarFamilia,actualizarEstadoFamilia,listarProyectosElegibles,listarEvaluacionesFamiliares,guardarEvaluacionFamiliar,revisarEvaluacionFamiliar}=componerFamilias(databasePool);

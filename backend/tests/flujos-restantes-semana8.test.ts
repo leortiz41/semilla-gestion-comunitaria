@@ -27,7 +27,7 @@ test('Semana 8: recorridos HTTP de usuarios, familias y donantes',async t=>{
  process.env.JWT_SECRET='clave-aislada-de-pruebas-semana-ocho-restantes';
  const db=new PGlite(),server=createServer();
  try{
-  for(const nombre of ['001_esquema_inicial','002_configurar_roles_permisos','003_multi_organizacion_base','004_aislamiento_territorial','011_rol_donante','012_seguimiento_donantes','013_donantes_y_brigadas','014_comunidad_y_plan_brigadas','015_zonas_brigadas','016_estado_donantes_y_brigadas','017_proyectos_donantes_brigadas','018_actividades_sin_equipo_misionero','019_avances_por_actividad','020_planificacion_ejecucion_resultados','026_expediente_familias_vivienda','027_asignacion_familias_brigadas','028_escolaridad_integrantes','029_cuentas_brigadas_donantes','034_restricciones_permisos_usuarios_tenant','035_permisos_roles_tenant']){
+  for(const nombre of ['001_esquema_inicial','002_configurar_roles_permisos','003_multi_organizacion_base','004_aislamiento_territorial','011_rol_donante','012_seguimiento_donantes','013_donantes_y_brigadas','014_comunidad_y_plan_brigadas','015_zonas_brigadas','016_estado_donantes_y_brigadas','017_proyectos_donantes_brigadas','018_actividades_sin_equipo_misionero','019_avances_por_actividad','020_planificacion_ejecucion_resultados','026_expediente_familias_vivienda','027_asignacion_familias_brigadas','028_escolaridad_integrantes','029_cuentas_brigadas_donantes','034_restricciones_permisos_usuarios_tenant','035_permisos_roles_tenant','046_identificacion_familiar']){
    await db.exec(readFileSync(new URL('../../database/sql/'+nombre+'.sql',import.meta.url),'utf8').replaceAll('CREATE EXTENSION IF NOT EXISTS pgcrypto;',''));
   }
   const id=async(sql:string,args:unknown[]=[])=>{const r=await db.query<{id:string}>(sql,args);assert.ok(r.rows[0]);return r.rows[0].id;};
@@ -133,6 +133,21 @@ test('Semana 8: recorridos HTTP de usuarios, familias y donantes',async t=>{
    assert.deepEqual((await (await http('/donantes/proyectos',200,token)).json()).proyectos,[]);
    // Restaurar acceso para probar posteriormente el impacto familiar agregado.
    await http(ruta,204,admin.token,'PUT',{asignado:true});
+  });
+  await t.test('Familias: registro por madre y búsqueda respetan permisos e identidad',async()=>{
+   const datos={comunidadId:comunidad,referente:{primerNombre:'María',primerApellido:'Hernández',segundoApellido:'López',tipo:'MADRE',telefono:'99999999',estadoCivil:'Casada',fechaNacimiento:'1990-05-01'}};
+   await http('/familias/identificacion',403,campo.token,'POST',datos);
+   await http('/familias/identificacion',404,externo.token,'POST',datos);
+   const creada=(await (await http('/familias/identificacion',201,admin.token,'POST',datos)).json()).id;
+   const encontrados=await (await http('/familias/buscar?q=lopez%20maria&campo=referente',200,campo.token)).json();
+   assert.equal(encontrados.total,1);assert.equal(encontrados.familias[0].id,creada);
+   assert.equal(encontrados.familias[0].telefono,undefined);
+   assert.equal((await (await http('/familias/buscar?q=hernandez',200,externo.token)).json()).total,0);
+   const miembros=(await (await http('/familias/'+creada+'/integrantes',200,admin.token)).json()).integrantes;
+   assert.equal(miembros.length,1);assert.equal(miembros[0].telefono,'99999999');assert.equal(miembros[0].estadoCivil,'Casada');
+   await http('/familias/'+creada+'/referente',403,campo.token,'PATCH',{miembroId:miembros[0].id,tipo:'MADRE'});
+   await http('/familias/'+creada+'/referente',404,externo.token,'PATCH',{miembroId:miembros[0].id,tipo:'MADRE'});
+   await http('/familias/'+creada+'/referente',204,admin.token,'PATCH',{miembroId:miembros[0].id,tipo:'MADRE'});
   });
   await t.test('Familias: registro, escolaridad, evaluación, asignación y aislamiento',async()=>{
    assert.ok(brigada);assert.ok(cuentaDonante);
