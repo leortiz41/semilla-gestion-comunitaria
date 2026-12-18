@@ -1,3 +1,4 @@
+import TarjetaIndicador from '../../componentes/TarjetaIndicador';
 import {MapPin,Users,CheckCircle,FolderOpen,ClipboardCheck,Wallet,Camera,Folder} from 'lucide-react';
 import WidgetNotificacionesInternas from './componentes/WidgetNotificacionesInternas';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -306,10 +307,10 @@ export default function PaginaDashboard({
       {errorPreferencias && <p role="alert" className="dashboard-error">{errorPreferencias}</p>}
       <div className="dashboard-comunidades">
         <p className="dashboard-comunidades__nota">Comunidades: resumen general de la organización, sin filtros de proyecto o período.</p>
-        <div><div className="dashboard-kpi-cabecera"><span>Comunidades registradas</span><span className="dashboard-kpi-icono"><MapPin size={19} aria-hidden="true"/></span></div><strong>{resumen?.comunidadesRegistradas ?? '—'}</strong><small>Total institucional</small></div>
-        <div><div className="dashboard-kpi-cabecera"><span>Comunidades activas</span><span className="dashboard-kpi-icono"><Users size={19} aria-hidden="true"/></span></div><strong>{resumen?.comunidadesActivas ?? '—'}</strong><small>Comunidades habilitadas</small></div>
-        <div><div className="dashboard-kpi-cabecera"><span>Proyectos finalizados</span><span className="dashboard-kpi-icono"><CheckCircle size={19} aria-hidden="true"/></span></div><strong>{estadisticas?.proyectosFinalizados ?? '—'}</strong><small>Según filtros aplicados</small></div>
-        <div><div className="dashboard-kpi-cabecera"><span>Total de proyectos</span><span className="dashboard-kpi-icono"><Folder size={19} aria-hidden="true"/></span></div><strong>{estadisticas?.proyectosTotales ?? '—'}</strong><small>Según filtros aplicados</small></div>
+        <TarjetaIndicador etiqueta="Comunidades registradas" valor={resumen?.comunidadesRegistradas ?? '—'} detalle="Total institucional" tono="naranja" icono={<MapPin size={19}/>}/>
+        <TarjetaIndicador etiqueta="Comunidades activas" valor={resumen?.comunidadesActivas ?? '—'} detalle="Comunidades habilitadas" tono="verde" icono={<Users size={19}/>}/>
+        <TarjetaIndicador etiqueta="Proyectos finalizados" valor={estadisticas?.proyectosFinalizados ?? '—'} detalle="Según filtros aplicados" tono="azul" icono={<CheckCircle size={19}/>}/>
+        <TarjetaIndicador etiqueta="Total de proyectos" valor={estadisticas?.proyectosTotales ?? '—'} detalle="Según filtros aplicados" tono="marron" icono={<Folder size={19}/>}/>
       </div>
       {cargando && !estadisticas && <p role="status">Consultando indicadores institucionales…</p>}
       {estadisticas && preferenciasListas && <>
