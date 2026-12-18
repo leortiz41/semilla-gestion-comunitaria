@@ -3,6 +3,7 @@ import BotonDocumento from '../../componentes/documentos/BotonDocumento';
 import {listarComunidades,obtenerProyectosAdministrativos,obtenerIndiceFotografias,type UsuarioSesion,type AvanceConFotografias} from '../../lib/api';
 import '../../estilos/modulos/reportes/reportes.css';
 import InformeConsolidado from './InformeConsolidado';
+import ResumenDocumento from '../../componentes/documentos/ResumenDocumento';
 type Fila=string[];
 type Informe={titulo:string;columnas:string[];filas:Fila[];avances?:AvanceConFotografias[]};
 const catalogo=[
@@ -53,6 +54,13 @@ export default function PaginaReportes({token,usuario}:{token:string;usuario:Usu
  const avances=useMemo(()=>informe?.avances?indices.map(i=>informe.avances![i]):[],[informe,indices]);
  const resumenFiltros=[busqueda.trim()&&'Búsqueda: '+busqueda.trim(),...Object.entries(filtros).filter(([,v])=>v).map(([k,v])=>k+': '+v),desde&&'Desde: '+desde,hasta&&'Hasta: '+hasta].filter(Boolean).join(' · ')||'Sin filtros';
  function limpiar(){setBusqueda('');setFiltros({});setDesde('');setHasta('');setPagina(1);}
+ const indicadores=useMemo(()=>{
+  if(!informe)return [];
+  const distintos=(nombre:string)=>{const i=informe.columnas.indexOf(nombre);return new Set(filas.map(f=>f[i]).filter(Boolean)).size;};
+  if(id==='evidencias')return [{etiqueta:'Avances',valor:avances.length},{etiqueta:'Proyectos',valor:new Set(avances.map(a=>a.proyectoId)).size},{etiqueta:'Avances validados',valor:avances.filter(a=>a.estadoRevision==='VALIDADO').length},{etiqueta:'Evidencias registradas',valor:avances.reduce((n,a)=>n+a.cantidadEvidencias,0)}];
+  if(id==='comunidades')return [{etiqueta:'Comunidades',valor:filas.length},{etiqueta:'Activas',valor:filas.filter(f=>f[4]==='Activa').length},{etiqueta:'Municipios (nombres)',valor:distintos('Municipio')},{etiqueta:'Departamentos',valor:distintos('Departamento')}];
+  return [{etiqueta:'Proyectos',valor:filas.length},{etiqueta:'Comunidades (nombres)',valor:distintos('Comunidad')},{etiqueta:'Tipos de proyecto',valor:distintos('Tipo')},{etiqueta:'Estados presentes',valor:distintos('Estado')}];
+ },[id,informe,filas,avances]);
  const paginas=Math.max(1,Math.ceil(filas.length/25));const actual=Math.min(pagina,paginas);
  function tabla(registros:Fila[]){return <table><thead><tr>{informe?.columnas.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{registros.map((f,i)=><tr key={i}>{f.map((c,j)=><td key={j}>{c}</td>)}</tr>)}</tbody></table>;}
  return <section className="reportes-centro">
@@ -64,7 +72,7 @@ export default function PaginaReportes({token,usuario}:{token:string;usuario:Usu
    <div className="reportes-barra"><label>Buscar en el reporte<input value={busqueda} onChange={e=>{setBusqueda(e.target.value);setPagina(1);}} placeholder="Proyecto, comunidad, estado…"/></label>
    <button type="button" className="secondary-button" onClick={()=>setRevision(v=>v+1)}>Actualizar</button>
    <button type="button" className="secondary-button" disabled={!informe||!filas.length} onClick={()=>informe&&exportar(informe,filas)}>Exportar CSV</button>
-   {informe&&<BotonDocumento titulo={informe.titulo} etiqueta="Imprimir / PDF" disabled={!filas.length||filas.length>200}><p>Registros: {filas.length} · {resumenFiltros}</p>{tabla(filas)}</BotonDocumento>}</div>
+   {informe&&<BotonDocumento titulo={informe.titulo} etiqueta="Vista previa del reporte / PDF" disabled={!filas.length||filas.length>200}><ResumenDocumento indicadores={indicadores} contexto={resumenFiltros}/><h3>Detalle de registros</h3>{tabla(filas)}<p>Alcance: información disponible según los permisos y filtros aplicados.</p></BotonDocumento>}</div>
    {error?<p role="alert">{error}</p>:!informe?<p role="status">Consultando reporte…</p>:<>
     <h2>{informe.titulo}</h2><p>{filas.length} registros coincidentes</p>{filas.length>200&&<p>Para imprimir, reducí los filtros a 200 registros o menos. CSV conserva todos los resultados.</p>}{id==='evidencias'&&<InformeConsolidado key={token+':'+revision} token={token} avances={avances}/>}
     <div className="reportes-tabla">{tabla(filas.slice((actual-1)*25,actual*25))}</div>
