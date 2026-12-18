@@ -24,3 +24,12 @@ export function actualizarRevision(db:PoolClient,familiaId:string,org:string,doc
        RETURNING d.id, d.estado`,[familiaId,org,documentoId,estado,motivo,usuario]);}
 export function auditarRevision(db:PoolClient,usuario:string,documentoId:string,familiaId:string,estado:string,motivo:string){return db.query(`INSERT INTO bitacora_auditoria (usuario_id, accion, nombre_entidad, entidad_id, valores_nuevos)
        VALUES ($1, 'REVISAR_DOCUMENTO_FAMILIAR', 'documentos_familia', $2, $3::jsonb)`,[usuario,documentoId,JSON.stringify({familiaId,estado,motivo})]);}
+export function consultarFamiliaCarga(db:Pick<Pool,'query'>,familia:string,org:string){return db.query(`SELECT f.id FROM familias f JOIN comunidades c ON c.id=f.comunidad_id WHERE f.id=$1 AND c.organizacion_id=$2 AND f.activo`,[familia,org]);}
+export function insertarDocumento(db:PoolClient,d:{id:string;familia:string;org:string;usuario:string;tipo:string;mime:string;clave:string;nombre:string;tamano:number}){
+ return db.query(`INSERT INTO documentos_familia(id,familia_id,tipo_documento,nombre_archivo,archivo_clave,tipo_mime,tamano_bytes,cargado_por_usuario_id)
+ SELECT $3,f.id,$4,$5,$6,$7,$8,$9 FROM familias f JOIN comunidades c ON c.id=f.comunidad_id WHERE f.id=$1 AND c.organizacion_id=$2 AND f.activo
+ RETURNING id`,[d.familia,d.org,d.id,d.tipo,d.nombre,d.clave,d.mime,d.tamano,d.usuario]);
+}
+export function auditarCarga(db:PoolClient,d:{usuario:string;id:string;familia:string;tipo:string;mime:string;tamano:number}){
+ return db.query(`INSERT INTO bitacora_auditoria(usuario_id,accion,nombre_entidad,entidad_id,valores_nuevos) VALUES($1,'CARGAR_DOCUMENTO_FAMILIAR','documentos_familia',$2,$3::jsonb)`,[d.usuario,d.id,JSON.stringify({familiaId:d.familia,tipo:d.tipo,mime:d.mime,tamano:d.tamano})]);
+}

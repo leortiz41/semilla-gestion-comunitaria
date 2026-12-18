@@ -231,7 +231,7 @@ export default function PaginaFamilias({
               <div><dt>Evaluaciones</dt><dd>{familia.evaluacionesRegistradas}</dd></div>
             </dl>
             <div className="familias-acciones">
-              <Boton variante="informativo" type="button" onClick={() => setFamiliaPerfil(familia)}>Ver expediente y evaluación</Boton>
+              <Boton variante="informativo" type="button" onClick={() => setFamiliaPerfil(familia)}>Ver expediente</Boton>
               {puedeGestionar && <Boton variante="advertencia" type="button" onClick={() => abrir(familia)}>Editar datos generales</Boton>}
               {puedeGestionar && <Boton variante={familia.activo?'destructivo':'primario'} type="button" className={familia.activo ? 'familias-boton-desactivar' : 'familias-boton-activar'}
                 onClick={() => { setErrorEstado(''); setConfirmarEstado(familia); }}>
@@ -249,7 +249,7 @@ export default function PaginaFamilias({
       </nav>}
       {familiaPerfil && (
         <EvaluacionFamilia key={familiaPerfil.id} token={token}
-          familiaId={familiaPerfil.id} comunidadId={familiaPerfil.comunidadId}
+          familiaId={familiaPerfil.id} comunidadId={familiaPerfil.comunidadId} datosGenerales={familias.find(f=>f.id===familiaPerfil.id)??familiaPerfil}
           nombreFamilia={familias.find(f=>f.id===familiaPerfil.id)?.nombreReferencia??familiaPerfil.nombreReferencia} puedeGestionar={puedeGestionar}
           onCerrar={() => setFamiliaPerfil(null)} onActualizacion={() => setRecarga((n) => n + 1)} />
       )}

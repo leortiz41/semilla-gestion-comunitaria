@@ -6,6 +6,10 @@ import DocumentosFamilia from './DocumentosFamilia';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
+type DatosGenerales={codigo:string;comunidad:string;numeroCasa:string|null;direccionReferencia:string|null;activo:boolean};
+type Referente={id:string;referenteTipo:string|null;fechaSalida:string|null;telefono:string|null;estadoCivil:string|null;ocupacion:string|null;fechaNacimiento:string|null};
+const secciones=[['general','Datos generales'],['integrantes','Integrantes'],['evaluacion','Evaluación socioeconómica y vivienda'],['documentos','Documentos'],['fotografias','Fotografías'],['historial','Historial de apoyos']] as const;
+type Seccion=typeof secciones[number][0];
 type Proyecto = {
   id: string;
   nombre: string;
@@ -66,6 +70,7 @@ const estados: Record<Perfil['estado'], string> = {
   FINALIZADO: 'Vivienda entregada / expediente finalizado',
 };
 const siNo = (v: string) => v === '' ? null : v === 'si';
+const mostrarSiNo=(v:boolean|null)=>v===null?'Sin determinar':v?'Sí':'No';
 const aSiNo = (v: boolean | null) => v === null ? '' : v ? 'si' : 'no';
 
 async function pedir<T>(ruta: string, token: string, opciones: RequestInit = {}): Promise<T> {
@@ -82,16 +87,22 @@ async function pedir<T>(ruta: string, token: string, opciones: RequestInit = {})
 }
 
 export default function EvaluacionFamilia({
-  token, familiaId, comunidadId, nombreFamilia, puedeGestionar, onCerrar, onActualizacion,
+  token, familiaId, comunidadId, nombreFamilia, datosGenerales, puedeGestionar, onCerrar, onActualizacion,
 }: {
   token: string;
   familiaId: string;
   comunidadId: string;
   nombreFamilia: string;
+  datosGenerales:DatosGenerales;
   puedeGestionar: boolean;
   onCerrar: () => void;
   onActualizacion: () => void;
 }) {
+  const [seccion,setSeccion]=useState<Seccion>('general');
+  const [integrantes,setIntegrantes]=useState<Referente[]>([]);
+  const [errorReferente,setErrorReferente]=useState('');
+  const [cargandoReferente,setCargandoReferente]=useState(true);
+  const referente=integrantes.find(i=>i.referenteTipo&&!i.fechaSalida);
   const [perfiles, setPerfiles] = useState<Perfil[]>([]);
   const [proyectos, setProyectos] = useState<Proyecto[]>([]);
   const [formulario, setFormulario] = useState<Formulario | null>(null);
@@ -118,6 +129,13 @@ export default function EvaluacionFamilia({
     return () => { vigente = false; };
   }, [familiaId, comunidadId, token, recarga]);
 
+  useEffect(()=>{
+    let vigente=true;setErrorReferente('');setCargandoReferente(true);
+    pedir<{integrantes:Referente[]}>(`/${familiaId}/integrantes`,token).then(r=>{if(vigente)setIntegrantes(r.integrantes);}).catch((e:Error)=>{if(vigente)setErrorReferente(e.message);}).finally(()=>{if(vigente)setCargandoReferente(false);});
+    return ()=>{vigente=false;};
+  },[familiaId,token,recarga]);
+  const actualizarIntegrantes=()=>{setRecarga(n=>n+1);onActualizacion();};
+
   function editar(perfil?: Perfil) {
     setError('');
     setFormulario(perfil ? {
@@ -137,7 +155,7 @@ export default function EvaluacionFamilia({
       estadoCivil: perfil.estadoCivil ?? '',
       telefonoContacto: perfil.telefonoContacto ?? '',
       fuenteIngresos: perfil.fuenteIngresos ?? '',
-    } : { ...inicial, proyectoId: proyectos[0]?.id ?? '' });
+    } : { ...inicial, proyectoId: proyectos[0]?.id ?? '',numeroIntegrantes:Math.max(1,integrantes.filter(i=>!i.fechaSalida).length),estadoCivil:referente?.estadoCivil??'',telefonoContacto:referente?.telefono??'' });
   }
 
   async function guardar(e: FormEvent) {
@@ -189,13 +207,21 @@ export default function EvaluacionFamilia({
         aria-labelledby="perfil-familia-titulo">
         <header>
           <div>
-            <span className="familias-tarjeta__etiqueta">Expediente de vivienda</span>
+            <span className="familias-tarjeta__etiqueta">Expediente familiar · {datosGenerales.codigo}</span>
             <h2 id="perfil-familia-titulo">{nombreFamilia}</h2>
           </div>
           <Boton variante="secundario" type="button" onClick={onCerrar}>Cerrar ×</Boton>
         </header>
-        <p className="familias-nota">La evaluación se vincula al proyecto y a la comunidad de la familia.
-          El registro no otorga automáticamente una vivienda.</p>
+        <nav className="familias-expediente-nav" aria-label="Secciones del expediente">{secciones.map(([id,titulo])=><Boton key={id} variante={seccion===id?'primario':'secundario'} aria-pressed={seccion===id} onClick={()=>setSeccion(id)}>{titulo}</Boton>)}</nav>
+        {seccion==='general'&&<section className="familias-expediente-general"><h3>Datos del hogar</h3><dl>
+          <div><dt>Código</dt><dd>{datosGenerales.codigo}</dd></div><div><dt>Comunidad</dt><dd>{datosGenerales.comunidad}</dd></div>
+          <div><dt>Casa</dt><dd>{datosGenerales.numeroCasa||'Sin asignar'}</dd></div><div><dt>Dirección</dt><dd>{datosGenerales.direccionReferencia||'Sin registrar'}</dd></div>
+          <div><dt>Estado</dt><dd>{datosGenerales.activo?'Activo':'Inactivo'}</dd></div><div><dt>Teléfono del referente</dt><dd>{referente?.telefono||'Sin registrar'}</dd></div>
+          <div><dt>Estado civil</dt><dd>{referente?.estadoCivil||'Sin registrar'}</dd></div><div><dt>Ocupación</dt><dd>{referente?.ocupacion||'Sin registrar'}</dd></div>
+          <div><dt>Integrantes vigentes registrados</dt><dd>{cargandoReferente?'Consultando…':errorReferente?'No disponible':integrantes.filter(i=>!i.fechaSalida).length}</dd></div>
+        </dl>{errorReferente&&<p role="alert" className="familias-error">{errorReferente}</p>}<Boton variante="informativo" onClick={()=>setSeccion('integrantes')}>Consultar o actualizar integrantes</Boton></section>}
+        {seccion==='evaluacion'&&<>
+        <p className="familias-nota">La evaluación se vincula al proyecto y a la comunidad. No otorga automáticamente una vivienda.</p>
         {error && <p role="alert" className="familias-error">{error}</p>}
         {mensaje && <p role="status" className="familias-aviso">{mensaje}</p>}
         {cargando && <p role="status">Cargando evaluaciones…</p>}
@@ -211,6 +237,13 @@ export default function EvaluacionFamilia({
                 <div><dt>Ingreso mensual</dt><dd>{p.ingresoMensual === null ? 'Pendiente' : `L ${p.ingresoMensual.toLocaleString('es-HN')}`}</dd></div>
                 <div><dt>Riesgo</dt><dd>{p.nivelRiesgo}</dd></div>
               </dl>
+              <details className="familias-detalle-evaluacion"><summary>Ver evaluación completa</summary><dl>
+                <div><dt>Fuente de ingresos</dt><dd>{p.fuenteIngresos||'Sin registrar'}</dd></div><div><dt>Habitaciones</dt><dd>{p.numeroHabitaciones}</dd></div>
+                <div><dt>Área útil (m²)</dt><dd>{p.areaUtilConstruccion??'Sin determinar'}</dd></div><div><dt>Tipo de vivienda</dt><dd>{p.tipoVivienda||'Sin registrar'}</dd></div>
+                <div><dt>Condición del terreno</dt><dd>{p.condicionTerreno||'Sin registrar'}</dd></div><div><dt>Electricidad</dt><dd>{mostrarSiNo(p.tieneElectricidad)}</dd></div>
+                <div><dt>Agua</dt><dd>{mostrarSiNo(p.tieneAgua)}</dd></div><div><dt>Pila</dt><dd>{mostrarSiNo(p.tienePila)}</dd></div><div><dt>Fosa</dt><dd>{mostrarSiNo(p.tieneFosa)}</dd></div>
+                <div><dt>Teléfono registrado en evaluación</dt><dd>{p.telefonoContacto||'Sin registrar'}</dd></div><div><dt>Estado civil registrado</dt><dd>{p.estadoCivil||'Sin registrar'}</dd></div>
+              </dl></details>
               {p.observaciones && <p>{p.observaciones}</p>}
               <p className="familias-nota"><strong>Situación de beneficio:</strong> {
                 p.estado === 'FINALIZADO' ? 'Familia beneficiada (expediente finalizado)'
@@ -218,8 +251,7 @@ export default function EvaluacionFamilia({
                 : p.estado === 'DESCARTADO' ? 'No seleccionada'
                 : 'Lista de espera / en evaluación'
               }</p>
-              <BrigadaPatrocinadoraFamilia token={token} familiaId={familiaId}
-                perfilId={p.id} puedeGestionar={puedeGestionar} />
+
               {p.motivoRevision && <p>Motivo de revisión: {p.motivoRevision}</p>}
               {puedeGestionar && <div className="familias-acciones">
                 {['PENDIENTE', 'EVALUADO'].includes(p.estado) && (
@@ -228,7 +260,7 @@ export default function EvaluacionFamilia({
                   <Boton variante="primario" type="button" disabled={guardando}
                     onClick={() => void revisar(p, 'EVALUADO')}>Marcar evaluado</Boton>)}
                 {p.estado === 'EVALUADO' && <p className="familias-nota">
-                  La selección para recibir vivienda quedará disponible una vez verificados los PDF obligatorios.
+                  La revisión de archivos no aprueba automáticamente la vivienda. Usá el proceso de asignación autorizado.
                 </p>}
                 {['PENDIENTE','EVALUADO'].includes(p.estado) && (
                   <>
@@ -246,7 +278,7 @@ export default function EvaluacionFamilia({
         </div>
 
         {puedeGestionar && !formulario && proyectos.length > 0 && (
-          <Boton variante="primario" className="familias-boton-principal" type="button" onClick={() => editar()}>
+          <Boton variante="primario" className="familias-boton-principal" type="button" disabled={cargandoReferente||Boolean(errorReferente)} onClick={() => editar()}>
             + Nueva evaluación de vivienda
           </Boton>
         )}
@@ -260,8 +292,8 @@ export default function EvaluacionFamilia({
               {proyectos.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}
             </select>
           </label>
-          <div className="familias-campos-dos">
-            <label>Número de integrantes *
+          <fieldset className="familias-evaluacion-grupo"><legend>Situación socioeconómica</legend><div className="familias-campos-dos">
+            <label>Número de integrantes declarados *
               <input type="number" min={1} max={100} required value={formulario.numeroIntegrantes}
                 onChange={(e) => campo('numeroIntegrantes', Number(e.target.value))}/>
             </label>
@@ -272,14 +304,6 @@ export default function EvaluacionFamilia({
                 <option value="ALTO">Alto</option><option value="CRITICO">Crítico</option>
               </select>
             </label>
-            <label>Habitaciones actuales
-              <input type="number" min={0} max={50} required value={formulario.numeroHabitaciones}
-                onChange={(e) => campo('numeroHabitaciones', Number(e.target.value))}/>
-            </label>
-            <label>Área útil estimada (m²)
-              <input type="number" min={0} step=".01" value={formulario.areaUtilConstruccion}
-                onChange={(e) => campo('areaUtilConstruccion', e.target.value)}/>
-            </label>
             <label>Ingreso mensual estimado (L)
               <input type="number" min={0} step=".01" value={formulario.ingresoMensual}
                 onChange={(e) => campo('ingresoMensual', e.target.value)}/>
@@ -287,6 +311,16 @@ export default function EvaluacionFamilia({
             <label>Fuente de ingresos
               <input maxLength={200} value={formulario.fuenteIngresos}
                 onChange={(e) => campo('fuenteIngresos', e.target.value)}/>
+            </label>
+          </div><p className="familias-nota">Datos de contacto: se toma una copia del referente al crear la evaluación. Para actualizarlos, editá el integrante; las evaluaciones anteriores conservan su información histórica.</p></fieldset>
+          <fieldset className="familias-evaluacion-grupo"><legend>Condiciones de vivienda</legend><div className="familias-campos-dos">
+            <label>Habitaciones actuales
+              <input type="number" min={0} max={50} required value={formulario.numeroHabitaciones}
+                onChange={(e) => campo('numeroHabitaciones', Number(e.target.value))}/>
+            </label>
+            <label>Área útil estimada (m²)
+              <input type="number" min={0} step=".01" value={formulario.areaUtilConstruccion}
+                onChange={(e) => campo('areaUtilConstruccion', e.target.value)}/>
             </label>
             <label>Tipo de vivienda actual
               <input maxLength={150} value={formulario.tipoVivienda}
@@ -296,16 +330,6 @@ export default function EvaluacionFamilia({
               <input maxLength={120} value={formulario.condicionTerreno}
                 onChange={(e) => campo('condicionTerreno', e.target.value)}/>
             </label>
-            <label>Estado civil (opcional)
-              <input maxLength={80} value={formulario.estadoCivil}
-                onChange={(e) => campo('estadoCivil', e.target.value)}/>
-            </label>
-            <label>Teléfono de contacto
-              <input maxLength={50} value={formulario.telefonoContacto}
-                onChange={(e) => campo('telefonoContacto', e.target.value)}/>
-            </label>
-          </div>
-          <div className="familias-campos-dos">
             {([
               ['tieneElectricidad','Electricidad'],['tieneAgua','Agua'],
               ['tienePila','Pila de almacenamiento'],['tieneFosa','Fosa / saneamiento'],
@@ -317,7 +341,7 @@ export default function EvaluacionFamilia({
                 </select>
               </label>
             ))}
-          </div>
+          </div></fieldset>
           <label>Observaciones de campo
             <textarea rows={4} maxLength={3000} value={formulario.observaciones}
               onChange={(e) => campo('observaciones', e.target.value)}/>
@@ -328,11 +352,13 @@ export default function EvaluacionFamilia({
               {guardando ? 'Guardando…' : 'Guardar evaluación'}
             </Boton>
           </footer>
-        </form>}
-        <IntegrantesFamilia token={token} familiaId={familiaId}
-          puedeGestionar={puedeGestionar} onActualizacion={onActualizacion} />
-        <DocumentosFamilia token={token} familiaId={familiaId}
-          puedeGestionar={puedeGestionar} />
+        </form>}</>}
+        {seccion==='integrantes'&&<IntegrantesFamilia token={token} familiaId={familiaId}
+          puedeGestionar={puedeGestionar} onActualizacion={actualizarIntegrantes} />}
+        {(seccion==='documentos'||seccion==='fotografias')&&<DocumentosFamilia token={token} familiaId={familiaId}
+          puedeGestionar={puedeGestionar} vista={seccion}/>}
+        {seccion==='historial'&&<section><h3>Historial de proyectos y apoyos</h3>{cargando&&<p role="status">Consultando historial…</p>}{error&&<p role="alert">{error}</p>}{!cargando&&!perfiles.length&&<p>No hay proyectos asociados al expediente.</p>}
+          <div className="familias-lista">{perfiles.map(p=><article className="familias-tarjeta" key={p.id}><h3>{p.proyecto}</h3><p>{p.fechaPerfil} · {estados[p.estado]}</p><BrigadaPatrocinadoraFamilia token={token} familiaId={familiaId} perfilId={p.id} puedeGestionar={puedeGestionar}/></article>)}</div></section>}
       </section>
     </div>
   );

@@ -198,3 +198,17 @@ export async function eliminarDocumentoFinancieroR2(clave:string){
  const {cliente,bucket}=clienteR2();
  try{await cliente.send(new DeleteObjectCommand({Bucket:bucket,Key:clave}));}finally{cliente.destroy();}
 }
+
+/** Expediente familiar: objetos privados, clave generada por el servidor y formatos acotados. */
+export async function cargarDocumentoFamiliaR2(clave:string,mime:string,datos:Buffer){
+ validarClave(clave);
+ if(!/^organizaciones\/[^/]+\/familias\/[^/]+\/[^/]+$/.test(clave)||!['application/pdf','image/jpeg','image/png','image/webp'].includes(mime)||!datos.length||datos.length>10*1024*1024)throw Error('Archivo familiar inválido.');
+ const {cliente,bucket}=clienteR2();
+ try{await cliente.send(new PutObjectCommand({Bucket:bucket,Key:clave,Body:datos,ContentType:mime,CacheControl:'private, no-store'}));}finally{cliente.destroy();}
+}
+export async function eliminarDocumentoFamiliaR2(clave:string){
+ validarClave(clave);
+ if(!/^organizaciones\/[^/]+\/familias\/[^/]+\/[^/]+$/.test(clave))throw Error('Clave familiar inválida.');
+ const {cliente,bucket}=clienteR2();
+ try{await cliente.send(new DeleteObjectCommand({Bucket:bucket,Key:clave}));}finally{cliente.destroy();}
+}
