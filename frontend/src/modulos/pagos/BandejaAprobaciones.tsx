@@ -1,3 +1,5 @@
+import TarjetaIndicador from '../../componentes/TarjetaIndicador';
+import {Wallet,ClipboardList,BadgeCheck,Calculator} from 'lucide-react';
 import DetalleSolicitud from './componentes/DetalleSolicitud';
 import ModalFinanciero from './componentes/ModalFinanciero';
 import BotonAccion from './componentes/BotonAccion';
@@ -39,10 +41,10 @@ export default function BandejaAprobaciones({token,puedeGestionar,onActualizar,s
  {s&&<ModalFinanciero titulo={vista==='pendientes'?'Revisar solicitud':'Detalle de solicitud'} ocupado={procesando!==null} onCerrar={cerrarDetalle}><section className="pagos-tabla-detalle">{errorRevision?.id===s.id&&s.estado==='SOLICITADA'&&<p role="alert" className="pagos-error">{errorRevision.mensaje}</p>}
     <DetalleSolicitud solicitud={s}/>
     {s.estado==='SOLICITADA'&&<div className="pagos-indicadores">
-     <article><span>Presupuesto asignado</span><strong>{dinero(s.presupuesto)}</strong></article>
-     <article><span>Comprometido</span><strong>{dinero(s.comprometido)}</strong></article>
-     <article><span>Disponible</span><strong>{dinero(s.presupuesto-s.comprometido)}</strong></article>
-     <article><span>Saldo después de aprobar</span><strong>{dinero(s.presupuesto-s.comprometido-s.monto)}</strong></article>
+     <TarjetaIndicador etiqueta="Presupuesto asignado" valor={dinero(s.presupuesto)} tono="azul" icono={<Wallet size={19}/>} />
+     <TarjetaIndicador etiqueta="Comprometido" valor={dinero(s.comprometido)} tono="marron" icono={<ClipboardList size={19}/>} />
+     <TarjetaIndicador etiqueta="Disponible" valor={dinero(s.presupuesto-s.comprometido)} tono="verde" icono={<BadgeCheck size={19}/>} />
+     <TarjetaIndicador etiqueta="Saldo después de aprobar" valor={dinero(s.presupuesto-s.comprometido-s.monto)} tono="naranja" icono={<Calculator size={19}/>} />
     </div>}
     {puedeGestionar&&s.estado==='SOLICITADA'&&vista==='pendientes'&&<div className="pagos-bandeja__revision">
      <label htmlFor={`pagos-motivo-${s.id}`}>Observaciones o motivo del rechazo
