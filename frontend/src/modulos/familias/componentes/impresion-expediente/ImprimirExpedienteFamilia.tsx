@@ -25,7 +25,7 @@ export default function ImprimirExpedienteFamilia({token,familiaId,nombreFamilia
  const categoria=(codigo:string)=>datos?.categorias.find(c=>c.codigo===codigo)?.nombre||codigo;
  const referente=datos?.integrantes.find(i=>i.referenteTipo&&!i.fechaSalida);
  const nombreReferente=referente?[referente.primerNombre,referente.segundoNombre,referente.primerApellido,referente.segundoApellido].filter(Boolean).join(' '):nombreFamilia;
- return <BotonDocumento titulo="Expediente familiar" etiqueta="Imprimir expediente" preparar={preparar}>
+ return <BotonDocumento titulo="Expediente familiar" etiqueta="Imprimir expediente completo" preparar={preparar}>
   {datos&&<>
    <p className="documento-contexto"><strong>Confidencial · Uso interno autorizado</strong></p>
    <h3>{nombreReferente} · {g.codigo}</h3>

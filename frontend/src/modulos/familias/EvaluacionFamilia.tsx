@@ -4,6 +4,7 @@ import IntegrantesFamilia from './IntegrantesFamilia';
 import BrigadaPatrocinadoraFamilia from './BrigadaPatrocinadoraFamilia';
 import DocumentosFamilia from './DocumentosFamilia';
 import ImprimirExpedienteFamilia from './componentes/impresion-expediente/ImprimirExpedienteFamilia';
+import ImprimirFichaFamilia from './componentes/impresion-expediente/ImprimirFichaFamilia';
 
 const API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
@@ -211,7 +212,7 @@ export default function EvaluacionFamilia({
             <span className="familias-tarjeta__etiqueta">Expediente familiar · {datosGenerales.codigo}</span>
             <h2 id="perfil-familia-titulo">{nombreFamilia}</h2>
           </div>
-          <div className="familias-acciones"><ImprimirExpedienteFamilia token={token} familiaId={familiaId} nombreFamilia={nombreFamilia} datosGenerales={datosGenerales}/><Boton variante="secundario" type="button" onClick={onCerrar}>Cerrar ×</Boton></div>
+          <div className="familias-acciones"><ImprimirFichaFamilia token={token} familiaId={familiaId} nombreFamilia={nombreFamilia} datosGenerales={datosGenerales}/><ImprimirExpedienteFamilia token={token} familiaId={familiaId} nombreFamilia={nombreFamilia} datosGenerales={datosGenerales}/><Boton variante="secundario" type="button" onClick={onCerrar}>Cerrar ×</Boton></div>
         </header>
         <nav className="familias-expediente-nav" aria-label="Secciones del expediente">{secciones.map(([id,titulo])=><Boton key={id} variante={seccion===id?'primario':'secundario'} aria-pressed={seccion===id} onClick={()=>setSeccion(id)}>{titulo}</Boton>)}</nav>
         {seccion==='general'&&<section className="familias-expediente-general"><h3>Datos del hogar</h3><dl>

@@ -24,3 +24,14 @@ test('plantillas: todos los formatos conservan campos obligatorios',()=>{
   assert.equal(validarPlantilla(tipo,{...base,campos:[]}),null);
  }
 });
+test('ficha familiar: usa campos de presentación y excluye observaciones privadas y galerías genéricas',()=>{
+ const campos=[...catalogoPlantillas.expediente_familia.obligatorios,...catalogoPlantillas.expediente_familia.opcionales];
+ const ficha={...base,campos};
+ assert.ok(validarPlantilla('expediente_familia',ficha));
+ assert.ok(validarPlantilla('expediente_familia',{...ficha,campos:campos.filter(c=>c!=='telefono'&&c!=='ingresoMensual'&&c!=='fotoFamilia')}));
+ assert.equal(validarPlantilla('expediente_familia',{...ficha,campos:[...campos,'observaciones']}),null);
+ const bloque=(tipo:string,valor:string)=>({tipo,valor,ancho:2,alineacion:'left',tamano:10,negrita:false});
+ const diseno={esquema:1,fuente:'Arial',papel:'LETTER',orientacion:'portrait',margen:12,bloques:campos.map(c=>bloque('campo',c))};
+ assert.ok(validarPlantilla('expediente_familia',{...ficha,diseno}));
+ assert.equal(validarPlantilla('expediente_familia',{...ficha,diseno:{...diseno,bloques:[...diseno.bloques,bloque('galeria','Evidencias ajenas')]}}),null);
+});

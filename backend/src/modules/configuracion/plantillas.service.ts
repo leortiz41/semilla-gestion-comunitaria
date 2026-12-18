@@ -11,6 +11,7 @@ export function crearServicioPlantillas(repo:PersistenciaPlantillas|null){
  return {
  async listar(org:string){return {catalogo:catalogoPlantillas,plantillas:await acceso().listar(org)};},
  async evidenciaPublicada(org:string){const v=(await acceso().listar(org)).find(p=>p.tipo==='informe_evidencias');return {plantilla:v?{version:v.version,configuracion:v.configuracion}:null};},
+ async fichaFamiliarPublicada(org:string){const v=(await acceso().listar(org)).find(p=>p.tipo==='expediente_familia');return {plantilla:v?{version:v.version,configuracion:v.configuracion}:null};},
  async historial(org:string,tipo:unknown,antes:unknown){
   if(!esTipoPlantilla(tipo)||typeof antes!=='string'||!/^\d{1,10}$/.test(antes)||Number(antes)<1||Number(antes)>2147483647)throw new ErrorPlantilla(400,'Filtros inválidos.');
   return acceso().historial(org,tipo,Number(antes));
