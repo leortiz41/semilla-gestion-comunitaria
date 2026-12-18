@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import PlanBrigada, { type ComunidadBrigada, type ProyectoBrigada } from './PlanBrigada';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
@@ -129,7 +130,7 @@ export default function PaginaDonantes({ token }: { token: string }) {
             <label>Correo de contacto<input name="correo" type="email" required maxLength={150} /></label>
             <label>Teléfono opcional<input name="telefono" type="tel" maxLength={50} /></label>
           </div>
-          <button type="submit">Registrar donante</button>
+          <Boton variante="primario" type="submit">Registrar donante</Boton>
         </fieldset>
       </form>
       {fichas.map((ficha) => {
@@ -146,13 +147,13 @@ export default function PaginaDonantes({ token }: { token: string }) {
                 <span className="pagina-modulo__estado">{ficha.activo ? 'Activo' : 'Inactivo'}</span>
                 <p>{ficha.correo}{ficha.telefono && ` · ${ficha.telefono}`}</p>
               </div>
-              <button type="button" className="brigadas-accion" disabled={ocupado || !ficha.activo} onClick={() => abrirAlta(ficha.id)}>
+              <Boton variante="primario" type="button" className="brigadas-accion" disabled={ocupado || !ficha.activo} onClick={() => abrirAlta(ficha.id)}>
                 + Agregar brigada
-              </button>
-              <button type="button" className="brigadas-accion" disabled={ocupado}
+              </Boton>
+              <Boton variante={ficha.activo?'destructivo':'primario'} type="button" className="brigadas-accion" disabled={ocupado}
                 onClick={() => void cambiarEstado(ficha)}>
                 {ficha.activo ? 'Desactivar donante' : 'Reactivar donante'}
-              </button>
+              </Boton>
             </header>
             <p><strong>Proyectos asociados</strong> · {ficha.proyectos.join(", ") || "Por asignar"}</p>
             <h3>Brigadas registradas · {ficha.brigadas.length}</h3>
@@ -164,32 +165,32 @@ export default function PaginaDonantes({ token }: { token: string }) {
                   <span className="pagina-modulo__estado">{brigada.activo ? 'Activa' : 'Inactiva'}</span>
                   <p>{brigada.miembros} integrantes · {brigada.llegada ?? 'Fecha por definir'}</p>
                   <p>{brigada.zona ?? 'Zona por asignar'} · {brigada.comunidades.length} comunidades</p>
-                  <button type="button" className="brigadas-accion" aria-label={`Ver brigada de ${brigada.lider}`}
+                  <Boton variante="informativo" type="button" className="brigadas-accion" aria-label={`Ver brigada de ${brigada.lider}`}
                     onClick={() => setVentana({ tipo: 'detalle', brigada, donante: ficha.nombre })}>
                     Ver detalles
-                  </button>
-                  {' '}<button type="button" className="brigadas-accion" disabled={ocupado}
-                    onClick={() => abrirAlta(ficha.id, brigada)}>Editar</button>
-                  {' '}<button type="button" className="brigadas-accion" disabled={ocupado}
-                    onClick={() => void cambiarEstado(ficha, brigada)}>{brigada.activo ? 'Desactivar' : 'Reactivar'}</button>
+                  </Boton>
+                  {' '}<Boton variante="advertencia" type="button" className="brigadas-accion" disabled={ocupado}
+                    onClick={() => abrirAlta(ficha.id, brigada)}>Editar</Boton>
+                  {' '}<Boton variante={brigada.activo?'destructivo':'primario'} type="button" className="brigadas-accion" disabled={ocupado}
+                    onClick={() => void cambiarEstado(ficha, brigada)}>{brigada.activo ? 'Desactivar' : 'Reactivar'}</Boton>
                 </article>
               ))}
             </div>
             {total > 1 && (
               <nav className="brigadas-paginacion" aria-label={`Páginas de brigadas de ${ficha.nombre}`}>
-                <button type="button" disabled={pagina === 0} onClick={() => cambiarPagina(pagina - 1)}>Anterior</button>
+                <Boton variante="secundario" type="button" disabled={pagina === 0} onClick={() => cambiarPagina(pagina - 1)}>Anterior</Boton>
                 <span role="status">Página {pagina + 1} de {total}</span>
-                <button type="button" disabled={pagina + 1 >= total} onClick={() => cambiarPagina(pagina + 1)}>Siguiente</button>
+                <Boton variante="secundario" type="button" disabled={pagina + 1 >= total} onClick={() => cambiarPagina(pagina + 1)}>Siguiente</Boton>
               </nav>
             )}
           </article>
         );
       })}
       {donantesActivos.length > 0 && (
-        <button type="button" className="brigadas-accion brigadas-flotante"
+        <Boton variante="primario" type="button" className="brigadas-accion brigadas-flotante"
           onClick={() => abrirAlta(donantesActivos.length === 1 ? donantesActivos[0].id : '')}>
           + Agregar brigada
-        </button>
+        </Boton>
       )}
       <dialog ref={dialogo} className="brigadas-dialogo" aria-labelledby="titulo-ventana-brigada"
         onClose={() => setVentana(null)} onCancel={(evento) => { if (ocupado) evento.preventDefault(); }}>
@@ -199,7 +200,7 @@ export default function PaginaDonantes({ token }: { token: string }) {
               <h2 id="titulo-ventana-brigada">
                 {ventana.tipo === 'alta' ? (ventana.brigada ? 'Editar brigada' : 'Agregar brigada') : `Brigada de ${ventana.brigada.lider}`}
               </h2>
-              <button type="button" disabled={ocupado} onClick={() => setVentana(null)}>Cerrar</button>
+              <Boton variante="secundario" type="button" disabled={ocupado} onClick={() => setVentana(null)}>Cerrar</Boton>
             </header>
             {ventana.tipo === 'alta' ? (
               <>
@@ -224,7 +225,7 @@ export default function PaginaDonantes({ token }: { token: string }) {
                     </div>
                     <PlanBrigada inicial={ventana.brigada} zonas={zonas} comunidades={comunidades} proyectos={proyectos} />
                     {!zonas.length && <p>Registrá una zona activa antes de guardar la brigada.</p>}
-                    <button type="submit" disabled={!zonas.length || !ventana.fichaId}>Guardar brigada</button>
+                    <Boton variante="primario" type="submit" disabled={!zonas.length || !ventana.fichaId}>Guardar brigada</Boton>
                   </fieldset>
                 </form>
               </>
