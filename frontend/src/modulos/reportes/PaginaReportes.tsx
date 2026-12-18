@@ -1,3 +1,4 @@
+import BotonExcel from './BotonExcel';
 import {useEffect,useMemo,useState} from 'react';
 import BotonDocumento from '../../componentes/documentos/BotonDocumento';
 import {listarComunidades,obtenerProyectosAdministrativos,obtenerIndiceFotografias,type UsuarioSesion,type AvanceConFotografias} from '../../lib/api';
@@ -31,7 +32,7 @@ function exportar(informe:Informe,filas:Fila[]){
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='semilla-'+informe.titulo.toLowerCase().replaceAll(' ','-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-export default function PaginaReportes({token,usuario}:{token:string;usuario:UsuarioSesion;nombreInstitucional:string;logo?:string|null}){
+export default function PaginaReportes({token,usuario,nombreInstitucional}:{token:string;usuario:UsuarioSesion;nombreInstitucional:string;logo?:string|null}){
  const opciones=catalogo.filter(c=>usuario.permisos.includes(c.permiso)||(c.permiso==='evidencias.ver'&&usuario.permisos.includes('evidencias.gestionar')));
  const [id,setId]=useState<Id|null>(opciones[0]?.id??null);
  const [resultado,setResultado]=useState<{id:Id;token:string;informe:Informe}|null>(null);
@@ -72,10 +73,11 @@ export default function PaginaReportes({token,usuario}:{token:string;usuario:Usu
    <div className="reportes-filtros">{valoresFiltro.map(c=><label key={c.nombre}>{c.nombre}<select value={filtros[c.nombre]||''} onChange={e=>{setFiltros(v=>({...v,[c.nombre]:e.target.value}));setPagina(1);}}><option value="">Todos</option>{c.valores.map(v=><option key={v} value={v}>{v}</option>)}</select></label>)}{(id==='evidencias'||id==='consolidado')&&<><label>Desde<input type="date" value={desde} onChange={e=>{setDesde(e.target.value);setPagina(1);}}/></label><label>Hasta<input type="date" value={hasta} onChange={e=>{setHasta(e.target.value);setPagina(1);}}/></label></>}<button type="button" className="secondary-button" onClick={limpiar}>Limpiar filtros</button></div>{!periodoValido&&<p role="alert">La fecha inicial no puede ser posterior a la final.</p>}
    <div className="reportes-barra"><label>Buscar en el reporte<input value={busqueda} onChange={e=>{setBusqueda(e.target.value);setPagina(1);}} placeholder="Proyecto, comunidad, estado…"/></label>
    <button type="button" className="secondary-button" onClick={()=>setRevision(v=>v+1)}>Actualizar</button>
+   {informe&&id!=='consolidado'&&<BotonExcel datos={{institucion:nombreInstitucional,titulo:informe.titulo,filtros:resumenFiltros,indicadores,columnas:informe.columnas,filas}}/>}
    <button type="button" className="secondary-button" disabled={!informe||!filas.length} onClick={()=>informe&&exportar(informe,filas)}>{id==='consolidado'?'Exportar índice CSV':'Exportar CSV'}</button>
    {informe&&id!=='consolidado'&&<BotonDocumento titulo={informe.titulo} etiqueta="Vista previa del reporte / PDF" disabled={!filas.length||filas.length>200}><ResumenDocumento indicadores={indicadores} contexto={resumenFiltros}/><h3>Detalle de registros</h3>{tabla(filas)}<p>Alcance: información disponible según los permisos y filtros aplicados.</p></BotonDocumento>}</div>
    {error?<p role="alert">{error}</p>:!informe?<p role="status">Consultando reporte…</p>:<>
-    <h2>{informe.titulo}</h2><p>{filas.length} registros coincidentes</p>{filas.length>200&&<p>Para imprimir, reducí los filtros a 200 registros o menos. CSV conserva todos los resultados.</p>}{id==='consolidado'&&<InformeConsolidado key={token+':'+revision} token={token} avances={avances}/>}
+    <h2>{informe.titulo}</h2><p>{filas.length} registros coincidentes</p>{filas.length>200&&<p>Para imprimir, reducí los filtros a 200 registros o menos. La exportación conserva todos los resultados filtrados.</p>}{id==='consolidado'&&<InformeConsolidado key={token+':'+revision} token={token} avances={avances} institucion={nombreInstitucional} filtros={resumenFiltros}/>}
     {id!=='consolidado'&&<><div className="reportes-tabla">{tabla(filas.slice((actual-1)*25,actual*25))}</div>
     {!filas.length&&<p>No hay registros para los filtros seleccionados.</p>}
     <div className="reportes-paginas"><button type="button" className="secondary-button" disabled={actual===1} onClick={()=>setPagina(actual-1)}>Anterior</button><span>Página {actual} de {paginas}</span><button type="button" className="secondary-button" disabled={actual===paginas} onClick={()=>setPagina(actual+1)}>Siguiente</button></div></>}

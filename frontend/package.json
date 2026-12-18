@@ -23,7 +23,8 @@
     "lucide-react": "^1.70.0",
     "react": "latest",
     "react-dom": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "write-excel-file": "4.1.18"
   },
   "devDependencies": {
     "@types/react": "latest",
