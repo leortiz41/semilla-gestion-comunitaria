@@ -1,3 +1,4 @@
+import {SesionReportes} from './modulos/reportes/HistorialReportes';
 import {IdentidadDocumentalProvider} from './contextos/IdentidadDocumental';
 import NotificacionesProvider from './contextos/NotificacionesProvider';
 import { FormEvent, lazy, Suspense, useEffect, useState } from 'react';
@@ -561,6 +562,7 @@ function App() {
 
       {vista === 'sesion' && usuario && (
         <NotificacionesProvider key={usuario.organizacion.id+':'+usuario.id} token={esSuperadministrador?null:accessToken}>
+        <SesionReportes key={JSON.stringify([usuario.roles,usuario.permisos])}>
         <IdentidadDocumentalProvider value={{institucion:configuracion?.nombrePublico||usuario.organizacion.nombre,logo:configuracion?.pdfMostrarLogo===false?null:configuracion?.logo,lema:configuracion?.pdfMostrarLema?configuracion.lema:undefined,emisor:usuario.nombre||usuario.email,papel:configuracion?.pdfPapel,orientacion:configuracion?.pdfOrientacion,margenMm:configuracion?.pdfMargenMm}}>
         <EstructuraAdministrativa
           menuMovilPlegable
@@ -627,6 +629,7 @@ function App() {
           )}
         />
         </IdentidadDocumentalProvider>
+        </SesionReportes>
         </NotificacionesProvider>
       )}
 

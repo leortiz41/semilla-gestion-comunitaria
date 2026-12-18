@@ -1,3 +1,4 @@
+import HistorialReportes,{descargarArchivo,useRegistrarInforme} from './HistorialReportes';
 import BotonExcel from './BotonExcel';
 import {useEffect,useMemo,useState} from 'react';
 import BotonDocumento from '../../componentes/documentos/BotonDocumento';
@@ -29,10 +30,15 @@ async function consultar(token:string,id:Id):Promise<Informe>{
 function celdaCsv(v:string){const seguro=/^[\s]*[=+@-]|^[\t\r\n]/.test(v)?"'"+v:v;return '"'+seguro.replaceAll('"','""')+'"';}
 function exportar(informe:Informe,filas:Fila[]){
  const csv='\uFEFF'+[informe.columnas,...filas].map(f=>f.map(celdaCsv).join(',')).join('\r\n');
- const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
- const a=document.createElement('a');a.href=url;a.download='semilla-'+informe.titulo.toLowerCase().replaceAll(' ','-')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ const archivo=new Blob([csv],{type:'text/csv;charset=utf-8'});
+ const nombre='semilla-'+informe.titulo.toLowerCase().replaceAll(' ','-')+'.csv';
+ descargarArchivo(archivo,nombre);
+ return {archivo,nombre};
+
 }
 export default function PaginaReportes({token,usuario,nombreInstitucional}:{token:string;usuario:UsuarioSesion;nombreInstitucional:string;logo?:string|null}){
+ const registrar=useRegistrarInforme();
+ const [portada,setPortada]=useState(true);
  const opciones=catalogo.filter(c=>usuario.permisos.includes(c.permiso)||(c.permiso==='evidencias.ver'&&usuario.permisos.includes('evidencias.gestionar')));
  const [id,setId]=useState<Id|null>(opciones[0]?.id??null);
  const [resultado,setResultado]=useState<{id:Id;token:string;informe:Informe}|null>(null);
@@ -55,6 +61,7 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
  const filas=useMemo(()=>indices.map(i=>informe!.filas[i]),[indices,informe]);
  const avances=useMemo(()=>informe?.avances?indices.map(i=>informe.avances![i]):[],[informe,indices]);
  const resumenFiltros=[busqueda.trim()&&'Búsqueda: '+busqueda.trim(),...Object.entries(filtros).filter(([,v])=>v).map(([k,v])=>k+': '+v),desde&&'Desde: '+desde,hasta&&'Hasta: '+hasta].filter(Boolean).join(' · ')||'Sin filtros';
+ const periodo=desde||hasta?(desde||'Inicio')+' a '+(hasta||'la fecha'):'Corte al '+new Date().toLocaleDateString('es-HN');
  function limpiar(){setBusqueda('');setFiltros({});setDesde('');setHasta('');setPagina(1);}
  const indicadores=useMemo(()=>{
   if(!informe)return [];
@@ -67,17 +74,20 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
  function tabla(registros:Fila[]){return <table><thead><tr>{informe?.columnas.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{registros.map((f,i)=><tr key={i}>{f.map((c,j)=><td key={j}>{c}</td>)}</tr>)}</tbody></table>;}
  return <section className="reportes-centro">
   <header><p className="eyebrow">Administración / Reportes</p><h1>Centro de reportes</h1><p>Consulta, imprime y exporta información autorizada de tu organización.</p></header>
+  <HistorialReportes/>
   <div className="reportes-catalogo">{opciones.map(c=><button type="button" key={c.id} className={'panel-card reportes-opcion'+(id===c.id?' activa':'')} aria-pressed={id===c.id} onClick={()=>{setId(c.id);limpiar();}}><span className="reportes-categoria">{c.categoria}</span><strong>{c.titulo}</strong><span className="reportes-descripcion">{c.descripcion}</span></button>)}</div>
   {!opciones.length&&<p>No tienes permisos para consultar los reportes disponibles.</p>}
   {id&&autorizado&&<article className="panel-card reportes-panel">
    <div className="reportes-filtros">{valoresFiltro.map(c=><label key={c.nombre}>{c.nombre}<select value={filtros[c.nombre]||''} onChange={e=>{setFiltros(v=>({...v,[c.nombre]:e.target.value}));setPagina(1);}}><option value="">Todos</option>{c.valores.map(v=><option key={v} value={v}>{v}</option>)}</select></label>)}{(id==='evidencias'||id==='consolidado')&&<><label>Desde<input type="date" value={desde} onChange={e=>{setDesde(e.target.value);setPagina(1);}}/></label><label>Hasta<input type="date" value={hasta} onChange={e=>{setHasta(e.target.value);setPagina(1);}}/></label></>}<button type="button" className="secondary-button" onClick={limpiar}>Limpiar filtros</button></div>{!periodoValido&&<p role="alert">La fecha inicial no puede ser posterior a la final.</p>}
+   <label><input type="checkbox" checked={portada} onChange={e=>setPortada(e.target.checked)}/> Incluir portada institucional en PDF</label>
    <div className="reportes-barra"><label>Buscar en el reporte<input value={busqueda} onChange={e=>{setBusqueda(e.target.value);setPagina(1);}} placeholder="Proyecto, comunidad, estado…"/></label>
    <button type="button" className="secondary-button" onClick={()=>setRevision(v=>v+1)}>Actualizar</button>
    {informe&&id!=='consolidado'&&<BotonExcel datos={{institucion:nombreInstitucional,titulo:informe.titulo,filtros:resumenFiltros,indicadores,columnas:informe.columnas,filas}}/>}
-   <button type="button" className="secondary-button" disabled={!informe||!filas.length} onClick={()=>informe&&exportar(informe,filas)}>{id==='consolidado'?'Exportar índice CSV':'Exportar CSV'}</button>
-   {informe&&id!=='consolidado'&&<BotonDocumento titulo={informe.titulo} etiqueta="Vista previa del reporte / PDF" disabled={!filas.length||filas.length>200}><ResumenDocumento indicadores={indicadores} contexto={resumenFiltros}/><h3>Detalle de registros</h3>{tabla(filas)}<p>Alcance: información disponible según los permisos y filtros aplicados.</p></BotonDocumento>}</div>
+   <button type="button" className="secondary-button" disabled={!informe||!filas.length} onClick={()=>{if(informe){const archivo=exportar(informe,filas);registrar?.({tipo:'CSV',titulo:id==='consolidado'?'Índice de evidencias':informe.titulo,filtros:resumenFiltros,...archivo});}}}>{id==='consolidado'?'Exportar índice CSV':'Exportar CSV'}</button>
+   {informe&&id!=='consolidado'&&<BotonDocumento portada={portada?{periodo,proyecto:filtros.Proyecto,alcance:(filas.length===1?'1 registro':filas.length+' registros')+' · '+resumenFiltros}:undefined}
+    onVista={captura=>registrar?.({tipo:'Vista PDF',titulo:informe.titulo,filtros:resumenFiltros,captura})} titulo={informe.titulo} etiqueta="Vista previa del reporte / PDF" disabled={!filas.length||filas.length>200}><ResumenDocumento indicadores={indicadores} contexto={resumenFiltros}/><h3>Detalle de registros</h3>{tabla(filas)}<p>Alcance: información disponible según los permisos y filtros aplicados.</p></BotonDocumento>}</div>
    {error?<p role="alert">{error}</p>:!informe?<p role="status">Consultando reporte…</p>:<>
-    <h2>{informe.titulo}</h2><p>{filas.length} registros coincidentes</p>{filas.length>200&&<p>Para imprimir, reducí los filtros a 200 registros o menos. La exportación conserva todos los resultados filtrados.</p>}{id==='consolidado'&&<InformeConsolidado key={token+':'+revision} token={token} avances={avances} institucion={nombreInstitucional} filtros={resumenFiltros}/>}
+    <h2>{informe.titulo}</h2><p>{filas.length} registros coincidentes</p>{filas.length>200&&<p>Para imprimir, reducí los filtros a 200 registros o menos. La exportación conserva todos los resultados filtrados.</p>}{id==='consolidado'&&<InformeConsolidado portada={portada} key={token+':'+revision} token={token} avances={avances} institucion={nombreInstitucional} filtros={resumenFiltros}/>}
     {id!=='consolidado'&&<><div className="reportes-tabla">{tabla(filas.slice((actual-1)*25,actual*25))}</div>
     {!filas.length&&<p>No hay registros para los filtros seleccionados.</p>}
     <div className="reportes-paginas"><button type="button" className="secondary-button" disabled={actual===1} onClick={()=>setPagina(actual-1)}>Anterior</button><span>Página {actual} de {paginas}</span><button type="button" className="secondary-button" disabled={actual===paginas} onClick={()=>setPagina(actual+1)}>Siguiente</button></div></>}

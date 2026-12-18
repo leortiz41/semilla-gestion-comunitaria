@@ -1,7 +1,9 @@
+import {descargarArchivo,useRegistrarInforme} from './HistorialReportes';
 import { useState } from 'react';
 import { hojasReporte, type DatosExcel } from './libroReporte';
 
 export default function BotonExcel({ datos, disabled }: { datos: DatosExcel; disabled?: boolean }) {
+  const registrar = useRegistrarInforme();
   const [generando, setGenerando] = useState(false);
   const [error, setError] = useState(false);
 
@@ -13,7 +15,10 @@ export default function BotonExcel({ datos, disabled }: { datos: DatosExcel; dis
       const fecha = new Date();
       const dia = fecha.toLocaleDateString('sv-SE', { timeZone: 'America/Tegucigalpa' });
       const nombre = datos.titulo.toLowerCase().replaceAll(' ', '-');
-      await escribir(hojasReporte(datos, fecha), { worker: false }).toFile(`semilla-${nombre}-${dia}.xlsx`);
+      const archivo = await escribir(hojasReporte(datos, fecha), { worker: false }).toBlob();
+      const fichero = (`semilla-${nombre}-${dia}.xlsx`);
+      descargarArchivo(archivo, fichero);
+      registrar?.({tipo:'Excel', titulo:datos.titulo, filtros:datos.filtros, archivo, nombre:fichero});
     } catch {
       setError(true);
     } finally {
