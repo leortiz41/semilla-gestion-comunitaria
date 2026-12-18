@@ -1,6 +1,6 @@
 import type { CellObject, FileContent, Row, Sheet } from 'write-excel-file/browser';
 
-import { resumenFinanciero, sumarImportes } from './resumenFinanciero';
+import { resumenFinanciero, sumarImportes } from './resumenFinanciero.ts';
 
 export type DatosExcel = {
   institucion: string;
