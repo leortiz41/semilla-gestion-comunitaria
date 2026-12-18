@@ -1,3 +1,4 @@
+import FiltrosReporte from './FiltrosReporte';
 import TablaReporte from './TablaReporte';
 import { calcularIndicadores } from './indicadoresReporte';
 import { useFiltrosReporte } from './useFiltrosReporte';
@@ -28,7 +29,8 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
   return()=>{activo=false;};
  },[id,token,revision,autorizado]);
  const informe=autorizado&&resultado?.id===id&&resultado.token===token?resultado.informe:null;
- const {busqueda,setBusqueda,filtros,setFiltros,desde,setDesde,hasta,setHasta,pagina,setPagina,valoresFiltro,periodoValido,indices,filas,avances,resumenFiltros,periodo,limpiar}=useFiltrosReporte(informe);
+ const filtrosReporte=useFiltrosReporte(informe);
+ const {busqueda,setBusqueda,filtros,pagina,setPagina,indices,filas,avances,resumenFiltros,periodo,limpiar}=filtrosReporte;
  const cartera=useMemo(()=>resumirCartera(informe?.proyectos?indices.map(i=>informe.proyectos![i]):[]),[informe,indices]);
  const indicadores=useMemo(()=>calcularIndicadores(id,informe,filas,avances,cartera),[id,informe,filas,avances,cartera]);
  const paginas=Math.max(1,Math.ceil(filas.length/25));const actual=Math.min(pagina,paginas);
@@ -38,7 +40,7 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
   <div className="reportes-catalogo">{opciones.map(c=><button type="button" key={c.id} className={'panel-card reportes-opcion'+(id===c.id?' activa':'')} aria-pressed={id===c.id} onClick={()=>{setId(c.id);limpiar();}}><span className="reportes-categoria">{c.categoria}</span><strong>{c.titulo}</strong><span className="reportes-descripcion">{c.descripcion}</span></button>)}</div>
   {!opciones.length&&<p>No tienes permisos para consultar los reportes disponibles.</p>}
   {id&&autorizado&&<article className="panel-card reportes-panel">
-   <div className="reportes-filtros">{valoresFiltro.map(c=><label key={c.nombre}>{c.nombre}<select value={filtros[c.nombre]||''} onChange={e=>{setFiltros(v=>({...v,[c.nombre]:e.target.value}));setPagina(1);}}><option value="">Todos</option>{c.valores.map(v=><option key={v} value={v}>{v}</option>)}</select></label>)}{(id==='evidencias'||id==='consolidado')&&<><label>Desde<input type="date" value={desde} onChange={e=>{setDesde(e.target.value);setPagina(1);}}/></label><label>Hasta<input type="date" value={hasta} onChange={e=>{setHasta(e.target.value);setPagina(1);}}/></label></>}<button type="button" className="secondary-button" onClick={limpiar}>Limpiar filtros</button></div>{!periodoValido&&<p role="alert">La fecha inicial no puede ser posterior a la final.</p>}
+   <FiltrosReporte id={id} filtrosReporte={filtrosReporte}/>
    <label><input type="checkbox" checked={portada} onChange={e=>setPortada(e.target.checked)}/> Incluir portada institucional en PDF</label>
    <div className="reportes-barra"><label>Buscar en el reporte<input value={busqueda} onChange={e=>{setBusqueda(e.target.value);setPagina(1);}} placeholder="Proyecto, comunidad, estado…"/></label>
    <button type="button" className="secondary-button" onClick={()=>setRevision(v=>v+1)}>Actualizar</button>
