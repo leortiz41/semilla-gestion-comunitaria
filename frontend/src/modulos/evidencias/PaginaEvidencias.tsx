@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Archive, BadgeCheck, Camera, ChevronRight, ClipboardCheck, Clock3,
@@ -138,10 +139,10 @@ export default function PaginaEvidencias({
             la documentación fotográfica sin recorrer proyecto por proyecto.
           </p>
         </div>
-        <button className="evidencias-centro__actualizar" type="button"
+        <Boton variante="secundario" className="evidencias-centro__actualizar" type="button"
           disabled={cargando} onClick={() => setRecarga((n) => n + 1)}>
           <RefreshCcw size={16} aria-hidden="true" /> Actualizar
-        </button>
+        </Boton>
       </header>
 
       <nav className="evidencias-centro__vistas" aria-label="Organización de expedientes">
@@ -177,10 +178,10 @@ export default function PaginaEvidencias({
               <h2>Archivo histórico de proyectos</h2>
               <p>Elegí un proyecto finalizado para consultar sus expedientes de avance y fotografías.</p>
             </div>
-            {proyecto && <button type="button" className="evidencias-centro__volver-archivo"
+            {proyecto && <Boton variante="secundario" type="button" className="evidencias-centro__volver-archivo"
               onClick={() => { setProyecto(''); setSeleccionId(''); }}>
               Volver a proyectos
-            </button>}
+            </Boton>}
           </div>
           {!archivos.length && !cargando &&
             <p className="evidencias-centro__vacio">
@@ -232,7 +233,7 @@ export default function PaginaEvidencias({
           </select>
         </label>
         <div className="evidencias-centro__limpiar-filtros">
-          <button type="button" onClick={() => {
+          <Boton variante="secundario" type="button" onClick={() => {
             setBusqueda('');
             setComunidad('');
             setProyecto('');
@@ -240,7 +241,7 @@ export default function PaginaEvidencias({
             setRespaldo('todos');
           }} disabled={!busqueda && !comunidad && !proyecto && !estado && respaldo === 'todos'}>
             <RotateCcw size={16} aria-hidden="true" /> Limpiar filtros
-          </button>
+          </Boton>
         </div>
       </div>
 
