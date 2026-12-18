@@ -1,3 +1,4 @@
+import TarjetaIndicador,{type TonoIndicador} from '../../componentes/TarjetaIndicador';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/comunidades/comunidades.css';
@@ -239,12 +240,9 @@ function PaginaComunidades({ subseccion, tokenAcceso, alCambiarSubseccion }: Pro
       )}
 
       <div className="pagina-comunidades__resumen" aria-label="Resumen de comunidades">
-        {resumenVisual.map((indicador) => (
-          <article className="pagina-comunidades__tarjeta" key={indicador.etiqueta}>
-            <p className="pagina-comunidades__tarjeta-etiqueta">{indicador.etiqueta}</p>
-            <strong className="pagina-comunidades__tarjeta-valor">{indicador.valor}</strong>
-            <p className="pagina-comunidades__tarjeta-detalle">{indicador.detalle}</p>
-          </article>
+        {resumenVisual.map((indicador, indice) => (
+          <TarjetaIndicador key={indicador.etiqueta} etiqueta={indicador.etiqueta} valor={indicador.valor}
+            detalle={indicador.detalle} tono={(['naranja','verde','azul','marron'] as TonoIndicador[])[indice % 4]}/>
         ))}
       </div>
 
