@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import { descargarArchivo } from './archivoReporte';
 import {useRegistrarInforme} from './SesionReportes';
 import { useState } from 'react';
@@ -28,9 +29,9 @@ export default function BotonExcel({ datos, disabled }: { datos: DatosExcel; dis
   }
 
   return <>
-    <button type="button" className="secondary-button" disabled={disabled || generando || !datos.filas.length} onClick={descargar}>
+    <Boton variante="documental" ocupado={generando} type="button" className="secondary-button" disabled={disabled || generando || !datos.filas.length} onClick={descargar}>
       {generando ? 'Generando Excel…' : datos.fotos ? 'Exportar consolidado Excel' : 'Exportar Excel'}
-    </button>
+    </Boton>
     {error && <span role="alert">No se pudo generar el Excel. Intentá de nuevo.</span>}
   </>;
 }
