@@ -32,6 +32,7 @@ export function useImpresion(titulo:string, formato?:Formato, onVista?:(captura:
    if(onVista)void Promise.all([lista,capturarVista(documento)]).then(([ok,captura])=>{
      if(ok)onVista(captura);
    }).catch(()=>setError('No se pudo conservar esta vista en el historial.'));
+   return true;
   }catch{
    vista.close();setError('No se pudo preparar la vista previa del documento.');
   }finally{setEmitido(null);setPreparando(false);}

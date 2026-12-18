@@ -12,7 +12,7 @@ const mostrar=(v:string|number|null|undefined)=>v===null||v===undefined||v===''?
 function Ficha({filas}:{filas:[string,string|number|null|undefined][]}){
  return <dl className="documento-datos">{filas.map(([etiqueta,valor])=><Fragment key={etiqueta}><dt>{etiqueta}</dt><dd>{mostrar(valor)}</dd></Fragment>)}</dl>;
 }
-export default function ImprimirExpedienteFamilia({token,familiaId,nombreFamilia,datosGenerales:g}:{token:string;familiaId:string;nombreFamilia:string;datosGenerales:DatosGenerales}){
+export default function ImprimirExpedienteFamilia({token,familiaId,nombreFamilia,datosGenerales:g,alPrepararVista}:{token:string;familiaId:string;nombreFamilia:string;datosGenerales:DatosGenerales;alPrepararVista?:()=>void}){
  const [datos,setDatos]=useState<DatosExpediente|null>(null);
  async function preparar(){
   const pedido=await cargarDatosExpediente(familiaId,async <T,>(ruta:string)=>{
@@ -25,7 +25,7 @@ export default function ImprimirExpedienteFamilia({token,familiaId,nombreFamilia
  const categoria=(codigo:string)=>datos?.categorias.find(c=>c.codigo===codigo)?.nombre||codigo;
  const referente=datos?.integrantes.find(i=>i.referenteTipo&&!i.fechaSalida);
  const nombreReferente=referente?[referente.primerNombre,referente.segundoNombre,referente.primerApellido,referente.segundoApellido].filter(Boolean).join(' '):nombreFamilia;
- return <BotonDocumento titulo="Expediente familiar" etiqueta="Imprimir expediente completo" preparar={preparar}>
+ return <BotonDocumento titulo="Expediente familiar" etiqueta="Expediente completo" alPrepararVista={alPrepararVista} preparar={preparar}>
   {datos&&<>
    <p className="documento-contexto"><strong>Confidencial · Uso interno autorizado</strong></p>
    <h3>{nombreReferente} · {g.codigo}</h3>
