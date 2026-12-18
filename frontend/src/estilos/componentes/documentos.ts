@@ -39,4 +39,14 @@ export default estilosDocumento+`\n.documento-resumen{margin:12pt 0 18pt;break-i
  .documento-portada{margin-bottom:calc(2 * var(--margen) + 18px);position:relative}
  .documento-portada:after{content:"";position:absolute;top:calc(100% + var(--margen));left:calc(-1 * var(--margen));right:calc(-1 * var(--margen));height:18px;background:#e9ede9;box-shadow:inset 0 2px 4px #17251f14}
 }
+
+.documento-finanzas-cifras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6pt;margin:10pt 0;break-inside:avoid}
+.documento-finanzas-cifras>div{padding:7pt 9pt;border-left:3pt solid var(--documento-acento);background:#f3f7f3;min-width:0}
+.documento-finanzas-cifras span{display:block;font-size:8pt;color:#52635b}
+.documento-finanzas-cifras strong{display:block;font-size:12pt;color:var(--documento-acento);font-variant-numeric:tabular-nums}
+.documento-finanzas table{table-layout:fixed;font-size:8pt}
+.documento-finanzas th{background:#174d40;color:white}
+.documento-finanzas td,.documento-finanzas th{padding:5pt 3pt}
+.documento-finanzas-numero{text-align:right!important;font-variant-numeric:tabular-nums}
+.documento-finanzas>p{font-size:9pt;color:#52635b}
 `;
