@@ -13,9 +13,9 @@ export async function historialPlantilla(db:DB,org:string,tipo:TipoPlantilla,ant
 }
 export async function publicarPlantilla(db:DB,org:string,autor:string,tipo:TipoPlantilla,esperada:number,d:PlantillaDocumental){
  const r=await db.query<VersionPlantilla>(`INSERT INTO plantillas_documentales_versiones(organizacion_id,tipo,version,configuracion,autor_id)
- SELECT $1,$2,$3::integer+1,$4::jsonb,$5
+ SELECT $1::uuid,$2::varchar,$3::integer+1,$4::jsonb,$5::uuid
  FROM organizaciones o JOIN usuarios u ON u.organizacion_id=o.id AND u.id=$5 AND u.activo
- WHERE o.id=$1 AND o.activo AND $3::integer=(SELECT COALESCE(MAX(version),0) FROM plantillas_documentales_versiones WHERE organizacion_id=$1 AND tipo=$2)
+ WHERE o.id=$1 AND o.activo AND $3::integer=(SELECT COALESCE(MAX(version),0) FROM plantillas_documentales_versiones WHERE organizacion_id=$1 AND tipo=$2::varchar)
  ON CONFLICT(organizacion_id,tipo,version) DO NOTHING RETURNING ${columnas}`,[org,tipo,esperada,JSON.stringify(d),autor]);
  return r.rows[0]??null;
 }
