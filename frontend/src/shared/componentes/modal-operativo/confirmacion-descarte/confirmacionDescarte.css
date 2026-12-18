@@ -1,0 +1,42 @@
+.semilla-confirmacion-descarte {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  overflow: auto;
+  padding: 1.65rem;
+  border: 1px solid #d8e4d8;
+  border-radius: 18px;
+  background: #fff;
+  color: #294332;
+  box-shadow: 0 24px 80px #102b2450;
+  font-family: inherit;
+}
+.semilla-confirmacion-descarte::backdrop { background: rgba(21, 40, 28, .38); }
+.semilla-confirmacion-descarte__icono {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 1rem;
+  background: #fff3df;
+  color: #94541b;
+  border: 1px solid #efd9b5;
+  border-radius: 50%;
+  font-family: "Manrope Variable", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+.semilla-confirmacion-descarte h2 { margin: 0 0 .55rem; font-size: 1.25rem; line-height: 1.4; }
+.semilla-confirmacion-descarte p { margin: 0; color: #59695e; line-height: 1.55; }
+.semilla-confirmacion-descarte__acciones {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .65rem;
+  margin-top: 1.5rem;
+}
+.semilla-confirmacion-descarte__acciones .semilla-boton[data-modal-foco] { border-color: #93b19a; }
+@media (max-width: 480px) {
+  .semilla-confirmacion-descarte { padding: 1.2rem; }
+  .semilla-confirmacion-descarte__acciones .semilla-boton { width: 100%; }
+}

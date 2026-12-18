@@ -6,14 +6,18 @@ import {registrarModal,hayModalActivo,solicitarCierreModal,confirmarDescarteModa
 const originales=new Map(['document','HTMLElement','HTMLInputElement','getComputedStyle','window'].map(k=>[k,globalThis[k]]));
 const listeners=new Map();
 const documento={
- activeElement:null,body:{style:{overflow:'auto'}},
+ activeElement:null,body:null,
+ createElement(etiqueta){const e=new Elemento(etiqueta,etiqueta==='button'?0:-1);e.tipo=etiqueta;return e;},
  addEventListener(tipo,fn){if(!listeners.has(tipo))listeners.set(tipo,new Set());listeners.get(tipo).add(fn);},
  removeEventListener(tipo,fn){listeners.get(tipo)?.delete(fn);},
 };
 function emitir(tipo,evento){for(const fn of [...(listeners.get(tipo)||[])])fn(evento);}
 class Elemento extends EventTarget{
- constructor(nombre,tabIndex=0){super();this.nombre=nombre;this.tabIndex=tabIndex;this.hijos=[];this.isConnected=true;this.visible=true;this.disabled=false;this.ocupado=false;this.open=false;}
+ constructor(nombre,tabIndex=0){super();this.nombre=nombre;this.tabIndex=tabIndex;this.hijos=[];this.isConnected=true;this.visible=true;this.disabled=false;this.ocupado=false;this.open=false;this.dataset={};this.atributos={};}
  add(...hijos){this.hijos.push(...hijos);for(const hijo of hijos)hijo.padre=this;return this;}
+ append(...hijos){this.add(...hijos);}
+ remove(){if(this.padre)this.padre.hijos=this.padre.hijos.filter(x=>x!==this);this.isConnected=false;}
+ setAttribute(k,v){this.atributos[k]=v;if(k==='data-modal-foco')this.preferido=true;}
  descendientes(){return this.hijos.flatMap(x=>[x,...x.descendientes()]);}
  contains(x){return x===this||this.descendientes().includes(x);}
  getClientRects(){return this.visible?[{}]:[];}
@@ -34,6 +38,7 @@ class Elemento extends EventTarget{
  showModal(){this.open=true;}
  close(){this.open=false;}
 }
+documento.body=new Elemento('body');documento.body.style={overflow:'auto'};
 globalThis.document=documento;globalThis.HTMLElement=Elemento;globalThis.HTMLInputElement=class extends Elemento{};globalThis.getComputedStyle=()=>({visibility:'visible'});
 after(()=>{for(const [k,v] of originales){if(v===undefined)delete globalThis[k];else globalThis[k]=v;}});
 function tecla(key,{shiftKey=false,repeat=false,defaultPrevented=false,isComposing=false}={}){
@@ -87,68 +92,88 @@ function editar(modal,control,tipo='input'){
  Object.defineProperty(evento,'target',{value:control});
  modal.dispatchEvent(evento);
 }
-test('Escape, botón y fondo: conservan cambios si se cancela y solo descartan con confirmación',()=>{
+const alerta=()=>documento.body.hijos.find(e=>e.className==='semilla-confirmacion-descarte');
+const botonAlerta=(texto)=>alerta()?.descendientes().find(e=>e.textContent===texto);
+const decidir=(descartar=false)=>{const b=botonAlerta(descartar?'Descartar cambios':'Seguir editando');assert.ok(b);b.dispatchEvent(new Event('click'));};
+const escaparAlerta=()=>alerta().dispatchEvent(new Event('cancel',{cancelable:true}));
+test('Escape, botón y fondo: conservan cambios y foco si se cancela; solo descartan tras decisión explícita',()=>{
  const campo=new Elemento('nombre');campo.tipo='input';
  const form=new Elemento('form');form.tipo='form';form.add(campo);
  const modal=new Elemento('familia',-1).add(form);
- let cierres=0,preguntas=0,aceptar=false;
- globalThis.window={confirm(m){preguntas++;assert.match(m,/cambios sin guardar/);return aceptar;}};
+ let cierres=0;
  const salir=registrarModal(modal,{ocupado:()=>false,cerrar:()=>{cierres++;}});
- editar(modal,campo);tecla('Escape');assert.equal(cierres,0);assert.equal(preguntas,1);
- solicitarCierreModal(modal);assert.equal(cierres,0);assert.equal(preguntas,2);
- tecla('Escape',{repeat:true});assert.equal(preguntas,2);
- aceptar=true;solicitarCierreModal(modal);assert.equal(cierres,1);assert.equal(preguntas,3);
- salir();
+ campo.focus();editar(modal,campo);tecla('Escape');assert.equal(cierres,0);
+ const primera=alerta();assert.ok(primera);assert.equal(primera.open,true);
+ assert.equal(primera.atributos.role,'alertdialog');assert.equal(documento.activeElement,botonAlerta('Seguir editando'));
+ solicitarCierreModal(modal);assert.equal(alerta(),primera);assert.equal(documento.body.hijos.length,1);
+ decidir(false);assert.equal(alerta(),undefined);assert.equal(documento.activeElement,campo);assert.equal(cierres,0);
+ solicitarCierreModal(modal);assert.ok(alerta());tecla('Escape',{repeat:true});assert.ok(alerta());
+ escaparAlerta();assert.equal(alerta(),undefined);assert.equal(cierres,0);
+ solicitarCierreModal(modal);decidir(true);assert.equal(cierres,1);assert.equal(alerta(),undefined);salir();
 });
-test('dialog nativo: cancel respeta las ediciones y el guardado en curso',()=>{
+test('dialog nativo: confirmación adicional respeta las ediciones y el guardado en curso',()=>{
  const campo=new Elemento('proyecto');campo.tipo='select';
  const modal=new Elemento('nativo',-1).add(campo);
- let ocupado=false,cierres=0,preguntas=0,aceptar=false;
- globalThis.window={confirm(){preguntas++;return aceptar;}};
+ let ocupado=false,cierres=0;
  const salir=registrarModal(modal,{nativo:true,ocupado:()=>ocupado,cerrar:()=>{cierres++;}});
  editar(modal,campo,'change');const cancel=()=>modal.dispatchEvent(new Event('cancel',{cancelable:true}));
- ocupado=true;cancel();assert.equal(preguntas,0);
- ocupado=false;cancel();assert.equal(preguntas,1);assert.equal(cierres,0);
- aceptar=true;cancel();assert.equal(cierres,1);salir();
+ ocupado=true;cancel();assert.equal(alerta(),undefined);
+ ocupado=false;cancel();assert.ok(alerta());assert.equal(modal.open,true);decidir(false);assert.equal(cierres,0);
+ cancel();ocupado=true;decidir(true);assert.equal(cierres,0);
+ ocupado=false;cancel();decidir(true);assert.equal(cierres,1);salir();
 });
 test('No pregunta por modal limpio, búsqueda, ni formularios desmontados tras guardar',()=>{
  const campo=new Elemento('nombre');campo.tipo='input';
  const form=new Elemento('form');form.tipo='form';form.add(campo);
  const buscar=new Elemento('buscar');buscar.tipo='input';buscar.ignorar=true;
  const modal=new Elemento('familia',-1).add(form,buscar);
- let cierres=0,preguntas=0;
- globalThis.window={confirm(){preguntas++;return false;}};
+ let cierres=0;
  const salir=registrarModal(modal,{ocupado:()=>false,cerrar:()=>{cierres++;}});
- editar(modal,buscar);tecla('Escape');assert.equal(cierres,1);assert.equal(preguntas,0);
- editar(modal,campo);modal.hijos=[buscar];tecla('Escape');assert.equal(cierres,2);assert.equal(preguntas,0);
+ editar(modal,buscar);tecla('Escape');assert.equal(cierres,1);assert.equal(alerta(),undefined);
+ editar(modal,campo);modal.hijos=[buscar];tecla('Escape');assert.equal(cierres,2);assert.equal(alerta(),undefined);
  salir();
 });
-test('Protege la carga seleccionada hasta el éxito y confirma cambio de sección sin borrar otros formularios',()=>{
+test('Protege la carga seleccionada hasta el éxito y confirma cambio de sección o formulario',()=>{
  const archivo=new Elemento('archivo');archivo.tipo='input';
  const carga=new Elemento('carga');carga.tipo='form';carga.cambios=false;carga.add(archivo);
  const campo=new Elemento('integrante');campo.tipo='input';
  const form=new Elemento('form');form.tipo='form';form.add(campo);
  const modal=new Elemento('expediente',-1).add(carga,form);
- let aceptar=false,preguntas=0;
- globalThis.window={confirm(){preguntas++;return aceptar;}};
+ let acciones=0;const continuar=()=>{acciones++;};
  const salir=registrarModal(modal,{ocupado:()=>false,cerrar:()=>{}});
  editar(modal,archivo,'change');carga.cambios=true;
- assert.equal(confirmarDescarteModal(modal),false);
- carga.cambios=false;assert.equal(confirmarDescarteModal(modal),true);assert.equal(preguntas,1);
- editar(modal,campo);assert.equal(confirmarDescarteFormulario(form),false);
- assert.equal(confirmarDescarteModal(modal),false);aceptar=true;
- assert.equal(confirmarDescarteFormulario(form),true);assert.equal(confirmarDescarteModal(modal),true);
- assert.equal(preguntas,4);salir();
+ confirmarDescarteModal(modal,continuar);assert.ok(alerta());decidir(false);assert.equal(acciones,0);
+ carga.cambios=false;confirmarDescarteModal(modal,continuar);assert.equal(acciones,1);assert.equal(alerta(),undefined);
+ editar(modal,campo);confirmarDescarteFormulario(form,continuar);decidir(false);assert.equal(acciones,1);
+ confirmarDescarteModal(modal,continuar);decidir(false);assert.equal(acciones,1);
+ confirmarDescarteFormulario(form,continuar);decidir(true);assert.equal(acciones,2);
+ confirmarDescarteModal(modal,continuar);assert.equal(acciones,3);assert.equal(alerta(),undefined);salir();
 });
 test('Los cambios de un modal inferior sobreviven a cerrar el superior; agregar o retirar filas cuenta como edición',()=>{
  const boton=new Elemento('quitar fila');boton.modifica=true;
  const form=new Elemento('form');form.tipo='form';form.add(boton);
  const inferior=new Elemento('brigada',-1).add(form),superior=new Elemento('foto',-1);
- let preguntas=0,cierres=0,salirSuperior;
- globalThis.window={confirm(){preguntas++;return false;}};
+ let cierres=0,salirSuperior;
  const salir=registrarModal(inferior,{ocupado:()=>false,cerrar:()=>{cierres++;}});
  editar(inferior,boton,'click');
  salirSuperior=registrarModal(superior,{ocupado:()=>false,cerrar:()=>salirSuperior()});
- tecla('Escape');assert.equal(preguntas,0);
- tecla('Escape');assert.equal(preguntas,1);assert.equal(cierres,0);salir();
+ tecla('Escape');assert.equal(alerta(),undefined);
+ tecla('Escape');assert.ok(alerta());assert.equal(cierres,0);decidir(false);salir();
+});
+test('Si el formulario desaparece mientras se confirma, se elimina la alerta y no se ejecuta la acción pendiente',()=>{
+ const campo=new Elemento('nombre');campo.tipo='input';const modal=new Elemento('familia',-1).add(campo);
+ let cierres=0;const salir=registrarModal(modal,{ocupado:()=>false,cerrar:()=>{cierres++;}});
+ editar(modal,campo);tecla('Escape');const descartar=botonAlerta('Descartar cambios');
+ assert.ok(descartar);salir();assert.equal(alerta(),undefined);assert.equal(hayModalActivo(),false);
+ descartar.dispatchEvent(new Event('click'));assert.equal(cierres,0);assert.equal(documento.body.style.overflow,'auto');
+});
+test('Si falla la apertura de la alerta, conserva el modal original y permite volver a intentar',()=>{
+ const campo=new Elemento('nombre');campo.tipo='input';const modal=new Elemento('familia',-1).add(campo);
+ let cierres=0;const salir=registrarModal(modal,{ocupado:()=>false,cerrar:()=>{cierres++;}});
+ editar(modal,campo);
+ const mostrar=Elemento.prototype.showModal;
+ try{Elemento.prototype.showModal=()=>{throw Error('No disponible');};tecla('Escape');}
+ finally{Elemento.prototype.showModal=mostrar;}
+ assert.equal(alerta(),undefined);assert.equal(cierres,0);assert.equal(hayModalActivo(),true);
+ tecla('Escape');assert.ok(alerta());decidir(true);assert.equal(cierres,1);salir();
 });

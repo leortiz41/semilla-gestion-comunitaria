@@ -206,8 +206,8 @@ export default function EvaluacionFamilia({
     setFormulario((actual) => actual ? { ...actual, [nombre]: valor } : null);
 
   function cambiarSeccion(id:Seccion){
-    if(id===seccion||!modal.confirmarDescarte())return;
-    setFormulario(null);setMotivos({});setSeccion(id);
+    if(id===seccion)return;
+    modal.confirmarDescarte(()=>{setFormulario(null);setMotivos({});setSeccion(id);});
   }
   return (
     <div className="familias-modal-fondo" role="presentation"
@@ -356,7 +356,7 @@ export default function EvaluacionFamilia({
               onChange={(e) => campo('observaciones', e.target.value)}/>
           </label>
           <footer>
-            <Boton variante="secundario" type="button" disabled={guardando} onClick={e=>{if(confirmarDescarteFormulario(e.currentTarget.closest('form')))setFormulario(null);}}>Cancelar</Boton>
+            <Boton variante="secundario" type="button" disabled={guardando} onClick={e=>confirmarDescarteFormulario(e.currentTarget.closest('form'),()=>setFormulario(null))}>Cancelar</Boton>
             <Boton variante="primario" type="submit" disabled={guardando} className="familias-boton-principal">
               {guardando ? 'Guardando…' : 'Guardar evaluación'}
             </Boton>

@@ -1,3 +1,4 @@
+import {crearConfirmacionDescarte} from './confirmacion-descarte/confirmacionDescarte.ts';
 // Coordinación única para ventanas nativas y personalizadas. No depende de módulos de negocio.
 type Opciones={cerrar:()=>void;ocupado:()=>boolean;nativo?:boolean;retorno?:()=>HTMLElement|null};
 type Modal={elemento:HTMLElement;opciones:Opciones;previo:HTMLElement|null;ediciones:Set<HTMLElement>};
@@ -34,7 +35,7 @@ export function modalOcupado(elemento:HTMLElement|null){
  return Boolean(m&&(m.opciones.ocupado()||m.elemento.querySelector('[data-modal-ocupado="true"]')));
 }
 // Solo se conservan referencias a controles/formularios modificados, nunca sus valores.
-const mensajeDescarte='Hay cambios sin guardar. ¿Descartar los cambios y continuar?';
+let confirmacionPendiente:{propietario:Modal;cancelar:()=>void}|null=null;
 function registrarEdicion(m:Modal,evento:Event){
  if(superior()!==m||!(evento.target instanceof HTMLElement))return;
  const objetivo=evento.target;
@@ -55,22 +56,43 @@ function tieneCambios(m:Modal,alcance:HTMLElement){
  }
  return alcance.matches('[data-modal-cambios="true"]')||Boolean(alcance.querySelector('[data-modal-cambios="true"]'));
 }
-/** Para acciones internas que desmontan un formulario o cambian de sección. */
-export function confirmarDescarteModal(elemento:HTMLElement|null,alcance:HTMLElement|null=elemento){
+/** Ejecuta la acción solo cuando no hay cambios o el usuario confirma el descarte. */
+export function confirmarDescarteModal(elemento:HTMLElement|null,continuar:()=>void,alcance:HTMLElement|null=elemento){
  const m=superior();
- if(!m||m.elemento!==elemento||!alcance||!m.elemento.contains(alcance)||modalOcupado(elemento))return false;
- if(tieneCambios(m,alcance)&&!window.confirm(mensajeDescarte))return false;
- // Solo limpiar tras una decisión afirmativa; los formularios fallidos siguen protegidos.
- for(const editado of m.ediciones)if(alcance.contains(editado))m.ediciones.delete(editado);
- return true;
+ if(!m||m.elemento!==elemento||!alcance||!m.elemento.contains(alcance)||modalOcupado(elemento))return;
+ const ejecutar=()=>{
+  if(superior()!==m||!m.elemento.isConnected||!m.elemento.contains(alcance)||modalOcupado(elemento))return;
+  for(const editado of m.ediciones)if(alcance.contains(editado))m.ediciones.delete(editado);
+  continuar();
+ };
+ if(!tieneCambios(m,alcance)){ejecutar();return;}
+ if(confirmacionPendiente)return;
+ let terminada=false;
+ let liberar=()=>{};
+ const resolver=(descartar:boolean)=>{
+  if(terminada)return;
+  terminada=true;
+  confirmacionPendiente=null;
+  liberar();
+  dialogo.remove();
+  if(descartar)ejecutar();
+ };
+ const dialogo=crearConfirmacionDescarte(resolver);
+ confirmacionPendiente={propietario:m,cancelar:()=>resolver(false)};
+ try{
+  liberar=registrarModal(dialogo,{nativo:true,ocupado:()=>false,cerrar:()=>resolver(false)});
+ }catch{
+  // Si la alerta no puede abrirse, conservar el formulario sin descartar nada.
+  resolver(false);
+ }
 }
-export function confirmarDescarteFormulario(formulario:HTMLElement|null){
+export function confirmarDescarteFormulario(formulario:HTMLElement|null,continuar:()=>void){
  const m=superior();
- return Boolean(m&&confirmarDescarteModal(m.elemento,formulario));
+ if(m)confirmarDescarteModal(m.elemento,continuar,formulario);
 }
 export function solicitarCierreModal(elemento:HTMLElement|null){
  const m=superior();
- if(m&&confirmarDescarteModal(elemento))m.opciones.cerrar();
+ if(m)confirmarDescarteModal(elemento,()=>m.opciones.cerrar());
 }
 function teclado(e:KeyboardEvent){
  const m=superior();if(!m||e.defaultPrevented||e.isComposing)return;
@@ -109,9 +131,8 @@ export function registrarModal(elemento:HTMLElement,opciones:Opciones){
  for(const tipo of ['input','change','click'])elemento.addEventListener(tipo,editar,true);
  const dialogo=opciones.nativo?elemento as HTMLDialogElement:null;
  const cancelar=(e:Event)=>{e.preventDefault();solicitarCierreModal(elemento);};
- if(dialogo){dialogo.addEventListener('cancel',cancelar);if(!dialogo.open)dialogo.showModal();}
- enfocarModal(m);
- return ()=>{
+ const liberar=()=>{
+  if(confirmacionPendiente?.propietario===m)confirmacionPendiente.cancelar();
   const indice=abiertos.indexOf(m);if(indice<0)return;
   const eraSuperior=superior()===m;
   abiertos.splice(indice,1);
@@ -131,4 +152,9 @@ export function registrarModal(elemento:HTMLElement,opciones:Opciones){
    else if(siguiente)enfocarModal(siguiente);
   }
  };
+ try{
+  if(dialogo){dialogo.addEventListener('cancel',cancelar);if(!dialogo.open)dialogo.showModal();}
+  enfocarModal(m);
+ }catch(error){liberar();throw error;}
+ return liberar;
 }

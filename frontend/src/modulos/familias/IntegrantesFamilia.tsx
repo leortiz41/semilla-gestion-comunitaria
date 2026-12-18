@@ -163,7 +163,7 @@ export default function IntegrantesFamilia({token,familiaId,puedeGestionar,onAct
         </div>}
       </div>}
       <footer>
-        <Boton variante="secundario" type="button" disabled={guardando} onClick={e=>{if(confirmarDescarteFormulario(e.currentTarget.closest('form'))){setFormulario(null);setEditando(null);}}}>Cancelar</Boton>
+        <Boton variante="secundario" type="button" disabled={guardando} onClick={e=>confirmarDescarteFormulario(e.currentTarget.closest('form'),()=>{setFormulario(null);setEditando(null);})}>Cancelar</Boton>
         <Boton variante="primario" className="familias-boton-principal" disabled={guardando} type="submit">{guardando?'Guardando…':editando?'Guardar cambios':'Guardar integrante'}</Boton>
       </footer>
     </form>}
