@@ -223,3 +223,22 @@ export async function registrarVencimientosActividades(db:DB,fecha?:string){
  ON CONFLICT(organizacion_id,usuario_id,clave_idempotencia) DO NOTHING`,[fecha??null]);
  return rowCount??0;
 }
+
+export async function indicadoresInternos(db:DB,org:string,usuario:string,dias:7|30|90){
+ const {rows}=await db.query<{categoria:string;total:number;leidas:number}>(`SELECT CASE
+ WHEN tipo IN ('PAGO_SOLICITADO','PAGO_APROBADO','PAGO_RECHAZADO') THEN 'pagos'
+ WHEN tipo IN ('ACTIVIDAD_POR_VENCER','ACTIVIDAD_VENCIDA') THEN 'vencimientos'
+ WHEN tipo IN ('ACTIVIDAD_ASIGNADA','AVANCE_ENVIADO','AVANCE_VALIDADO','AVANCE_DEVUELTO') THEN 'actividades'
+ WHEN tipo='PROYECTO_FINALIZADO' THEN 'proyectos' ELSE 'otros' END AS categoria,
+ COUNT(*)::int AS total,COUNT(leido_en)::int AS leidas
+ FROM notificaciones_internas
+ WHERE organizacion_id=$1 AND usuario_id=$2 AND creado_en>=NOW()-($3::int*INTERVAL '24 hours') AND creado_en<=NOW()
+ GROUP BY 1`,[org,usuario,dias]);
+ const categorias={proyectos:0,actividades:0,pagos:0,vencimientos:0,otros:0};
+ let total=0,leidas=0;
+ for(const fila of rows){
+  if(Object.prototype.hasOwnProperty.call(categorias,fila.categoria))categorias[fila.categoria as keyof typeof categorias]=fila.total;
+  total+=fila.total;leidas+=fila.leidas;
+ }
+ return {dias,total,leidas,pendientes:total-leidas,categorias};
+}

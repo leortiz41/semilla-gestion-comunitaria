@@ -2,7 +2,7 @@ import {Router} from 'express';
 import type {Pool} from 'pg';
 import {crearAutenticacion} from '../../middleware/auth.middleware.js';
 import {accesoSolicitudes} from '../../domain/autorizacion-pagos.js';
-import {bandejaInterna,marcarInterna} from './internas.repository.js';
+import {bandejaInterna,marcarInterna,indicadoresInternos} from './internas.repository.js';
 export function crearRouterInternas(db:Pool|null){
  const router=Router();
  router.use(crearAutenticacion(db));
@@ -10,6 +10,12 @@ export function crearRouterInternas(db:Pool|null){
  router.get('/',async(req,res)=>{
    const actor=req.auth!;
    res.json(await bandejaInterna(db!,actor.organizacionId,actor.sub,accesoSolicitudes(actor)));
+ });
+ router.get('/indicadores',async(req,res)=>{
+   const periodo=req.query.dias??'30';
+   if(periodo!=='7'&&periodo!=='30'&&periodo!=='90'){res.sendStatus(400);return;}
+   const dias=Number(periodo) as 7|30|90;
+   res.json(await indicadoresInternos(db!,req.auth!.organizacionId,req.auth!.sub,dias));
  });
  router.patch('/leer-todas',async(req,res)=>{await marcarInterna(db!,req.auth!.organizacionId,req.auth!.sub,null);res.sendStatus(204);});
  router.patch('/:id/leer',async(req,res)=>{
