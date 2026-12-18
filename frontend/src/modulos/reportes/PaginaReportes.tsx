@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import InformeFinancieroPDF,{CifrasFinancierasPDF} from './InformeFinancieroPDF';
 import PanelFinanciero from './PanelFinanciero';
 import PanelFiltrosReporte from './PanelFiltrosReporte';
@@ -45,9 +46,9 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
    <PanelFiltrosReporte id={id} filtrosReporte={filtrosReporte}/>
    <label><input type="checkbox" checked={portada} onChange={e=>setPortada(e.target.checked)}/> Incluir portada institucional en PDF</label>
    <div className="reportes-barra"><label>Buscar en el reporte<input value={busqueda} onChange={e=>{setBusqueda(e.target.value);setPagina(1);}} placeholder="Proyecto, comunidad, estado…"/></label>
-   <button type="button" className="secondary-button" onClick={()=>setRevision(v=>v+1)}>Actualizar</button>
+   <Boton variante="secundario" type="button" className="secondary-button" onClick={()=>setRevision(v=>v+1)}>Actualizar</Boton>
    {informe&&id!=='consolidado'&&<BotonExcel datos={{institucion:nombreInstitucional,titulo:informe.titulo,filtros:resumenFiltros,indicadores,columnas:informe.columnas,filas}}/>}
-   <button type="button" className="secondary-button" disabled={!informe||!filas.length} onClick={()=>{if(informe){const archivo=exportar(informe,filas);registrar?.({tipo:'CSV',titulo:id==='consolidado'?'Índice de evidencias':informe.titulo,filtros:resumenFiltros,...archivo});}}}>{id==='consolidado'?'Exportar índice CSV':'Exportar CSV'}</button>
+   <Boton variante="documental" type="button" className="secondary-button" disabled={!informe||!filas.length} onClick={()=>{if(informe){const archivo=exportar(informe,filas);registrar?.({tipo:'CSV',titulo:id==='consolidado'?'Índice de evidencias':informe.titulo,filtros:resumenFiltros,...archivo});}}}>{id==='consolidado'?'Exportar índice CSV':'Exportar CSV'}</Boton>
    {informe&&id!=='consolidado'&&<BotonDocumento portada={portada?{periodo,proyecto:filtros.Proyecto,
     resumen:id==='financiero'?<CifrasFinancierasPDF filas={filas} moneda={informe.moneda??''}/>:id==='proyectos'?<ResumenCartera resumen={cartera} moneda={informe.moneda??''}/>:<ResumenDocumento indicadores={indicadores} contexto=""/>,
     alcance:resumenFiltros==='Sin filtros'?'Todos los registros autorizados':resumenFiltros}:undefined}
@@ -57,7 +58,7 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
     {id==='financiero'&&<PanelFinanciero filas={filas} moneda={informe.moneda??''} indicadores={indicadores}/>}
     {id!=='consolidado'&&<><div className={id==='financiero'?'reportes-tabla finanzas-tabla':'reportes-tabla'}><TablaReporte registros={filas.slice((actual-1)*25,actual*25)} columnas={informe.columnas} id={id}/></div>
     {!filas.length&&<p>No hay registros para los filtros seleccionados.</p>}
-    <div className="reportes-paginas"><button type="button" className="secondary-button" disabled={actual===1} onClick={()=>setPagina(actual-1)}>Anterior</button><span>Página {actual} de {paginas}</span><button type="button" className="secondary-button" disabled={actual===paginas} onClick={()=>setPagina(actual+1)}>Siguiente</button></div></>}
+    <div className="reportes-paginas"><Boton variante="secundario" type="button" className="secondary-button" disabled={actual===1} onClick={()=>setPagina(actual-1)}>Anterior</Boton><span>Página {actual} de {paginas}</span><Boton variante="secundario" type="button" className="secondary-button" disabled={actual===paginas} onClick={()=>setPagina(actual+1)}>Siguiente</Boton></div></>}
    </>}
   </article>}
  </section>;
