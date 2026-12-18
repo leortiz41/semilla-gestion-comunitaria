@@ -46,3 +46,12 @@
 .finanzas-tarjeta>small{font-size:.75rem;color:#687e6d;line-height:1.4}
 @container (max-width:700px){.finanzas-tarjetas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container (max-width:420px){.finanzas-tarjetas{grid-template-columns:minmax(0,1fr)}}
+
+/* Acabado institucional de Comunidades. */
+.finanzas-tarjeta{--kpi-tinte:53,92,58;min-height:128px;padding:18px;border:1px solid rgba(255,255,255,.78);border-radius:17px;background:radial-gradient(circle at bottom right,rgba(var(--kpi-tinte),.12),transparent 48%),rgba(255,255,255,.76);box-shadow:0 16px 34px rgba(48,69,48,.05),0 7px 18px rgba(var(--kpi-tinte),.15)}
+.finanzas-tarjeta:nth-child(1),.finanzas-tarjeta:nth-child(5){--kpi-tinte:230,138,31}
+.finanzas-tarjeta:nth-child(2),.finanzas-tarjeta:nth-child(6){--kpi-tinte:40,125,181}
+.finanzas-tarjeta:nth-child(4){--kpi-tinte:138,90,54}
+.finanzas-tarjeta .finanzas-tarjeta__icono{background:rgba(var(--kpi-tinte),.12);color:rgb(var(--kpi-tinte))}
+.finanzas-tarjeta__cabecera>span:first-child{color:#778278;font-size:.7rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+.finanzas-tarjeta>strong{font-weight:850;color:#294c2e}
