@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import TarjetaIndicador,{type TonoIndicador} from '../../componentes/TarjetaIndicador';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import '../../estilos/modulos/paginaModuloBase.css';
@@ -159,13 +160,13 @@ function PaginaComunidades({ subseccion, tokenAcceso, alCambiarSubseccion }: Pro
             </p>
           </div>
 
-          <button
+          <Boton variante="secundario"
             className="pagina-comunidades__boton-secundario"
             type="button"
             onClick={() => alCambiarSubseccion('listado')}
           >
             ← Volver al listado
-          </button>
+          </Boton>
         </div>
 
         <FormularioRegistroBasicoComunidad
@@ -205,21 +206,21 @@ function PaginaComunidades({ subseccion, tokenAcceso, alCambiarSubseccion }: Pro
         </div>
 
         <div className="pagina-comunidades__acciones">
-          <button
+          <Boton variante="secundario"
             className="pagina-comunidades__boton-secundario"
             type="button"
             onClick={() => void cargarDatos()}
             disabled={cargando}
           >
             {cargando ? 'Actualizando…' : '↻ Actualizar'}
-          </button>
-          <button
+          </Boton>
+          <Boton variante="primario"
             className="pagina-comunidades__boton-nuevo"
             type="button"
             onClick={() => alCambiarSubseccion('nueva')}
           >
             + Nueva comunidad
-          </button>
+          </Boton>
         </div>
       </div>
 
