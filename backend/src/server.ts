@@ -24,6 +24,7 @@ import { configuracionInstitucionalRouter } from './modules/configuracion/config
 import { administracionAccesosRouter } from './modules/usuarios/accesos.routes.js';
 import { crearRouterProyectos } from './modules/proyectos/proyectos.routes.js';
 import { proveedoresRouter } from './modules/proveedores/proveedores.routes.js';
+import { crearRouterReportes } from './modules/reportes/reportes.routes.js';
 import { pagosRouter } from './modules/pagos/pagos.routes.js';
 import { gestorContratosRouter } from './modules/contratos/contratos.routes.js';
 import { crearRouterPagosOperaciones } from './modules/pagos/pagos-operaciones.routes.js';
@@ -93,6 +94,7 @@ app.use('/api/pagos', crearRouterPagosOperaciones(undefined, componerPagos(datab
   process.env.NOTIFICACIONES_INTERNAS_ENABLED === 'true' ? registrarRevisionPago : undefined,
   process.env.NOTIFICACIONES_INTERNAS_ENABLED === 'true' ? registrarNuevaSolicitudPago : undefined)));
 app.use('/api/pagos', pagosRouter);
+app.use('/api/reportes', crearRouterReportes(databasePool));
 app.use('/api/mapa-impacto', mapaImpactoRouter);
 
 app.use(crearHealthRouter(checkDatabaseConnection));
