@@ -1,0 +1,23 @@
+.centro-personal{display:grid;gap:1rem;min-width:0}
+.centro-personal__encabezado{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap}
+.centro-personal__encabezado h1{margin:.25rem 0;color:var(--institucion-primario,#294c2e);font-size:clamp(1.55rem,3vw,2.4rem);line-height:1.15;letter-spacing:-.025em}
+.centro-personal__encabezado p:not(.eyebrow){color:#607063;margin:.5rem 0}
+.centro-personal__filtros{display:grid;gap:1rem;padding:clamp(1rem,2vw,1.5rem)!important}
+.centro-personal__filtros-titulo{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap}
+.centro-personal__filtros-titulo h2{font-size:1.05rem;margin:0;color:#294c2e}
+.centro-personal__contador{font-size:.82rem;font-weight:700;background:#eaf3e9;color:#28613c;padding:.4rem .75rem;border-radius:1rem}
+.centro-personal__form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;align-items:end}
+.centro-personal__form label{display:grid;gap:.4rem;font-size:.85rem;font-weight:650;color:#355943;min-width:0}
+.centro-personal__busqueda{grid-column:1/-1}
+.centro-personal__form input,.centro-personal__form select{width:100%;min-width:0;box-sizing:border-box;min-height:44px;padding:.65rem .8rem;border:1px solid #c9ddcc;border-radius:.6rem;background:#fff;color:#243f2e;font:inherit;font-weight:400}
+.centro-personal__form input:focus-visible,.centro-personal__form select:focus-visible{outline:2px solid var(--institucion-primario,#2d7446);outline-offset:2px}
+.centro-personal__botones{grid-column:1/-1;display:flex;justify-content:flex-end;gap:.6rem;flex-wrap:wrap}
+.centro-personal__acciones,.centro-personal__paginacion{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.centro-personal__paginacion{justify-content:center}
+.centro-personal__lista{display:grid;gap:.65rem}
+.centro-personal__item{background:#fff;border:1px solid #dbe8d8;border-left:4px solid #dbe8d8;border-radius:.7rem;padding:1rem;overflow-wrap:anywhere}
+.centro-personal__item.no-leida{background:#f4faf3;border-left-color:var(--institucion-primario,#2d7446)}
+.centro-personal__item p{margin:.4rem 0;color:#526456}
+.centro-personal__item small{color:#607063}
+@media(min-width:1250px){.centro-personal__form{grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr))}.centro-personal__busqueda{grid-column:auto}}
+@media(max-width:650px){.centro-personal__form{grid-template-columns:1fr}.centro-personal__botones{justify-content:stretch}.centro-personal__botones button{flex:1}.centro-personal__encabezado>button{width:100%}}

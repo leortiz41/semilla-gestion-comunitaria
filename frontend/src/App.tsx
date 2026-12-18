@@ -394,7 +394,7 @@ function App() {
         return usuario&&accessToken&&usuario.roles.includes('ADMINISTRADOR')&&usuario.permisos.includes('usuarios.gestionar')
           ? <PaginaConfiguracion token={accessToken} onActualizar={setConfiguracion}/> : null;
       case 'notificaciones':
-        return !esDonante&&!esSuperadministrador&&accessToken ? <CentroPersonalNotificaciones token={accessToken} alVolver={()=>setSeccionAdministrativa('dashboard')} alAbrirPagos={usuario?.permisos.includes('pagos.ver')?abrirSolicitudDesdeAviso:undefined} alAbrirProyectos={usuario?.permisos.includes('proyectos.ver')?abrirProyectoDesdeAviso:undefined}/> : null;
+        return !esDonante&&!esSuperadministrador&&accessToken ? <CentroPersonalNotificaciones token={accessToken} alVolver={()=>setSeccionAdministrativa('perfil')} alAbrirPagos={usuario?.permisos.includes('pagos.ver')?abrirSolicitudDesdeAviso:undefined} alAbrirProyectos={usuario?.permisos.includes('proyectos.ver')?abrirProyectoDesdeAviso:undefined}/> : null;
       case 'perfil':
         if (!usuario) return null;
 
@@ -409,6 +409,7 @@ function App() {
             contrasenaActual={contrasenaActual}
             contrasenaNueva={contrasenaNueva}
             confirmacionContrasena={confirmacionContrasena}
+            alAbrirNotificaciones={!esDonante&&!esSuperadministrador?()=>setSeccionAdministrativa('notificaciones'):undefined}
             alVolverDashboard={() => setSeccionAdministrativa('dashboard')}
             alRenovarSesion={handleRefresh}
             alAlternarCambioClave={() => setMostrarCambioClave((actual) => !actual)}

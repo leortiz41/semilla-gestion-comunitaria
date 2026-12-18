@@ -87,3 +87,7 @@
 .perfil-notificaciones__consentimiento input { width: 1.15rem; height: 1.15rem; flex: 0 0 auto; margin-top: .2rem; }
 .perfil-notificaciones__vinculo { display: grid; gap: .75rem; justify-items: start; }
 .perfil-notificaciones .perfil-seguridad-card__acciones { flex-wrap: wrap; }
+
+.perfil-centro-notificaciones{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:clamp(1rem,2vw,1.5rem)!important}
+.perfil-centro-notificaciones h2{color:#2d5638;margin:.2rem 0;font-size:1.3rem}
+@media(max-width:600px){.perfil-centro-notificaciones>button{width:100%}}

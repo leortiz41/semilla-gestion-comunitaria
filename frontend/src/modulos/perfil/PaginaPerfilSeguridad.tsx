@@ -7,6 +7,7 @@ interface PropiedadesPaginaPerfilSeguridad {
  usuario: UsuarioSesion; token: string;
  mensaje?: string|null;error?: string|null;procesando:boolean;
  mostrarCambioClave:boolean;contrasenaActual:string;contrasenaNueva:string;confirmacionContrasena:string;
+ alAbrirNotificaciones?:()=>void;
  alVolverDashboard:()=>void;alRenovarSesion:()=>void;alAlternarCambioClave:()=>void;
  alCambiarContrasena:(event:FormEvent<HTMLFormElement>)=>void;
  alCambiarContrasenaActual:(valor:string)=>void;alCambiarContrasenaNueva:(valor:string)=>void;
@@ -46,7 +47,7 @@ function formatoFoto(file:File):Promise<string>{
 }
 export default function PaginaPerfilSeguridad({
  usuario,token,mensaje,error,procesando,mostrarCambioClave,contrasenaActual,
- contrasenaNueva,confirmacionContrasena,alVolverDashboard,alRenovarSesion,
+ contrasenaNueva,confirmacionContrasena,alVolverDashboard,alRenovarSesion,alAbrirNotificaciones,
  alAlternarCambioClave,alCambiarContrasena,alCambiarContrasenaActual,
  alCambiarContrasenaNueva,alCambiarConfirmacionContrasena,
 }:PropiedadesPaginaPerfilSeguridad){
@@ -163,6 +164,10 @@ export default function PaginaPerfilSeguridad({
     </div>
    </article>
   </div>
+  {alAbrirNotificaciones&&<article className="panel-card perfil-centro-notificaciones">
+   <div><p className="eyebrow">Notificaciones personales</p><h2>Centro de notificaciones</h2><p className="perfil-card__descripcion">Consultá tus avisos y el historial de notificaciones.</p></div>
+   <button type="button" className="primary-button" onClick={alAbrirNotificaciones}>Abrir centro de notificaciones →</button>
+  </article>}
   <PreferenciasNotificaciones key={usuario.id+':'+usuario.organizacion.id} token={token}/>
   {mostrarCambioClave&&<form className="panel-card password-panel" onSubmit={alCambiarContrasena}>
    <div><p className="eyebrow">Seguridad</p><h2>Actualizar contraseña</h2>

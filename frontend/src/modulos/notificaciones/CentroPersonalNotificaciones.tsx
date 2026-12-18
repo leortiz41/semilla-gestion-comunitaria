@@ -1,3 +1,4 @@
+import '../../estilos/modulos/notificaciones/centroPersonal.css';
 import {useEffect,useState} from 'react';
 import {obtenerHistorialNotificaciones,type DestinoProyecto,type FiltrosHistorialNotificaciones} from '../../lib/api';
 import {useNotificacionesInternas} from '../../contextos/NotificacionesProvider';
@@ -15,28 +16,29 @@ export default function CentroPersonalNotificaciones({token,alVolver,alAbrirPago
   return()=>{activo=false;};
  },[token,f,revision,datos]);
  function filtro(k:'categoria'|'estado'|'dias',v:string){setF(a=>({...a,[k]:v,pagina:1}));}
- return <section className="pagina-dashboard">
-  <button type="button" className="secondary-button" onClick={alVolver}>← Volver al Dashboard</button>
-  <h1>Centro personal de notificaciones</h1>
-  <p>{datos?.noLeidas??'—'} sin leer en toda la bandeja</p>
-  <form onSubmit={e=>{e.preventDefault();setF(a=>({...a,busqueda:texto.trim(),pagina:1}));}} style={{display:'flex',flexWrap:'wrap',gap:12,alignItems:'end'}}>
-   <label>Buscar<input value={texto} maxLength={120} onChange={e=>setTexto(e.target.value)} placeholder="Título o mensaje"/></label>
-   <label>Categoría<select value={f.categoria} onChange={e=>filtro('categoria',e.target.value)}><option value="">Todas</option>{['proyectos','actividades','pagos','vencimientos','otros'].map(c=><option key={c} value={c}>{c}</option>)}</select></label>
+ return <section className="centro-personal" aria-labelledby="centro-personal-titulo">
+  <header className="centro-personal__encabezado"><div><p className="eyebrow">Mi cuenta / Notificaciones</p><h1 id="centro-personal-titulo">Centro personal de notificaciones</h1><p>Consultá y organizá tus avisos.</p></div><button type="button" className="secondary-button" onClick={alVolver}>← Volver a Mi perfil</button></header>
+  <div className="panel-card centro-personal__filtros">
+  <div className="centro-personal__filtros-titulo"><h2>Filtrar historial</h2><span className="centro-personal__contador">{datos?.noLeidas??'—'} sin leer</span></div>
+  <form onSubmit={e=>{e.preventDefault();setF(a=>({...a,busqueda:texto.trim(),pagina:1}));}} className="centro-personal__form">
+   <label className="centro-personal__busqueda">Buscar<input value={texto} maxLength={120} onChange={e=>setTexto(e.target.value)} placeholder="Título o mensaje"/></label>
+   <label>Categoría<select value={f.categoria} onChange={e=>filtro('categoria',e.target.value)}><option value="">Todas</option>{['proyectos','actividades','pagos','vencimientos','otros'].map(c=><option key={c} value={c}>{c[0].toUpperCase()+c.slice(1)}</option>)}</select></label>
    <label>Estado<select value={f.estado} onChange={e=>filtro('estado',e.target.value)}><option value="">Todos</option><option value="leidas">Leídas</option><option value="pendientes">Sin leer</option></select></label>
    <label>Período<select value={f.dias} onChange={e=>filtro('dias',e.target.value)}><option value="0">Todo el historial</option>{[7,30,90].map(d=><option key={d} value={d}>Últimos {d} días</option>)}</select></label>
-   <button type="submit" className="primary-button">Buscar</button>
-   <button type="button" className="secondary-button" onClick={()=>{setTexto('');setF({...inicial});}}>Limpiar filtros</button>
+   <div className="centro-personal__botones"><button type="submit" className="primary-button">Buscar</button>
+   <button type="button" className="secondary-button" onClick={()=>{setTexto('');setF({...inicial});}}>Limpiar filtros</button></div>
   </form>
-  <div style={{display:'flex',gap:12,flexWrap:'wrap',margin:'16px 0'}}>
+  </div>
+  <div className="centro-personal__acciones">
    <button type="button" className="secondary-button" disabled={ocupado||!datos?.noLeidas} onClick={()=>void marcar().then(()=>setRevision(x=>x+1))}>Marcar todas como leídas</button>
    <button type="button" className="secondary-button" onClick={()=>setRevision(x=>x+1)}>Actualizar</button>
   </div>
   {(error||errorBandeja)&&<p role="alert">{error||errorBandeja}</p>}
   {cargando?<p role="status">Consultando historial…</p>:resultado&&<>
    {!resultado.notificaciones.length&&<p>No hay notificaciones con estos filtros.</p>}
-   <div style={{display:'grid',gap:8}}>{resultado.notificaciones.map(n=>{
+   <div className="centro-personal__lista">{resultado.notificaciones.map(n=>{
     const proyecto=alAbrirProyectos&&n.destinoProyecto;const pago=alAbrirPagos&&n.destinoPago;
-    return <article key={n.id} className={'campana-notificaciones__item'+(n.leidoEn?'':' no-leida')}>
+    return <article key={n.id} className={'centro-personal__item'+(n.leidoEn?'':' no-leida')}>
      <strong>{n.titulo}</strong><p>{proyecto?[proyecto.proyecto,proyecto.comunidad,proyecto.actividad].filter(Boolean).join(' · '):pago?pago.concepto+' · '+pago.proyecto:n.destinoProyecto!==undefined||n.destinoPago!==undefined?'El detalle de este aviso ya no está disponible.':n.mensaje}</p>
      <small>{new Date(n.creadoEn).toLocaleString('es-HN')} · {n.leidoEn?'Leída':'Sin leer'}</small>
      <div className="campana-notificaciones__acciones">
@@ -46,7 +48,7 @@ export default function CentroPersonalNotificaciones({token,alVolver,alAbrirPago
      </div>
     </article>;
    })}</div>
-   <div style={{display:'flex',gap:12,alignItems:'center',marginTop:16}}>
+   <div className="centro-personal__paginacion">
     <button type="button" className="secondary-button" disabled={f.pagina===1} onClick={()=>setF(a=>({...a,pagina:a.pagina-1}))}>Anterior</button>
     <span>Página {f.pagina}</span>
     <button type="button" className="secondary-button" disabled={!resultado.hayMas} onClick={()=>setF(a=>({...a,pagina:a.pagina+1}))}>Siguiente</button>
