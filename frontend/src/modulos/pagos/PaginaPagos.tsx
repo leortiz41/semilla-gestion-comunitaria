@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import TarjetaIndicador from '../../componentes/TarjetaIndicador';
 import {ClipboardList,Clock3,BadgeCheck} from 'lucide-react';
 import HistorialPagos from './componentes/HistorialPagos';
@@ -129,12 +130,12 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar,solicit
   {vista==='proveedores'&&<>
    <div className="pagos-herramientas">
     <label htmlFor="pagos-buscar-proveedor">Buscar proveedor o contratista <input id="pagos-buscar-proveedor" type="search" value={filtro} onChange={e=>setFiltro(e.target.value)} placeholder="Nombre o especialidad"/></label>
-    {puedeGestionar&&<button type="button" onClick={()=>abrir()}>+ Registrar proveedor o contratista</button>}
+    {puedeGestionar&&<Boton variante="primario" type="button" onClick={()=>abrir()}>+ Registrar proveedor o contratista</Boton>}
    </div>
    <div className="pagos-listado">{proveedores.filter(p=>(p.nombre+' '+(p.categoria||'')).toLowerCase().includes(filtro.toLowerCase())).map(p=>
     <article key={p.id}><strong>{p.nombre}</strong><span>{p.tipo} · {p.categoria||'Sin especialidad'}</span>
       <span>{p.telefono||'Sin teléfono'} · {p.activo?'Activo':'Inactivo'}</span>
-      {puedeGestionar&&<button type="button" onClick={()=>abrir(p)}>Editar ficha</button>}</article>)}
+      {puedeGestionar&&<Boton variante="advertencia" type="button" onClick={()=>abrir(p)}>Editar ficha</Boton>}</article>)}
     {!cargando&&!proveedores.length&&<p>No existen proveedores registrados.</p>}</div>
   </>}
   {formulario&&puedeGestionar&&<div className="pagos-modal-fondo" role="presentation" onMouseDown={e=>{if(e.currentTarget===e.target&&!guardando)setFormulario(null);}}>
@@ -171,9 +172,9 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar,solicit
        <small className="pagos-ayuda">Explicá qué tipo de contratación incluirá esta categoría.</small>
       </label>
       <div className="pagos-acciones-tipo">
-       <button type="button" disabled={guardando} onClick={()=>setNuevoTipo(false)}>Cancelar</button>
-       <button type="button" disabled={guardando||nombreTipo.trim().length<2}
-        onClick={()=>void crearTipo()}>Guardar y seleccionar tipo</button>
+       <Boton variante="secundario" type="button" disabled={guardando} onClick={()=>setNuevoTipo(false)}>Cancelar</Boton>
+       <Boton variante="primario" type="button" disabled={guardando||nombreTipo.trim().length<2}
+        onClick={()=>void crearTipo()}>Guardar y seleccionar tipo</Boton>
       </div>
      </div>}
      {(['categoria','rtn','propietario','telefono','email','direccion','observaciones'] as const).map(k=>
@@ -200,8 +201,8 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar,solicit
         } as const)[k]}</small>
       </label>)}
      {editando&&<label><input type="checkbox" checked={formulario.activo} onChange={e=>setFormulario({...formulario,activo:e.target.checked})}/> Activo</label>}
-     <footer><button type="button" disabled={guardando} onClick={()=>setFormulario(null)}>Cancelar</button>
-      <button type="submit" disabled={guardando||nuevoTipo}>{guardando?'Guardando…':'Guardar'}</button></footer>
+     <footer><Boton variante="secundario" type="button" disabled={guardando} onClick={()=>setFormulario(null)}>Cancelar</Boton>
+      <Boton variante="primario" type="submit" disabled={guardando||nuevoTipo}>{guardando?'Guardando…':'Guardar'}</Boton></footer>
     </form>
    </section>
   </div>}
