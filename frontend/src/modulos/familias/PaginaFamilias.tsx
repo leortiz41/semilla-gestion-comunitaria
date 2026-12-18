@@ -1,3 +1,5 @@
+import TarjetaIndicador from '../../componentes/TarjetaIndicador';
+import {Users,ClipboardCheck,MapPin} from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import EvaluacionFamilia from './EvaluacionFamilia';
 import AsignacionViviendas from './AsignacionViviendas';
@@ -161,9 +163,9 @@ export default function PaginaFamilias({
       </div>
       {vista==='asignaciones'&&puedeGestionar?<AsignacionViviendas token={token} onTerminar={()=>setRecarga(n=>n+1)} />:<>
       <div className="familias-resumen" aria-label="Resumen de familias">
-        <article><span>Familias activas</span><strong>{familias.filter((f) => f.activo).length}</strong></article>
-        <article><span>Con evaluaciones</span><strong>{familias.filter((f) => f.evaluacionesRegistradas > 0).length}</strong></article>
-        <article><span>Comunidades registradas</span><strong>{new Set(familias.map((f) => f.comunidadId)).size}</strong></article>
+        <TarjetaIndicador etiqueta="Familias activas" valor={familias.filter((f) => f.activo).length} tono="verde" icono={<Users size={19}/>} />
+        <TarjetaIndicador etiqueta="Con evaluaciones" valor={familias.filter((f) => f.evaluacionesRegistradas > 0).length} tono="azul" icono={<ClipboardCheck size={19}/>} />
+        <TarjetaIndicador etiqueta="Comunidades registradas" valor={new Set(familias.map((f) => f.comunidadId)).size} tono="naranja" icono={<MapPin size={19}/>} />
       </div>
 
       <div className="familias-barra">
