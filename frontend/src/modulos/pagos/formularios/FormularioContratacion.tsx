@@ -1,3 +1,4 @@
+import Boton from '../../../shared/componentes/Boton';
 import SelectorBuscable from '../SelectorBuscable';
 import type {useFlujoPagos} from '../hooks/useFlujoPagos';
 
@@ -14,6 +15,6 @@ export default function FormularioContratacion({flujo}:{flujo:ReturnType<typeof 
     <label>Cargo u oficio *<input required maxLength={120} placeholder="Ej. Maestro de obra" value={contrato.cargo} onChange={e=>setContrato({...contrato,cargo:e.target.value})}/></label>
     <label>Tipo de contrato *<input required maxLength={80} value={contrato.tipoContrato} onChange={e=>setContrato({...contrato,tipoContrato:e.target.value})}/></label>
     <label>Valor pactado (L) *<input required type="number" min=".01" step=".01" value={contrato.valorContrato} onChange={e=>setContrato({...contrato,valorContrato:e.target.value})}/></label>
-    <div className="pagos-flujo__acciones"><button disabled={guardando} type="submit">Guardar contratación</button><button type="button" onClick={()=>setFormulario(null)}>Cancelar</button></div>
+    <div className="pagos-flujo__acciones"><Boton variante="primario" disabled={guardando} type="submit">Guardar contratación</Boton><Boton variante="secundario" type="button" onClick={()=>setFormulario(null)}>Cancelar</Boton></div>
    </form>;
 }
