@@ -46,3 +46,6 @@ GET /configuracion-institucional/plantillas/informe_evidencias/publicada, limita
 
 ## Reportes: resumen ejecutivo y plantilla consolidada
 Los tres índices impresos incluyen indicadores calculados sobre el conjunto filtrado, no sobre la página visible. El consolidado reutiliza la plantilla publicada informe_evidencias y el mismo renderizador que el informe individual; mantiene resumen, detalle de avances validados y aviso de alcance fuera de los bloques editables. Identifica la referencia como proyecto, no como folio emitido; el período corresponde a fechas de avances incluidos. Permite actualizar formato sin salir. Si falla consulta bloquea impresión. No agrega dependencias ni migraciones. Pendientes: XLSX, PDF nativo, pruebas visuales y rendimiento.
+
+## Catálogo y selección visual
+Acceso independiente al consolidado con permisos de evidencias; el CSV de ese acceso sigue siendo índice filtrado, no documento fotográfico. Miniaturas locales de seis fotos por página, descargas autorizadas secuenciales, cancelación y revocación de URLs; orden por botones accesibles. Las miniaturas requieren descargar originales (no existe endpoint optimizado); la selección final mantiene límite de 12. Pendiente medir memoria y latencia, validar navegador y evaluar ExcelJS con lockfile generado por npm y auditoría. No se instala una dependencia sin lockfile.
