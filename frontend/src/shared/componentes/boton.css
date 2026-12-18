@@ -9,4 +9,7 @@
 .semilla-boton:hover:not(:disabled){box-shadow:0 7px 16px #30453024}
 .semilla-boton:focus-visible{outline:3px solid #52875d;outline-offset:3px}
 .semilla-boton:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
-@media(prefers-reduced-motion:reduce){.semilla-boton{transition:none}.semilla-boton:hover:not(:disabled){transform:none}}
+.semilla-boton__icono{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.semilla-boton__carga{animation:semilla-boton-giro .85s linear infinite}
+@keyframes semilla-boton-giro{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.semilla-boton{transition:none}.semilla-boton:hover:not(:disabled){transform:none}.semilla-boton__carga{animation:none}}
