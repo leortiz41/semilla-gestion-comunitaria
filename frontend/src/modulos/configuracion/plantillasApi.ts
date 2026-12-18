@@ -1,4 +1,6 @@
-export type Formato={titulo:string;campos:string[];firmas:string[];pie:string;color:string;mostrarLogo:boolean;mostrarLema:boolean};
+export type Bloque={tipo:'campo'|'texto'|'separador';valor:string;ancho:1|2;alineacion:'left'|'center'|'right';tamano:number;negrita:boolean};
+export type Diseno={esquema:1;fuente:'Arial'|'Georgia'|'Verdana';papel:'A4'|'LETTER'|'LEGAL';orientacion:'portrait'|'landscape';margen:number;bloques:Bloque[]};
+export type Formato={titulo:string;campos:string[];firmas:string[];pie:string;color:string;mostrarLogo:boolean;mostrarLema:boolean;diseno?:Diseno};
 export type Version={tipo:string;version:number;configuracion:Formato;autorId:string;creadoEn:string};
 export type Catalogo=Record<string,{obligatorios:string[];opcionales:string[]}>;
 export type Resultado={catalogo:Catalogo;plantillas:Version[]};
