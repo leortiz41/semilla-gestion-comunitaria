@@ -1,3 +1,4 @@
+import ResumenFinanciero from './ResumenFinanciero';
 import PanelFiltrosReporte from './PanelFiltrosReporte';
 import TablaReporte from './TablaReporte';
 import { calcularIndicadores } from './indicadoresReporte';
@@ -52,8 +53,8 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
     onVista={captura=>registrar?.({tipo:'Vista PDF',titulo:informe.titulo,filtros:resumenFiltros,captura})} titulo={informe.titulo} etiqueta="Vista previa del reporte / PDF" disabled={!filas.length||filas.length>200}>{!portada&&<ResumenDocumento indicadores={indicadores} contexto={resumenFiltros}/>}<h3>{id==='proyectos'?'Detalle de la cartera':'Detalle de registros'}</h3>{portada&&id==='proyectos'&&<p>Tipos de proyecto · {cartera.tipos} &nbsp; | &nbsp; Estados presentes · {cartera.estados}</p>}<TablaReporte registros={filas} columnas={informe.columnas} id={id} impresion/><p>Alcance: información disponible según los permisos y filtros aplicados.</p></BotonDocumento>}</div>
    {error?<p role="alert">{error}</p>:!informe?<p role="status">Consultando reporte…</p>:<>
     <h2>{informe.titulo}</h2><p>{filas.length} registros coincidentes</p>{filas.length>200&&<p>Para imprimir, reducí los filtros a 200 registros o menos. La exportación conserva todos los resultados filtrados.</p>}{id==='consolidado'&&<InformeConsolidado portada={portada} key={token+':'+revision} token={token} avances={avances} institucion={nombreInstitucional} filtros={resumenFiltros}/>}
-    {id==='financiero'&&<><p>Saldo presupuestario calculado sobre desembolsos confirmados. Corte acumulado, no por período.</p><ResumenDocumento indicadores={indicadores} contexto={resumenFiltros}/></>}
-    {id!=='consolidado'&&<><div className="reportes-tabla"><TablaReporte registros={filas.slice((actual-1)*25,actual*25)} columnas={informe.columnas} id={id}/></div>
+    {id==='financiero'&&<ResumenFinanciero filas={filas} moneda={informe.moneda??''} indicadores={indicadores}/>}
+    {id!=='consolidado'&&<><div className={id==='financiero'?'reportes-tabla finanzas-tabla':'reportes-tabla'}><TablaReporte registros={filas.slice((actual-1)*25,actual*25)} columnas={informe.columnas} id={id}/></div>
     {!filas.length&&<p>No hay registros para los filtros seleccionados.</p>}
     <div className="reportes-paginas"><button type="button" className="secondary-button" disabled={actual===1} onClick={()=>setPagina(actual-1)}>Anterior</button><span>Página {actual} de {paginas}</span><button type="button" className="secondary-button" disabled={actual===paginas} onClick={()=>setPagina(actual+1)}>Siguiente</button></div></>}
    </>}
