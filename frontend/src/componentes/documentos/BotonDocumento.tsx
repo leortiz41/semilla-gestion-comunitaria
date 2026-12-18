@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {flushSync} from 'react-dom';
 import {useIdentidadDocumental} from '../../contextos/IdentidadDocumental';
-import estilosDocumento from '../../estilos/componentes/documentos.css?inline';
+import estilosDocumento from '../../estilos/componentes/documentos';
 
 export default function BotonDocumento({titulo,etiqueta,disabled,children}:{titulo:string;etiqueta:string;disabled?:boolean;children:ReactNode}){
  const identidad=useIdentidadDocumental();
