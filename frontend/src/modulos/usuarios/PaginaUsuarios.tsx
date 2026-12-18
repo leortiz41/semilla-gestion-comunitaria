@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import { useEffect, useState } from 'react';
 import PanelAccesoDonantes from './PanelAccesoDonantes';
 import PanelCuentasOrganizacion from './PanelCuentasOrganizacion';
@@ -49,11 +50,11 @@ function PaginaUsuarios({
                 {error && (
                   <div role="alert">
                     <p>{error}</p>
-                    <button type="button" onClick={() => {
+                    <Boton variante="secundario" type="button" onClick={() => {
                       setError('');
                       setRoles(null);
                       setIntento((actual) => actual + 1);
-                    }}>Reintentar</button>
+                    }}>Reintentar</Boton>
                   </div>
                 )}
                 {!error && roles === null && <p role="status">Cargando roles disponibles…</p>}
