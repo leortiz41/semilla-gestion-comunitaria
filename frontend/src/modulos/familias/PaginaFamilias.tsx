@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import TarjetaIndicador from '../../componentes/TarjetaIndicador';
 import {Users,ClipboardCheck,MapPin} from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
@@ -186,8 +187,8 @@ export default function PaginaFamilias({
             <option value="todas">Todas</option>
           </select>
         </label>
-        {puedeGestionar && <button type="button" className="familias-boton-principal"
-          onClick={() => abrir()}>+ Registrar familia</button>}
+        {puedeGestionar && <Boton variante="primario" type="button" className="familias-boton-principal"
+          onClick={() => abrir()}>+ Registrar familia</Boton>}
       </div>
 
       {mensaje && <p role="status" className="familias-aviso">{mensaje}</p>}
@@ -216,12 +217,12 @@ export default function PaginaFamilias({
               <div><dt>Evaluaciones</dt><dd>{familia.evaluacionesRegistradas}</dd></div>
             </dl>
             <div className="familias-acciones">
-              <button type="button" onClick={() => setFamiliaPerfil(familia)}>Ver expediente y evaluación</button>
-              {puedeGestionar && <button type="button" onClick={() => abrir(familia)}>Editar datos generales</button>}
-              {puedeGestionar && <button type="button" className={familia.activo ? 'familias-boton-desactivar' : 'familias-boton-activar'}
+              <Boton variante="informativo" type="button" onClick={() => setFamiliaPerfil(familia)}>Ver expediente y evaluación</Boton>
+              {puedeGestionar && <Boton variante="advertencia" type="button" onClick={() => abrir(familia)}>Editar datos generales</Boton>}
+              {puedeGestionar && <Boton variante={familia.activo?'destructivo':'primario'} type="button" className={familia.activo ? 'familias-boton-desactivar' : 'familias-boton-activar'}
                 onClick={() => { setErrorEstado(''); setConfirmarEstado(familia); }}>
                 {familia.activo ? 'Desactivar familia' : 'Activar familia'}
-              </button>}
+              </Boton>}
             </div>
           </article>
         ))}
@@ -243,12 +244,12 @@ export default function PaginaFamilias({
             <p className="familias-nota">Se conservarán su expediente, integrantes, documentos, evaluaciones y asignaciones existentes.</p>
             {errorEstado && <p role="alert" className="familias-error">{errorEstado}</p>}
             <footer>
-              <button type="button" autoFocus disabled={cambiandoEstado} onClick={() => setConfirmarEstado(null)}>Cancelar</button>
-              <button type="button" disabled={cambiandoEstado}
+              <Boton variante="secundario" type="button" autoFocus disabled={cambiandoEstado} onClick={() => setConfirmarEstado(null)}>Cancelar</Boton>
+              <Boton variante={confirmarEstado.activo?'destructivo':'primario'} type="button" disabled={cambiandoEstado}
                 className={confirmarEstado.activo ? 'familias-boton-desactivar' : 'familias-boton-principal'}
                 onClick={() => void cambiarEstado()}>
                 {cambiandoEstado ? 'Guardando…' : confirmarEstado.activo ? 'Desactivar' : 'Activar'}
-              </button>
+              </Boton>
             </footer>
           </section>
         </div>
@@ -262,8 +263,8 @@ export default function PaginaFamilias({
                 <span className="familias-tarjeta__etiqueta">Ficha inicial</span>
                 <h2 id="familias-form-titulo">{editandoId ? 'Editar familia' : 'Registrar familia'}</h2>
               </div>
-              <button type="button" onClick={() => setFormulario(null)} disabled={guardando}
-                aria-label="Cerrar formulario">✕</button>
+              <Boton variante="secundario" tamano="icono" type="button" onClick={() => setFormulario(null)} disabled={guardando}
+                aria-label="Cerrar formulario">✕</Boton>
             </header>
             <form onSubmit={(e) => void guardar(e)}>
               <label>Comunidad *
@@ -289,10 +290,10 @@ export default function PaginaFamilias({
               </label>
               <p className="familias-nota">No ingresés números de identidad ni documentos personales en observaciones. La documentación tendrá una sección protegida.</p>
               <footer>
-                <button type="button" onClick={() => setFormulario(null)} disabled={guardando}>Cancelar</button>
-                <button type="submit" className="familias-boton-principal" disabled={guardando}>
+                <Boton variante="secundario" type="button" onClick={() => setFormulario(null)} disabled={guardando}>Cancelar</Boton>
+                <Boton variante="primario" type="submit" className="familias-boton-principal" disabled={guardando}>
                   {guardando ? 'Guardando…' : 'Guardar expediente'}
-                </button>
+                </Boton>
               </footer>
             </form>
           </section>
