@@ -1,3 +1,4 @@
+import ResumenCartera,{estadoCartera,formatoMonto} from './ResumenCartera';
 import HistorialReportes,{descargarArchivo,useRegistrarInforme} from './HistorialReportes';
 import BotonExcel from './BotonExcel';
 import {useEffect,useMemo,useState} from 'react';
@@ -7,7 +8,7 @@ import '../../estilos/modulos/reportes/reportes.css';
 import InformeConsolidado from './InformeConsolidado';
 import ResumenDocumento from '../../componentes/documentos/ResumenDocumento';
 type Fila=string[];
-type Informe={titulo:string;columnas:string[];filas:Fila[];avances?:AvanceConFotografias[]};
+type Informe={moneda?:string;titulo:string;columnas:string[];filas:Fila[];avances?:AvanceConFotografias[]};
 const catalogo=[
  {id:'proyectos',titulo:'Cartera de proyectos',categoria:'Gestión de proyectos',descripcion:'Estado, fechas y presupuesto de los proyectos.',permiso:'proyectos.ver'},
  {id:'comunidades',titulo:'Cobertura de comunidades',categoria:'Impacto comunitario',descripcion:'Cobertura territorial y estado de comunidades.',permiso:'comunidades.ver'},
@@ -18,7 +19,7 @@ type Id=typeof catalogo[number]['id'];
 async function consultar(token:string,id:Id):Promise<Informe>{
  if(id==='proyectos'){
   const d=await obtenerProyectosAdministrativos(token);
-  return {titulo:'Cartera de proyectos',columnas:['Proyecto','Comunidad','Tipo','Estado','Inicio','Fin','Presupuesto ('+d.moneda+')'],filas:d.proyectos.map(p=>[p.nombre,p.comunidad,p.tipo,p.estado,p.fechaInicio,p.fechaFin??'',String(p.presupuesto)])};
+  return {moneda:d.moneda,titulo:'Cartera de proyectos',columnas:['Proyecto','Comunidad','Tipo','Estado','Inicio','Fin','Presupuesto ('+d.moneda+')'],filas:d.proyectos.map(p=>[p.nombre,p.comunidad,p.tipo,p.estado,p.fechaInicio,p.fechaFin??'',String(p.presupuesto)])};
  }
  if(id==='comunidades'){
   const d=await listarComunidades(token);
@@ -71,7 +72,17 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
   return [{etiqueta:'Proyectos',valor:filas.length},{etiqueta:'Comunidades (nombres)',valor:distintos('Comunidad')},{etiqueta:'Tipos de proyecto',valor:distintos('Tipo')},{etiqueta:'Estados presentes',valor:distintos('Estado')}];
  },[id,informe,filas,avances]);
  const paginas=Math.max(1,Math.ceil(filas.length/25));const actual=Math.min(pagina,paginas);
- function tabla(registros:Fila[]){return <table><thead><tr>{informe?.columnas.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{registros.map((f,i)=><tr key={i}>{f.map((c,j)=><td key={j}>{c}</td>)}</tr>)}</tbody></table>;}
+ function tabla(registros:Fila[],impresion=false){
+  const cartera=impresion&&id==='proyectos';
+  function mostrar(valor:string,columna:number){
+   if(!cartera)return valor;
+   if(!valor.trim())return '—';
+   if(columna===3)return estadoCartera(valor);
+   if(columna===4||columna===5)return valor.slice(0,10).split('-').reverse().join('/');
+   if(columna===6&&Number.isFinite(Number(valor)))return formatoMonto(Number(valor));
+   return valor;
+  }
+  return <table className={cartera?'documento-cartera':undefined}><thead><tr>{informe?.columnas.map(c=><th key={c} scope="col">{c}</th>)}</tr></thead><tbody>{registros.map((f,i)=><tr key={i}>{f.map((c,j)=><td key={j}>{mostrar(c,j)}</td>)}</tr>)}</tbody></table>;}
  return <section className="reportes-centro">
   <header><p className="eyebrow">Administración / Reportes</p><h1>Centro de reportes</h1><p>Consulta, imprime y exporta información autorizada de tu organización.</p></header>
   <HistorialReportes/>
@@ -84,8 +95,10 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
    <button type="button" className="secondary-button" onClick={()=>setRevision(v=>v+1)}>Actualizar</button>
    {informe&&id!=='consolidado'&&<BotonExcel datos={{institucion:nombreInstitucional,titulo:informe.titulo,filtros:resumenFiltros,indicadores,columnas:informe.columnas,filas}}/>}
    <button type="button" className="secondary-button" disabled={!informe||!filas.length} onClick={()=>{if(informe){const archivo=exportar(informe,filas);registrar?.({tipo:'CSV',titulo:id==='consolidado'?'Índice de evidencias':informe.titulo,filtros:resumenFiltros,...archivo});}}}>{id==='consolidado'?'Exportar índice CSV':'Exportar CSV'}</button>
-   {informe&&id!=='consolidado'&&<BotonDocumento portada={portada?{periodo,proyecto:filtros.Proyecto,alcance:(filas.length===1?'1 registro':filas.length+' registros')+' · '+resumenFiltros}:undefined}
-    onVista={captura=>registrar?.({tipo:'Vista PDF',titulo:informe.titulo,filtros:resumenFiltros,captura})} titulo={informe.titulo} etiqueta="Vista previa del reporte / PDF" disabled={!filas.length||filas.length>200}><ResumenDocumento indicadores={indicadores} contexto={resumenFiltros}/><h3>Detalle de registros</h3>{tabla(filas)}<p>Alcance: información disponible según los permisos y filtros aplicados.</p></BotonDocumento>}</div>
+   {informe&&id!=='consolidado'&&<BotonDocumento portada={portada?{periodo,proyecto:filtros.Proyecto,
+    resumen:id==='proyectos'?<ResumenCartera filas={filas} moneda={informe.moneda??''}/>:<ResumenDocumento indicadores={indicadores} contexto=""/>,
+    alcance:resumenFiltros==='Sin filtros'?'Todos los registros autorizados':resumenFiltros}:undefined}
+    onVista={captura=>registrar?.({tipo:'Vista PDF',titulo:informe.titulo,filtros:resumenFiltros,captura})} titulo={informe.titulo} etiqueta="Vista previa del reporte / PDF" disabled={!filas.length||filas.length>200}>{!portada&&<ResumenDocumento indicadores={indicadores} contexto={resumenFiltros}/>}<h3>{id==='proyectos'?'Detalle de la cartera':'Detalle de registros'}</h3>{portada&&id==='proyectos'&&<p>Tipos de proyecto · {indicadores[2].valor} &nbsp; | &nbsp; Estados presentes · {indicadores[3].valor}</p>}{tabla(filas,true)}<p>Alcance: información disponible según los permisos y filtros aplicados.</p></BotonDocumento>}</div>
    {error?<p role="alert">{error}</p>:!informe?<p role="status">Consultando reporte…</p>:<>
     <h2>{informe.titulo}</h2><p>{filas.length} registros coincidentes</p>{filas.length>200&&<p>Para imprimir, reducí los filtros a 200 registros o menos. La exportación conserva todos los resultados filtrados.</p>}{id==='consolidado'&&<InformeConsolidado portada={portada} key={token+':'+revision} token={token} avances={avances} institucion={nombreInstitucional} filtros={resumenFiltros}/>}
     {id!=='consolidado'&&<><div className="reportes-tabla">{tabla(filas.slice((actual-1)*25,actual*25))}</div>
