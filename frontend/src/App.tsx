@@ -488,7 +488,7 @@ function App() {
             <p className="eyebrow">Acceso seguro</p>
             <h1 className="auth-title">Bienvenido a Semilla</h1>
             <p>
-              Inicia sesión para validar tu identidad, rol y permisos contra el backend y Neon PostgreSQL.
+              Inicia sesión para validar tu identidad, rol y permisos.
             </p>
             <button className="text-button" type="button" onClick={() => { setVista('inicio'); mostrarRutaBienvenida(); }}>
               ← Volver al inicio
@@ -546,7 +546,7 @@ function App() {
             )}
 
             <p className="form-help">
-              La sesión utiliza un JWT de acceso y un refresh token protegido mediante cookie HttpOnly.
+              Recuerda mantener tu información de inicio de sesión segura.
             </p>
           </form>
         </section>

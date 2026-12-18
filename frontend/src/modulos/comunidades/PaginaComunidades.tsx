@@ -201,7 +201,7 @@ function PaginaComunidades({ subseccion, tokenAcceso, alCambiarSubseccion }: Pro
             Comunidades
           </h1>
           <p className="pagina-modulo__descripcion">
-            Organiza las zonas y comunidades atendidas por Semilla y consulta la información territorial registrada en PostgreSQL.
+            Organiza las zonas y comunidades atendidas por Semilla y consulta la información territorial registrada en la plataforma.
           </p>
         </div>
 
