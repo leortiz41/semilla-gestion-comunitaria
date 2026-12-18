@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import { useEffect, useState, type FormEvent } from 'react';
 import '../../estilos/modulos/proyectos/brigadas-recursos.css';
 import {
@@ -143,8 +144,8 @@ export default function BrigadasRecursosProyecto({ token, proyectoId, actividade
                   : 'Apoyo general al proyecto'}</p>
                 {puedeGestionar && (
                   <div className="actividad-avance__acciones">
-                    <button type="button" className="brigadas-accion" onClick={() => seleccionar(brigada.id)}>Editar aportes</button>
-                    <button type="button" className="brigadas-accion" disabled={guardando} onClick={() => void desvincular(brigada)}>Desvincular</button>
+                    <Boton variante="advertencia" type="button" className="brigadas-accion" onClick={() => seleccionar(brigada.id)}>Editar aportes</Boton>
+                    <Boton variante="destructivo" type="button" className="brigadas-accion" disabled={guardando} onClick={() => void desvincular(brigada)}>Desvincular</Boton>
                   </div>
                 )}
               </article>
@@ -210,8 +211,8 @@ export default function BrigadasRecursosProyecto({ token, proyectoId, actividade
                     onChange={(evento) => setDatos((actual) => ({ ...actual, observaciones: evento.target.value || null }))} />
                 </label>
                 <div className="actividad-plan-form__acciones proyecto-brigadas-recursos__acciones">
-                  <button type="submit" disabled={!seleccionada || guardando}>{guardando ? 'Guardando…' : 'Guardar brigada y recursos'}</button>
-                  {seleccionada && <button type="button" className="brigadas-accion" onClick={() => setSeleccionada('')}>Cancelar</button>}
+                  <Boton variante="primario" type="submit" disabled={!seleccionada || guardando}>{guardando ? 'Guardando…' : 'Guardar brigada y recursos'}</Boton>
+                  {seleccionada && <Boton variante="secundario" type="button" className="brigadas-accion" onClick={() => setSeleccionada('')}>Cancelar</Boton>}
                 </div>
               </fieldset>
             </form>
