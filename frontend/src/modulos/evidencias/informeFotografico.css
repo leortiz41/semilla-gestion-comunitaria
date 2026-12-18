@@ -1,0 +1,9 @@
+.informe-fotografico__campo{display:grid;gap:.4rem;font-weight:650;color:#315f3a}
+.informe-fotografico__campo select{width:100%;min-height:40px;border:1px solid #c9d9c7;border-radius:10px;background:#fff;color:#263d2b;padding:.5rem .7rem;font:inherit}
+.informe-fotografico__campo select:focus-visible{outline:3px solid #52875d;outline-offset:2px}
+.informe-fotografico__alerta{display:grid;justify-items:start;gap:.5rem;padding:.75rem;margin:.6rem 0;border:1px solid #ead4b3;border-radius:11px;background:#fffaf0;color:#87501b}
+.informe-fotografico__alerta p{margin:0;color:inherit}
+.informe-fotografico__carga{display:flex;align-items:center;gap:.5rem}
+.informe-fotografico__carga svg{flex-shrink:0;animation:semilla-informe-giro .85s linear infinite}
+@keyframes semilla-informe-giro{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.informe-fotografico__carga svg{animation:none}}
