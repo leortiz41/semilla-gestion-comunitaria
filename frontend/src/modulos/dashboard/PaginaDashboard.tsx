@@ -1,3 +1,4 @@
+import {MapPin,Users,CheckCircle,FolderOpen,ClipboardCheck,Wallet,Camera,Folder} from 'lucide-react';
 import WidgetNotificacionesInternas from './componentes/WidgetNotificacionesInternas';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { EChartsCoreOption } from 'echarts/core';
@@ -213,8 +214,9 @@ export default function PaginaDashboard({
     maximumFractionDigits: 0,
   }).format(importe)} ${moneda}`;
 
-  const indicador = (valor: string | number, detalle: string) => (
+  const indicador = (valor: string | number, detalle: string, Icono: typeof Wallet) => (
     <div className="dashboard-indicador">
+      <span className="dashboard-kpi-icono"><Icono size={20} strokeWidth={1.7} aria-hidden="true"/></span>
       <strong>{valor}</strong>
       <p>{detalle}</p>
     </div>
@@ -224,10 +226,10 @@ export default function PaginaDashboard({
   const contenido = {
     notificacionesInternas:{titulo:'Mis notificaciones',contenido:<WidgetNotificacionesInternas token={tokenAcceso??null} revision={recarga}/>},
     ...(puedeVerNotificaciones&&tokenAcceso?{notificaciones:{titulo:'Comunicaciones externas',contenido:<WidgetNotificaciones token={tokenAcceso} revision={recarga}/>}}:{}),
-    proyectos: { titulo: 'Proyectos en curso', contenido: indicador(estadisticas?.proyectosActivos ?? '—', 'No incluye proyectos finalizados ni cancelados') },
-    actividades: { titulo: 'Avances validados', contenido: indicador(estadisticas?.avancesValidados ?? '—', 'Registros revisados y aprobados') },
-    presupuesto: { titulo: 'Presupuesto asignado', contenido: indicador(estadisticas ? dinero(estadisticas.presupuestoAsignado) : '—', 'No representa dinero gastado') },
-    evidencias: { titulo: 'Fotografías guardadas', contenido: indicador(estadisticas?.evidenciasRegistradas ?? '—', 'Evidencias vinculadas a proyectos') },
+    proyectos: { titulo: 'Proyectos en curso', contenido: indicador(estadisticas?.proyectosActivos ?? '—', 'No incluye proyectos finalizados ni cancelados', FolderOpen) },
+    actividades: { titulo: 'Avances validados', contenido: indicador(estadisticas?.avancesValidados ?? '—', 'Registros revisados y aprobados', ClipboardCheck) },
+    presupuesto: { titulo: 'Presupuesto asignado', contenido: indicador(estadisticas ? dinero(estadisticas.presupuestoAsignado) : '—', 'No representa dinero gastado', Wallet) },
+    evidencias: { titulo: 'Fotografías guardadas', contenido: indicador(estadisticas?.evidenciasRegistradas ?? '—', 'Evidencias vinculadas a proyectos', Camera) },
     estados: { titulo: 'Proyectos por estado', contenido: (estadisticas?.proyectosPorEstado.length ?? 0) > 0
       ? <GraficaECharts opcion={graficoEstados} descripcion="Distribución de proyectos por estado administrativo" /> : mensajeSinDatos },
     areas: { titulo: 'Proyectos por área', contenido: (estadisticas?.proyectosPorArea.length ?? 0) > 0
@@ -300,10 +302,10 @@ export default function PaginaDashboard({
       {errorPreferencias && <p role="alert" className="dashboard-error">{errorPreferencias}</p>}
       <div className="dashboard-comunidades">
         <p className="dashboard-comunidades__nota">Comunidades: resumen general de la organización, sin filtros de proyecto o período.</p>
-        <div><span>Comunidades registradas</span><strong>{resumen?.comunidadesRegistradas ?? '—'}</strong></div>
-        <div><span>Comunidades activas</span><strong>{resumen?.comunidadesActivas ?? '—'}</strong></div>
-        <div><span>Proyectos finalizados</span><strong>{estadisticas?.proyectosFinalizados ?? '—'}</strong></div>
-        <div><span>Total de proyectos</span><strong>{estadisticas?.proyectosTotales ?? '—'}</strong></div>
+        <div><div className="dashboard-kpi-cabecera"><span>Comunidades registradas</span><span className="dashboard-kpi-icono"><MapPin size={19} aria-hidden="true"/></span></div><strong>{resumen?.comunidadesRegistradas ?? '—'}</strong><small>Total institucional</small></div>
+        <div><div className="dashboard-kpi-cabecera"><span>Comunidades activas</span><span className="dashboard-kpi-icono"><Users size={19} aria-hidden="true"/></span></div><strong>{resumen?.comunidadesActivas ?? '—'}</strong><small>Comunidades habilitadas</small></div>
+        <div><div className="dashboard-kpi-cabecera"><span>Proyectos finalizados</span><span className="dashboard-kpi-icono"><CheckCircle size={19} aria-hidden="true"/></span></div><strong>{estadisticas?.proyectosFinalizados ?? '—'}</strong><small>Según filtros aplicados</small></div>
+        <div><div className="dashboard-kpi-cabecera"><span>Total de proyectos</span><span className="dashboard-kpi-icono"><Folder size={19} aria-hidden="true"/></span></div><strong>{estadisticas?.proyectosTotales ?? '—'}</strong><small>Según filtros aplicados</small></div>
       </div>
       {cargando && !estadisticas && <p role="status">Consultando indicadores institucionales…</p>}
       {estadisticas && preferenciasListas && <>
