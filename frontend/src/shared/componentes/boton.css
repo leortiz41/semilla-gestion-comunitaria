@@ -1,0 +1,12 @@
+.semilla-boton{--btn-color:#315f3a;--btn-bg:#fff;--btn-fin:#edf4ea;--btn-borde:#c9d9c7;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:40px;max-width:100%;padding:.6rem .95rem;border:1px solid var(--btn-borde);border-radius:11px;background:linear-gradient(135deg,var(--btn-bg),var(--btn-fin));color:var(--btn-color);font-family:"Manrope Variable",sans-serif;font-size:.85rem;font-weight:750;line-height:1.35;box-shadow:0 4px 12px #30453012;cursor:pointer;text-align:center}
+.semilla-boton[data-variante=primario]{--btn-color:white;--btn-bg:var(--brand,#3d7046);--btn-fin:var(--brand-deep,#2b5634);--btn-borde:transparent}
+.semilla-boton[data-variante=informativo]{--btn-color:#245b80;--btn-bg:#f5fbff;--btn-fin:#e3f0f8;--btn-borde:#c5dce9}
+.semilla-boton[data-variante=advertencia]{--btn-color:#87501b;--btn-bg:#fffaf0;--btn-fin:#faecd5;--btn-borde:#ead4b3}
+.semilla-boton[data-variante=destructivo]{--btn-color:#9b3030;--btn-bg:#fff7f7;--btn-fin:#fbe5e5;--btn-borde:#edc8c8}
+.semilla-boton[data-variante=documental]{--btn-color:#765039;--btn-bg:#fffcf8;--btn-fin:#f2e8dc;--btn-borde:#dfcbb8}
+.semilla-boton[data-tamano=icono]{width:40px;height:40px;padding:0;flex-shrink:0}
+.semilla-boton svg{flex-shrink:0}
+.semilla-boton:hover:not(:disabled){box-shadow:0 7px 16px #30453024}
+.semilla-boton:focus-visible{outline:3px solid #52875d;outline-offset:3px}
+.semilla-boton:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.semilla-boton{transition:none}.semilla-boton:hover:not(:disabled){transform:none}}
