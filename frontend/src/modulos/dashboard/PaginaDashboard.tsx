@@ -214,8 +214,8 @@ export default function PaginaDashboard({
     maximumFractionDigits: 0,
   }).format(importe)} ${moneda}`;
 
-  const indicador = (valor: string | number, detalle: string, Icono: typeof Wallet) => (
-    <div className="dashboard-indicador">
+  const indicador = (valor: string | number, detalle: string, Icono: typeof Wallet, tono: string) => (
+    <div className={"dashboard-indicador dashboard-indicador--"+tono}>
       <span className="dashboard-kpi-icono"><Icono size={20} strokeWidth={1.7} aria-hidden="true"/></span>
       <strong>{valor}</strong>
       <p>{detalle}</p>
@@ -226,10 +226,10 @@ export default function PaginaDashboard({
   const contenido = {
     notificacionesInternas:{titulo:'Mis notificaciones',contenido:<WidgetNotificacionesInternas token={tokenAcceso??null} revision={recarga}/>},
     ...(puedeVerNotificaciones&&tokenAcceso?{notificaciones:{titulo:'Comunicaciones externas',contenido:<WidgetNotificaciones token={tokenAcceso} revision={recarga}/>}}:{}),
-    proyectos: { titulo: 'Proyectos en curso', contenido: indicador(estadisticas?.proyectosActivos ?? '—', 'No incluye proyectos finalizados ni cancelados', FolderOpen) },
-    actividades: { titulo: 'Avances validados', contenido: indicador(estadisticas?.avancesValidados ?? '—', 'Registros revisados y aprobados', ClipboardCheck) },
-    presupuesto: { titulo: 'Presupuesto asignado', contenido: indicador(estadisticas ? dinero(estadisticas.presupuestoAsignado) : '—', 'No representa dinero gastado', Wallet) },
-    evidencias: { titulo: 'Fotografías guardadas', contenido: indicador(estadisticas?.evidenciasRegistradas ?? '—', 'Evidencias vinculadas a proyectos', Camera) },
+    proyectos: { titulo: 'Proyectos en curso', contenido: indicador(estadisticas?.proyectosActivos ?? '—', 'No incluye proyectos finalizados ni cancelados', FolderOpen, 'proyectos') },
+    actividades: { titulo: 'Avances validados', contenido: indicador(estadisticas?.avancesValidados ?? '—', 'Registros revisados y aprobados', ClipboardCheck, 'actividades') },
+    presupuesto: { titulo: 'Presupuesto asignado', contenido: indicador(estadisticas ? dinero(estadisticas.presupuestoAsignado) : '—', 'No representa dinero gastado', Wallet, 'presupuesto') },
+    evidencias: { titulo: 'Fotografías guardadas', contenido: indicador(estadisticas?.evidenciasRegistradas ?? '—', 'Evidencias vinculadas a proyectos', Camera, 'evidencias') },
     estados: { titulo: 'Proyectos por estado', contenido: (estadisticas?.proyectosPorEstado.length ?? 0) > 0
       ? <GraficaECharts opcion={graficoEstados} descripcion="Distribución de proyectos por estado administrativo" /> : mensajeSinDatos },
     areas: { titulo: 'Proyectos por área', contenido: (estadisticas?.proyectosPorArea.length ?? 0) > 0
