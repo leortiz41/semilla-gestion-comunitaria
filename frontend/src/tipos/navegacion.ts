@@ -12,7 +12,8 @@ export type SeccionAdministrativa =
   | 'configuracion'
   | 'auditoria'
   | 'perfil'
-  | 'notificaciones';
+  | 'notificaciones'
+  | 'reportes';
 
 export type SeccionBarraLateral = Exclude<SeccionAdministrativa, 'perfil' | 'notificaciones'>;
 

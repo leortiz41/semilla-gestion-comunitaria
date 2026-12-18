@@ -17,6 +17,7 @@ import {
 } from './lib/api';
 
 const CentroPersonalNotificaciones = lazy(() => import('./modulos/notificaciones/CentroPersonalNotificaciones'));
+const PaginaReportes = lazy(() => import('./modulos/reportes/PaginaReportes'));
 const PaginaDonantes = lazy(() => import('./modulos/donantes/PaginaDonantes'));
 const SeguimientoDonante = lazy(() => import('./modulos/proyectos/SeguimientoDonante'));
 const PaginaAuditoria = lazy(() => import('./modulos/auditoria/PaginaAuditoria'));
@@ -393,6 +394,8 @@ function App() {
       case 'configuracion':
         return usuario&&accessToken&&usuario.roles.includes('ADMINISTRADOR')&&usuario.permisos.includes('usuarios.gestionar')
           ? <PaginaConfiguracion token={accessToken} onActualizar={setConfiguracion}/> : null;
+      case 'reportes':
+        return !esDonante&&!esSuperadministrador&&usuario&&accessToken&&usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR') ? <PaginaReportes token={accessToken} usuario={usuario} nombreInstitucional={configuracion?.nombrePublico||usuario.organizacion.nombre} logo={configuracion?.logo}/> : null;
       case 'notificaciones':
         return !esDonante&&!esSuperadministrador&&accessToken ? <CentroPersonalNotificaciones token={accessToken} alVolver={()=>setSeccionAdministrativa('perfil')} alAbrirPagos={usuario?.permisos.includes('pagos.ver')?abrirSolicitudDesdeAviso:undefined} alAbrirProyectos={usuario?.permisos.includes('proyectos.ver')?abrirProyectoDesdeAviso:undefined}/> : null;
       case 'perfil':
@@ -563,6 +566,7 @@ function App() {
             <BarraLateral
               seccionActiva={seccionVisible === 'perfil' || seccionVisible === 'notificaciones' ? undefined : seccionVisible}
               esDonante={esDonante}
+              puedeVerReportes={usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR')}
               esSuperadministrador={esSuperadministrador}
               permisos={usuario.permisos}
               configuracion={configuracion}

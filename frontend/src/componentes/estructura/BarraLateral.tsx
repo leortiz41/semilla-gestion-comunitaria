@@ -9,6 +9,7 @@ interface OpcionNavegacion {
 
 interface PropiedadesBarraLateral {
   esDonante: boolean;
+  puedeVerReportes?: boolean;
   puedeGestionarDonantes: boolean;
   esSuperadministrador: boolean;
   permisos: string[];
@@ -30,12 +31,14 @@ const opcionesNavegacion: OpcionNavegacion[] = [
   { clave: 'donantes', etiqueta: 'Donantes' },
   { clave: 'usuarios', etiqueta: 'Usuarios' },
   { clave: 'plataforma', etiqueta: 'Superadministración' },
+  { clave: 'reportes', etiqueta: 'Reportes' },
   { clave: 'auditoria', etiqueta: 'Auditoría' },
   { clave: 'configuracion', etiqueta: 'Configuración' },
 ];
 
 function BarraLateral({
   esDonante,
+  puedeVerReportes,
   puedeGestionarDonantes,
   esSuperadministrador,
   permisos,
@@ -74,6 +77,7 @@ function BarraLateral({
                 (clave === 'evidencias' && permisos.includes('evidencias.ver'))
               : clave !== 'plataforma' && (clave !== 'donantes' || puedeGestionarDonantes) && (
                 clave === 'dashboard' ||
+                (clave === 'reportes' && puedeVerReportes) ||
                 (clave === 'comunidades' && permisos.includes('comunidades.ver')) ||
                 (clave === 'familias' && permisos.includes('familias.ver')) ||
                 (['proyectos','mapa-impacto'].includes(clave) && permisos.includes('proyectos.ver')) ||
