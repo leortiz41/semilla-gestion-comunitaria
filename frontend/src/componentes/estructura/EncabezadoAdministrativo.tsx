@@ -9,6 +9,7 @@ interface PropiedadesEncabezadoAdministrativo {
   alAbrirPagos?: (solicitudId: string) => void;
   alAbrirProyectos?: (destino: DestinoProyecto) => void;
   procesando?: boolean;
+  alAbrirNotificaciones?: () => void;
   alAbrirPerfil?: () => void;
   alCerrarSesion: () => void;
 }
@@ -16,7 +17,7 @@ interface PropiedadesEncabezadoAdministrativo {
 function EncabezadoAdministrativo({
   correoUsuario,token,identidad,alAbrirPagos,alAbrirProyectos,
   procesando = false,
-  alAbrirPerfil,
+  alAbrirPerfil,alAbrirNotificaciones,
   alCerrarSesion,
 }: PropiedadesEncabezadoAdministrativo) {
   return (
@@ -27,7 +28,7 @@ function EncabezadoAdministrativo({
       </div>
 
       <div className="encabezado-administrativo__acciones">
-        {token&&<CampanaNotificaciones key={identidad} token={token} alAbrirPagos={alAbrirPagos} alAbrirProyectos={alAbrirProyectos}/>}
+        {token&&<CampanaNotificaciones key={identidad} token={token} alAbrirPagos={alAbrirPagos} alAbrirProyectos={alAbrirProyectos} alAbrirCentro={alAbrirNotificaciones}/>}
         <button
           className="encabezado-administrativo__usuario"
           type="button"

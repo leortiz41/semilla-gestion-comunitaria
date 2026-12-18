@@ -1148,3 +1148,9 @@ export interface IndicadoresNotificaciones {
 export function obtenerIndicadoresNotificaciones(token:string,dias:PeriodoNotificaciones){
  return request<IndicadoresNotificaciones>('/notificaciones/internas/indicadores?dias='+dias,{cache:'no-store',headers:{Authorization:'Bearer '+token}});
 }
+
+export interface FiltrosHistorialNotificaciones {pagina:number;categoria:string;estado:string;dias:string;busqueda:string}
+export function obtenerHistorialNotificaciones(token:string,f:FiltrosHistorialNotificaciones){
+ const params=new URLSearchParams({...f,pagina:String(f.pagina)});
+ return request<{notificaciones:NotificacionInterna[];pagina:number;hayMas:boolean}>('/notificaciones/internas/historial?'+params.toString(),{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}

@@ -1,8 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import type {DestinoProyecto} from '../../lib/api';
 import {useNotificacionesInternas} from '../../contextos/NotificacionesProvider';
-export default function CampanaNotificaciones({alAbrirPagos,alAbrirProyectos}:{
+export default function CampanaNotificaciones({alAbrirPagos,alAbrirProyectos,alAbrirCentro}:{
  token:string;
+ alAbrirCentro?:()=>void;
  alAbrirPagos?:(solicitudId:string)=>void;
  alAbrirProyectos?:(destino:DestinoProyecto)=>void;
 }){
@@ -58,6 +59,7 @@ export default function CampanaNotificaciones({alAbrirPagos,alAbrirProyectos}:{
    </article>;
    })}</div>
    <small>Se muestran las últimas 30 notificaciones.</small>
+   {alAbrirCentro&&<button type="button" className="secondary-button" onClick={()=>{setAbierta(false);alAbrirCentro();}}>Ver historial completo →</button>}
   </section>}
  </div>;
 }

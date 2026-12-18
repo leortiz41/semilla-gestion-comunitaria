@@ -16,6 +16,7 @@ import {
   type UsuarioSesion,
 } from './lib/api';
 
+const CentroPersonalNotificaciones = lazy(() => import('./modulos/notificaciones/CentroPersonalNotificaciones'));
 const PaginaDonantes = lazy(() => import('./modulos/donantes/PaginaDonantes'));
 const SeguimientoDonante = lazy(() => import('./modulos/proyectos/SeguimientoDonante'));
 const PaginaAuditoria = lazy(() => import('./modulos/auditoria/PaginaAuditoria'));
@@ -392,6 +393,8 @@ function App() {
       case 'configuracion':
         return usuario&&accessToken&&usuario.roles.includes('ADMINISTRADOR')&&usuario.permisos.includes('usuarios.gestionar')
           ? <PaginaConfiguracion token={accessToken} onActualizar={setConfiguracion}/> : null;
+      case 'notificaciones':
+        return !esDonante&&!esSuperadministrador&&accessToken ? <CentroPersonalNotificaciones token={accessToken} alVolver={()=>setSeccionAdministrativa('dashboard')} alAbrirPagos={usuario?.permisos.includes('pagos.ver')?abrirSolicitudDesdeAviso:undefined} alAbrirProyectos={usuario?.permisos.includes('proyectos.ver')?abrirProyectoDesdeAviso:undefined}/> : null;
       case 'perfil':
         if (!usuario) return null;
 
@@ -557,7 +560,7 @@ function App() {
           menuMovilPlegable
           barraLateral={(
             <BarraLateral
-              seccionActiva={seccionVisible === 'perfil' ? undefined : seccionVisible}
+              seccionActiva={seccionVisible === 'perfil' || seccionVisible === 'notificaciones' ? undefined : seccionVisible}
               esDonante={esDonante}
               esSuperadministrador={esSuperadministrador}
               permisos={usuario.permisos}
@@ -576,6 +579,7 @@ function App() {
               alAbrirPagos={!esDonante&&!esSuperadministrador&&usuario.permisos.includes('pagos.ver')?abrirSolicitudDesdeAviso:undefined}
               alAbrirProyectos={!esDonante&&!esSuperadministrador&&usuario.permisos.includes('proyectos.ver')?abrirProyectoDesdeAviso:undefined}
               procesando={procesando}
+              alAbrirNotificaciones={!esDonante&&!esSuperadministrador?()=>setSeccionAdministrativa('notificaciones'):undefined}
               alAbrirPerfil={() => setSeccionAdministrativa('perfil')}
               alCerrarSesion={handleLogout}
             />
