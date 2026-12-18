@@ -13,17 +13,20 @@ export const catalogoPlantillas={
  informe_donante:campos(['referencia','donante','proyectos'],['resultados','aportes','evidencias']),
 } as const;
 export type TipoPlantilla=keyof typeof catalogoPlantillas;
-export type PlantillaDocumental={titulo:string;campos:string[];firmas:string[];pie:string;color:string;mostrarLogo:boolean;mostrarLema:boolean};
+import {validarDiseno,type DisenoDocumental} from './plantillas-diseno.domain.js';
+export type PlantillaDocumental={titulo:string;campos:string[];firmas:string[];pie:string;color:string;mostrarLogo:boolean;mostrarLema:boolean;diseno?:DisenoDocumental};
 export function esTipoPlantilla(v:unknown):v is TipoPlantilla{return typeof v==='string'&&Object.prototype.hasOwnProperty.call(catalogoPlantillas,v);}
 export function validarPlantilla(tipo:unknown,entrada:unknown):PlantillaDocumental|null{
  if(!esTipoPlantilla(tipo)||!entrada||typeof entrada!=='object'||Array.isArray(entrada))return null;
  const d=entrada as Record<string,unknown>;
  const claves=['titulo','campos','firmas','pie','color','mostrarLogo','mostrarLema'];
- if(Object.keys(d).length!==claves.length||Object.keys(d).some(k=>!claves.includes(k)))return null;
+ if(claves.some(k=>!Object.prototype.hasOwnProperty.call(d,k))||Object.keys(d).some(k=>!claves.includes(k)&&k!=='diseno'))return null;
  const texto=(v:unknown,max:number):v is string=>typeof v==='string'&&v.length<=max&&!/[\u0000-\u001f\u007f]/.test(v);
  if(!texto(d.titulo,150)||!d.titulo.trim()||!texto(d.pie,300)||typeof d.color!=='string'||!/^#[0-9a-fA-F]{6}$/.test(d.color)||typeof d.mostrarLogo!=='boolean'||typeof d.mostrarLema!=='boolean')return null;
  const c=catalogoPlantillas[tipo];const permitidos=[...c.obligatorios,...c.opcionales];
  if(!Array.isArray(d.campos)||d.campos.length>permitidos.length||d.campos.some(v=>typeof v!=='string'||!permitidos.includes(v))||new Set(d.campos).size!==d.campos.length||c.obligatorios.some(v=>!(d.campos as unknown[]).includes(v)))return null;
  if(!Array.isArray(d.firmas)||d.firmas.length>4||!d.firmas.every(v=>texto(v,100)&&v.trim()))return null;
- return {titulo:d.titulo.trim(),campos:[...d.campos],firmas:d.firmas.map(v=>v.trim()),pie:d.pie.trim(),color:d.color.toUpperCase(),mostrarLogo:d.mostrarLogo,mostrarLema:d.mostrarLema};
+ const diseno=d.diseno===undefined?undefined:validarDiseno(d.diseno,d.campos);
+ if(diseno===null)return null;
+ return {...(diseno?{diseno}:{}),titulo:d.titulo.trim(),campos:[...d.campos],firmas:d.firmas.map(v=>v.trim()),pie:d.pie.trim(),color:d.color.toUpperCase(),mostrarLogo:d.mostrarLogo,mostrarLema:d.mostrarLema};
 }
