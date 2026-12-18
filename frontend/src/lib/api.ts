@@ -762,6 +762,18 @@ const rutaFotos = (proyectoId: string, actividadId: string, avanceId: string) =>
   `/proyectos/${proyectoId}/actividades/${actividadId}/avances/${avanceId}/evidencias`;
 
 
+// Studio: consultar metadatos sin descargar originales ni conservar URLs firmadas.
+export async function listarFotosStudio(token:string,proyectoId:string,actividadId:string,avanceId:string,signal:AbortSignal){
+ const r=await request<{evidencias:EvidenciaFotografica[]}>(rutaFotos(proyectoId,actividadId,avanceId),{headers:{Authorization:`Bearer ${token}`},signal,cache:'no-store'});
+ return r.evidencias.filter(e=>['image/jpeg','image/png','image/webp'].includes(e.tipoMime)).map(({id,titulo,descripcion,creadoEn})=>({id,titulo,descripcion,creadoEn}));
+}
+export async function descargarFotoStudio(token:string,proyectoId:string,actividadId:string,avanceId:string,id:string,signal:AbortSignal){
+ const r=await fetch(`${API_URL}${rutaFotos(proyectoId,actividadId,avanceId)}/${encodeURIComponent(id)}/imagen`,{headers:{Authorization:`Bearer ${token}`},signal,cache:'no-store'});
+ if(!r.ok)throw Error('No se pudo consultar la fotografía autorizada.');
+ const b=await r.blob();
+ if(!['image/jpeg','image/png','image/webp'].includes(b.type)||!b.size||b.size>10*1024*1024)throw Error('Fotografía no válida o superior a 10 MB.');
+ return b;
+}
 // Cache acotada de fotos privadas ya autorizadas; los Blob URL se revocan al salir del caché.
 const fotosPrivadasCache=new Map<string,string>();
 function agregarFotoPrivada(id:string,url:string){
