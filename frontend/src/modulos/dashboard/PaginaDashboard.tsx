@@ -1,4 +1,4 @@
-import TarjetaIndicador from '../../componentes/TarjetaIndicador';
+import TarjetaIndicador, {type TonoIndicador} from '../../componentes/TarjetaIndicador';
 import {MapPin,Users,CheckCircle,FolderOpen,ClipboardCheck,Wallet,Camera,Folder} from 'lucide-react';
 import WidgetNotificacionesInternas from './componentes/WidgetNotificacionesInternas';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -219,22 +219,18 @@ export default function PaginaDashboard({
     maximumFractionDigits: 0,
   }).format(importe)} ${moneda}`;
 
-  const indicador = (valor: string | number, detalle: string, Icono: typeof Wallet, tono: string) => (
-    <div className={"dashboard-indicador dashboard-indicador--"+tono}>
-      <span className="dashboard-kpi-icono"><Icono size={20} strokeWidth={1.7} aria-hidden="true"/></span>
-      <strong>{valor}</strong>
-      <p>{detalle}</p>
-    </div>
+  const indicador = (etiqueta:string, valor: string | number, detalle: string, Icono: typeof Wallet, tono: TonoIndicador) => (
+    <TarjetaIndicador etiqueta={etiqueta} valor={valor} detalle={detalle} icono={<Icono size={20} strokeWidth={1.7}/>} tono={tono}/>
   );
 
   const mensajeSinDatos = <p className="dashboard-vacio">Todavía no hay registros suficientes para mostrar esta gráfica.</p>;
   const contenido = {
     notificacionesInternas:{titulo:'Mis notificaciones',contenido:<WidgetNotificacionesInternas token={tokenAcceso??null} revision={recarga}/>},
     ...(puedeVerNotificaciones&&tokenAcceso?{notificaciones:{titulo:'Comunicaciones externas',contenido:<WidgetNotificaciones token={tokenAcceso} revision={recarga}/>}}:{}),
-    proyectos: { titulo: 'Proyectos en curso', contenido: indicador(estadisticas?.proyectosActivos ?? '—', 'No incluye proyectos finalizados ni cancelados', FolderOpen, 'proyectos') },
-    actividades: { titulo: 'Avances validados', contenido: indicador(estadisticas?.avancesValidados ?? '—', 'Registros revisados y aprobados', ClipboardCheck, 'actividades') },
-    presupuesto: { titulo: 'Presupuesto asignado', contenido: indicador(estadisticas ? dinero(estadisticas.presupuestoAsignado) : '—', 'No representa dinero gastado', Wallet, 'presupuesto') },
-    evidencias: { titulo: 'Fotografías guardadas', contenido: indicador(estadisticas?.evidenciasRegistradas ?? '—', 'Evidencias vinculadas a proyectos', Camera, 'evidencias') },
+    proyectos: { titulo: 'Proyectos en curso', contenido: indicador('Proyectos en curso', estadisticas?.proyectosActivos ?? '—', 'No incluye proyectos finalizados ni cancelados', FolderOpen, 'naranja') },
+    actividades: { titulo: 'Avances validados', contenido: indicador('Avances validados', estadisticas?.avancesValidados ?? '—', 'Registros revisados y aprobados', ClipboardCheck, 'verde') },
+    presupuesto: { titulo: 'Presupuesto asignado', contenido: indicador('Presupuesto asignado', estadisticas ? dinero(estadisticas.presupuestoAsignado) : '—', 'No representa dinero gastado', Wallet, 'azul') },
+    evidencias: { titulo: 'Fotografías guardadas', contenido: indicador('Fotografías guardadas', estadisticas?.evidenciasRegistradas ?? '—', 'Evidencias vinculadas a proyectos', Camera, 'marron') },
     estados: { titulo: 'Proyectos por estado', contenido: (estadisticas?.proyectosPorEstado.length ?? 0) > 0
       ? <GraficaDiferida opcion={graficoEstados} descripcion="Distribución de proyectos por estado administrativo" /> : mensajeSinDatos },
     areas: { titulo: 'Proyectos por área', contenido: (estadisticas?.proyectosPorArea.length ?? 0) > 0
