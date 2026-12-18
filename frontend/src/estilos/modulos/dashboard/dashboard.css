@@ -104,3 +104,15 @@
 .dashboard-notificaciones-widget__categorias>div{display:grid;grid-template-columns:1fr auto;gap:.2rem;font-size:.75rem;}
 .dashboard-notificaciones-widget__categoria-barra{grid-column:1/-1;height:5px;border-radius:5px;background:#edf2eb;overflow:hidden;}
 .dashboard-notificaciones-widget__categoria-barra span{display:block;height:100%;background:#548b65;}
+
+/* Identidad visual de indicadores, sin modificar la distribución de Gridstack. */
+.dashboard-comunidades{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:.85rem}
+.dashboard-comunidades>div{background:var(--surface,#fff);border:1px solid #dbe7d8;border-radius:.95rem;box-shadow:0 9px 26px #263b2610;padding:1rem;gap:.5rem;min-width:0}
+.dashboard-kpi-cabecera{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+.dashboard-kpi-cabecera>span:first-child{font-size:.84rem;font-weight:700;color:#49634e;line-height:1.35}
+.dashboard-kpi-icono{display:grid;place-items:center;width:2.25rem;height:2.25rem;flex:0 0 2.25rem;border-radius:.65rem;background:#edf5eb;color:var(--institucion-primario,#315d3b)}
+.dashboard-comunidades strong,.dashboard-indicador strong{color:var(--institucion-primario,#315d3b);font-size:clamp(1.3rem,2.2vw,1.85rem);letter-spacing:-.035em;line-height:1.2;overflow-wrap:anywhere}
+.dashboard-comunidades small{font-size:.75rem;color:#687e6d;line-height:1.4}
+.dashboard-indicador{position:relative;gap:.35rem;overflow:auto}
+.dashboard-indicador>.dashboard-kpi-icono{align-self:flex-end}
+.dashboard-widget__handle{background:#f7faf6}
