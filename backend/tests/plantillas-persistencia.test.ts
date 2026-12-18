@@ -31,6 +31,15 @@ test('plantillas: versiones, conflictos, autor y aislamiento SQL real',async()=>
   assert.deepEqual(h.versiones.map(v=>v.version),[2,1]);
   assert.equal(h.versiones[1].configuracion.titulo,'Orden original');
   assert.equal((await s.historial(otra,tipo,'2147483647')).versiones.length,0);
+  assert.deepEqual(await s.evidenciaPublicada(org),{plantilla:null});
+  const evidencia={...configuracion,titulo:'Informe propio',campos:catalogoPlantillas.informe_evidencias.obligatorios};
+  await s.publicar(org,autor,'informe_evidencias',{versionEsperada:0,configuracion:evidencia});
+  await s.publicar(org,autor,'informe_evidencias',{versionEsperada:1,configuracion:{...evidencia,titulo:'Informe actualizado'}});
+  const publicada=await s.evidenciaPublicada(org);
+  assert.equal(publicada.plantilla?.version,2);
+  assert.equal(publicada.plantilla?.configuracion.titulo,'Informe actualizado');
+  assert.deepEqual(Object.keys(publicada.plantilla!).sort(),['configuracion','version']);
+  assert.deepEqual(await s.evidenciaPublicada(otra),{plantilla:null});
   await db.query('UPDATE organizaciones SET activo=false WHERE id=$1',[org]);
   await assert.rejects(s.publicar(org,autor,tipo,{versionEsperada:2,configuracion}),{status:409});
  }finally{await db.close();}
