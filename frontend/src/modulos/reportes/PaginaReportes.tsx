@@ -1,4 +1,4 @@
-import FiltrosReporte from './FiltrosReporte';
+import PanelFiltrosReporte from './PanelFiltrosReporte';
 import TablaReporte from './TablaReporte';
 import { calcularIndicadores } from './indicadoresReporte';
 import { useFiltrosReporte } from './useFiltrosReporte';
@@ -40,7 +40,7 @@ export default function PaginaReportes({token,usuario,nombreInstitucional}:{toke
   <div className="reportes-catalogo">{opciones.map(c=><button type="button" key={c.id} className={'panel-card reportes-opcion'+(id===c.id?' activa':'')} aria-pressed={id===c.id} onClick={()=>{setId(c.id);limpiar();}}><span className="reportes-categoria">{c.categoria}</span><strong>{c.titulo}</strong><span className="reportes-descripcion">{c.descripcion}</span></button>)}</div>
   {!opciones.length&&<p>No tienes permisos para consultar los reportes disponibles.</p>}
   {id&&autorizado&&<article className="panel-card reportes-panel">
-   <FiltrosReporte id={id} filtrosReporte={filtrosReporte}/>
+   <PanelFiltrosReporte id={id} filtrosReporte={filtrosReporte}/>
    <label><input type="checkbox" checked={portada} onChange={e=>setPortada(e.target.checked)}/> Incluir portada institucional en PDF</label>
    <div className="reportes-barra"><label>Buscar en el reporte<input value={busqueda} onChange={e=>{setBusqueda(e.target.value);setPagina(1);}} placeholder="Proyecto, comunidad, estado…"/></label>
    <button type="button" className="secondary-button" onClick={()=>setRevision(v=>v+1)}>Actualizar</button>
