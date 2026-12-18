@@ -1,6 +1,6 @@
 import {MapPin,Users,CheckCircle,FolderOpen,ClipboardCheck,Wallet,Camera,Folder} from 'lucide-react';
 import WidgetNotificacionesInternas from './componentes/WidgetNotificacionesInternas';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { EChartsCoreOption } from 'echarts/core';
 import '../../estilos/modulos/dashboard/dashboard.css';
 import {
@@ -11,9 +11,13 @@ import {
 } from '../../servicios/dashboard/servicioDashboard';
 import PanelNotificaciones from './componentes/PanelNotificaciones';
 import WidgetNotificaciones from './componentes/WidgetNotificaciones';
-import GraficaECharts from './componentes/GraficaECharts';
 import TableroGrid from './componentes/TableroGrid';
 import CatalogoWidgets, { idsWidgets } from './componentes/CatalogoWidgets';
+
+const GraficaECharts = lazy(() => import('./componentes/GraficaECharts'));
+function GraficaDiferida(props:{opcion:EChartsCoreOption;descripcion:string}){
+ return <Suspense fallback={<div className="dashboard-grafica" role="status">Cargando gráfica…</div>}><GraficaECharts {...props}/></Suspense>;
+}
 
 const etiquetasEstado: Record<string, string> = {
   PLANIFICADO: 'Planificación',
@@ -231,11 +235,11 @@ export default function PaginaDashboard({
     presupuesto: { titulo: 'Presupuesto asignado', contenido: indicador(estadisticas ? dinero(estadisticas.presupuestoAsignado) : '—', 'No representa dinero gastado', Wallet, 'presupuesto') },
     evidencias: { titulo: 'Fotografías guardadas', contenido: indicador(estadisticas?.evidenciasRegistradas ?? '—', 'Evidencias vinculadas a proyectos', Camera, 'evidencias') },
     estados: { titulo: 'Proyectos por estado', contenido: (estadisticas?.proyectosPorEstado.length ?? 0) > 0
-      ? <GraficaECharts opcion={graficoEstados} descripcion="Distribución de proyectos por estado administrativo" /> : mensajeSinDatos },
+      ? <GraficaDiferida opcion={graficoEstados} descripcion="Distribución de proyectos por estado administrativo" /> : mensajeSinDatos },
     areas: { titulo: 'Proyectos por área', contenido: (estadisticas?.proyectosPorArea.length ?? 0) > 0
-      ? <GraficaECharts opcion={graficoAreas} descripcion="Cantidad de proyectos por área del diagnóstico" /> : mensajeSinDatos },
+      ? <GraficaDiferida opcion={graficoAreas} descripcion="Cantidad de proyectos por área del diagnóstico" /> : mensajeSinDatos },
     avances: { titulo: 'Avances registrados por mes', contenido: (estadisticas?.avancesPorMes.length ?? 0) > 0
-      ? <GraficaECharts opcion={graficoAvances} descripcion="Avances validados y enviados a revisión por mes" /> : mensajeSinDatos },
+      ? <GraficaDiferida opcion={graficoAvances} descripcion="Avances validados y enviados a revisión por mes" /> : mensajeSinDatos },
   };
 
   if(centroAbierto&&puedeVerNotificaciones&&tokenAcceso)return <section className="pagina-dashboard"><button type="button" className="secondary-button" onClick={()=>setCentroAbierto(false)}>← Volver al Dashboard</button><PanelNotificaciones token={tokenAcceso}/></section>;
