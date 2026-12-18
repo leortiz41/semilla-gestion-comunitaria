@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/Boton';
 import TarjetaIndicador from '../../componentes/TarjetaIndicador';
 import {Wallet,ClipboardList,BadgeCheck,Calculator} from 'lucide-react';
 import DetalleSolicitud from './componentes/DetalleSolicitud';
@@ -53,11 +54,11 @@ export default function BandejaAprobaciones({token,puedeGestionar,onActualizar,s
        onChange={e=>setMotivos(actual=>({...actual,[s.id]:e.target.value}))}/>
      </label>
      <div className="pagos-bandeja__acciones">
-      <button type="button" disabled={procesando!==null||!s.solicitanteId||!Number.isFinite(s.presupuesto)||Math.round(s.presupuesto*100)<=0||Math.round(s.comprometido*100)+Math.round(s.monto*100)>Math.round(s.presupuesto*100)}
+      <Boton variante="primario" type="button" disabled={procesando!==null||!s.solicitanteId||!Number.isFinite(s.presupuesto)||Math.round(s.presupuesto*100)<=0||Math.round(s.comprometido*100)+Math.round(s.monto*100)>Math.round(s.presupuesto*100)}
        title={!s.solicitanteId?'No se puede aprobar una solicitud sin solicitante registrado.':undefined}
-       onClick={()=>void revisar(s,'APROBADA')}>Aprobar</button>
-      <button type="button" disabled={procesando!==null||!motivos[s.id]?.trim()||!s.solicitanteId}
-       onClick={()=>void revisar(s,'RECHAZADA')}>Rechazar con motivo</button>
+       onClick={()=>void revisar(s,'APROBADA')}>Aprobar</Boton>
+      <Boton variante="destructivo" type="button" disabled={procesando!==null||!motivos[s.id]?.trim()||!s.solicitanteId}
+       onClick={()=>void revisar(s,'RECHAZADA')}>Rechazar con motivo</Boton>
      </div>
      <small>Un ADMINISTRADOR puede revisar su propia solicitud. COORDINADOR necesita un revisor distinto. La aprobación siempre verifica permisos y presupuesto.</small>
     </div>}
