@@ -1,13 +1,6 @@
 import type { Request, Response, RequestHandler } from 'express';
-import {
-  AuthError,
-  crearServicioAuth,
-  changePassword,
-  getCurrentUser,
-  login,
-  logout,
-  refreshSession,
-} from './auth.service.js';
+import { AuthError } from './auth.domain.js';
+import type { crearServicioAuth } from './auth.service.js';
 import { getRefreshTokenTtlMs } from '../../security/token.js';
 
 const cookieName = process.env.REFRESH_COOKIE_NAME?.trim() || 'semilla_refresh_token';
@@ -85,7 +78,7 @@ function handleError(res: Response, error: unknown): void {
   res.status(500).json({ message: 'No fue posible completar la operación de autenticación.' });
 }
 
-export function crearControladoresAuth(casos:ReturnType<typeof crearServicioAuth>={login,refreshSession,logout,getCurrentUser,changePassword}){
+export function crearControladoresAuth(casos:ReturnType<typeof crearServicioAuth>){
 const iniciarSesion:RequestHandler=async(req,res)=>{
   try {
     const email = typeof req.body?.email === 'string' ? req.body.email : '';
@@ -156,4 +149,3 @@ const cambiarContrasena:RequestHandler=async(req,res)=>{
 
 return {iniciarSesion,renovarSesion,cerrarSesion,usuarioActual,cambiarContrasena};
 }
-export const {iniciarSesion,renovarSesion,cerrarSesion,usuarioActual,cambiarContrasena}=crearControladoresAuth();

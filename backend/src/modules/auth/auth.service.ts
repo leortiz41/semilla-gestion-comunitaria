@@ -1,6 +1,5 @@
 import { limitarAccesoDonante } from '../../security/acceso-donante.js';
-import type { PoolClient } from 'pg';
-import { databasePool } from '../../config/database.js';
+import type { Pool, PoolClient } from 'pg';
 import { hashPassword, validateNewPassword, verifyPassword } from '../../security/password.js';
 import {
   createAccessToken,
@@ -14,7 +13,7 @@ import {AuthError,type QueryRunner,type UsuarioRow,type UsuarioAutenticado,type 
 export {AuthError} from './auth.domain.js';
 export type {UsuarioAutenticado,OrganizacionAutenticada,LoginResult} from './auth.domain.js';
 import * as repo from './auth.repository.js';
-export function crearServicioAuth(conexion:typeof databasePool){
+export function crearServicioAuth(conexion:Pick<Pool, 'connect' | 'query'> | null){
 function getPool() {
   if (!conexion) {
     throw new AuthError(503, 'La base de datos no está configurada.');
@@ -275,4 +274,3 @@ async function changePassword(
 
 return {login,refreshSession,logout,getCurrentUser,changePassword};
 }
-export const {login,refreshSession,logout,getCurrentUser,changePassword}=crearServicioAuth(databasePool);
