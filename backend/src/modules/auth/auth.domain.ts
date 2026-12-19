@@ -6,6 +6,7 @@ export interface UsuarioRow {
   id: string;
   email: string;
   hash_contrasena: string;
+  version_credenciales: number;
   activo: boolean;
   debe_cambiar_contrasena: boolean;
   nombre: string | null;

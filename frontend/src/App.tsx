@@ -4,7 +4,7 @@ import {opcionesVisibles} from './tipos/opcionesNavegacion';
 import {SesionReportes} from './modulos/reportes/SesionReportes';
 import {IdentidadDocumentalProvider} from './contextos/IdentidadDocumental';
 import NotificacionesProvider from './contextos/NotificacionesProvider';
-import { FormEvent, lazy, Suspense, useEffect, useState } from 'react';
+import { FormEvent, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import logoSemilla from './assets/logo-semilla-app.webp';
 import BarraLateral from './componentes/estructura/BarraLateral';
 import EncabezadoAdministrativo from './componentes/estructura/EncabezadoAdministrativo';
@@ -21,6 +21,7 @@ import {
   type UsuarioSesion,
 } from './lib/api';
 
+const RecuperarContrasena = lazy(() => import('./modulos/autenticacion/recuperacion/RecuperarContrasena'));
 const CentroPersonalNotificaciones = lazy(() => import('./modulos/notificaciones/CentroPersonalNotificaciones'));
 const PaginaReportes = lazy(() => import('./modulos/reportes/PaginaReportes'));
 const PaginaDonantes = lazy(() => import('./modulos/donantes/PaginaDonantes'));
@@ -59,7 +60,7 @@ const pillars = [
   },
 ];
 
-type Vista = 'inicio' | 'login' | 'inicializacion' | 'sesion';
+type Vista = 'inicio' | 'login' | 'inicializacion' | 'recuperacion' | 'sesion';
 const RUTA_SUPERADMINISTRACION = '/superadministracion';
 
 function esRutaSuperadministracion(): boolean {
@@ -109,7 +110,9 @@ function rutaPermitida(usuario: UsuarioSesion): SeccionAdministrativa {
 }
 
 function App() {
-  const [vista, setVista] = useState<Vista>(() => window.location.pathname.replace(/\/+$/, '') === '/inicio' ? 'inicio' : 'login');
+  const [tokenRecuperacion,setTokenRecuperacion]=useState(()=>window.location.pathname.replace(/\/+$/,'')==='/login'?new URLSearchParams(window.location.hash.slice(1)).get('recuperacion'):null);
+  const recuperacionActiva=useRef(tokenRecuperacion!==null);
+  const [vista, setVista] = useState<Vista>(() => tokenRecuperacion!==null?'recuperacion':window.location.pathname.replace(/\/+$/, '') === '/inicio' ? 'inicio' : 'login');
   const [{seccion: seccionAdministrativa, destinoProyecto, solicitudId, familiaInicial, comunidadInicial, donanteInicial, apertura}, navegar] = useState<{
     seccion: SeccionAdministrativa;
     destinoProyecto?: DestinoProyecto;
@@ -147,11 +150,15 @@ function App() {
   const [inicializacionDisponible, setInicializacionDisponible] = useState<boolean | null>(null);
 
   useEffect(() => {
+    if(recuperacionActiva.current) {
+      window.history.replaceState({},'', '/login');
+      return;
+    }
     let activo = true;
 
     renovarSesion()
       .then((sesion) => {
-        if (!activo) return;
+        if (!activo || recuperacionActiva.current) return;
         setAccessToken(sesion.accessToken);
         setUsuario(sesion.usuario);
         setVista('sesion');
@@ -558,20 +565,19 @@ function App() {
               />
             </label>
 
+            <button className="text-button" type="button" disabled={procesando} onClick={()=>{
+              recuperacionActiva.current=true;setTokenRecuperacion(null);setPassword('');setError(null);setMensaje(null);setVista('recuperacion');mostrarRutaLogin();
+            }}>¿Olvidaste tu contraseña?</button>
+
             <button className="primary-button full" type="submit" disabled={procesando}>
               {procesando ? 'Validando…' : 'Entrar'}
             </button>
 
-            <button className="text-button inicializacion-link" type="button" onClick={() => {
+            {inicializacionDisponible === true && <button className="text-button inicializacion-link" type="button" onClick={() => {
               setError(null); setMensaje(null); setVista('inicializacion');
             }}>
               Configurar la cuenta inicial de plataforma
-            </button>
-            {inicializacionDisponible === false && (
-              <p className="form-help inicializacion-ayuda" role="status">
-                El asistente todavía requiere configuración del entorno de desarrollo.
-              </p>
-            )}
+            </button>}
 
             <p className="form-help">
               Recuerda mantener tu información de inicio de sesión segura.
@@ -580,6 +586,10 @@ function App() {
           </form>
         </section>
       )}
+
+      {vista === 'recuperacion' && <Suspense fallback={<CargandoModulo />}>
+        <RecuperarContrasena token={tokenRecuperacion} correoInicial={email} alVolver={()=>{setTokenRecuperacion(null);setVista('login');setError(null);setMensaje(null);mostrarRutaLogin();}}/>
+      </Suspense>}
 
       {vista === 'inicializacion' && (
         <Suspense fallback={<CargandoModulo />}>

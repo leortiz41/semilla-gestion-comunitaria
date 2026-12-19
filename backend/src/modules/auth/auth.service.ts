@@ -79,7 +79,7 @@ function toAuthenticatedUser(
   };
 }
 
-function buildAccessToken(usuario: UsuarioAutenticado): string {
+function buildAccessToken(usuario: UsuarioAutenticado,versionCredenciales:number): string {
   return createAccessToken({
     usuarioId: usuario.id,
     email: usuario.email,
@@ -87,6 +87,7 @@ function buildAccessToken(usuario: UsuarioAutenticado): string {
     roles: usuario.roles,
     permisos: usuario.permisos,
     debeCambiarContrasena: usuario.debeCambiarContrasena,
+    versionCredenciales,
   });
 }
 
@@ -100,32 +101,22 @@ async function login(
   }
 
   const pool = getPool();
-  const result = await repo.buscarUsuarioPorEmail(pool,email);
-
-  const usuario = result.rows[0] as UsuarioRow | undefined;
-
-  if (!usuario || !usuario.activo || !(await verifyPassword(password, usuario.hash_contrasena))) {
-    throw new AuthError(401, 'Credenciales inválidas.');
-  }
-
-  const { roles, permisos } = await loadAuthorization(usuario.id, pool);
-  const authenticatedUser = toAuthenticatedUser(usuario, roles, permisos);
-  const refreshToken = await insertRefreshToken(
-    pool,
-    usuario.id,
-    metadata.ipAddress,
-    metadata.userAgent,
-  );
-
-  await repo.registrarUltimoAcceso(pool,usuario.id);
-  await repo.auditarInicio(pool,usuario.id,metadata.ipAddress,metadata.userAgent);
-
-  return {
-    accessToken: buildAccessToken(authenticatedUser),
-    refreshToken,
-    expiresIn: getAccessTokenTtlSeconds(),
-    usuario: authenticatedUser,
-  };
+  const client=await pool.connect();
+  try{
+    await client.query('BEGIN');
+    const result=await repo.buscarUsuarioPorEmail(client,email,true);
+    const usuario=result.rows[0] as UsuarioRow|undefined;
+    if(!usuario||!usuario.activo||!(await verifyPassword(password,usuario.hash_contrasena)))
+      throw new AuthError(401,'Credenciales inválidas.');
+    const {roles,permisos}=await loadAuthorization(usuario.id,client);
+    const authenticatedUser=toAuthenticatedUser(usuario,roles,permisos);
+    const refreshToken=await insertRefreshToken(client,usuario.id,metadata.ipAddress,metadata.userAgent);
+    await repo.registrarUltimoAcceso(client,usuario.id);
+    await repo.auditarInicio(client,usuario.id,metadata.ipAddress,metadata.userAgent);
+    const accessToken=buildAccessToken(authenticatedUser,usuario.version_credenciales);
+    await client.query('COMMIT');
+    return {accessToken,refreshToken,expiresIn:getAccessTokenTtlSeconds(),usuario:authenticatedUser};
+  }catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
 }
 
 async function refreshSession(
@@ -142,6 +133,7 @@ async function refreshSession(
   try {
     await client.query('BEGIN');
 
+    await repo.bloquearUsuarioPorRefresh(client,hashRefreshToken(refreshToken));
     const result = await repo.bloquearSesion(client,hashRefreshToken(refreshToken));
 
     const row = result.rows[0] as
@@ -150,6 +142,7 @@ async function refreshSession(
           usuario_id: string;
           email: string;
           debe_cambiar_contrasena: boolean;
+          version_credenciales: number;
           nombre: string | null;
           organizacion_id: string;
           organizacion_nombre: string;
@@ -188,7 +181,7 @@ async function refreshSession(
     await client.query('COMMIT');
 
     return {
-      accessToken: buildAccessToken(usuario),
+      accessToken: buildAccessToken(usuario,row.version_credenciales),
       refreshToken: nextRefreshToken,
       expiresIn: getAccessTokenTtlSeconds(),
       usuario,
@@ -248,18 +241,14 @@ async function changePassword(
   validateNewPassword(newPassword);
 
   const pool = getPool();
-  const result = await repo.consultarHash(pool,usuarioId);
-
-  const row = result.rows[0] as { hash_contrasena: string } | undefined;
-  if (!row || !(await verifyPassword(currentPassword, row.hash_contrasena))) {
-    throw new AuthError(401, 'La contraseña actual no es correcta.');
-  }
-
   const nextHash = await hashPassword(newPassword);
   const client: PoolClient = await pool.connect();
-
   try {
     await client.query('BEGIN');
+    const result=await repo.bloquearHashUsuario(client,usuarioId);
+    const row=result.rows[0] as {hash_contrasena:string}|undefined;
+    if(!row||!(await verifyPassword(currentPassword,row.hash_contrasena)))
+      throw new AuthError(401,'La contraseña actual no es correcta.');
     await repo.actualizarContrasena(client,nextHash,usuarioId);
     await repo.revocarSesiones(client,usuarioId);
     await repo.auditarCambio(client,usuarioId);

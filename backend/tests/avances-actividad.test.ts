@@ -180,6 +180,7 @@ test('HU-12: conserva avances legados y audita estados, permisos, resultados e a
     await aplicarMigracion(db, '021_autorrevision_avances');
     await aplicarMigracion(db, '034_restricciones_permisos_usuarios_tenant');
     await aplicarMigracion(db, '035_permisos_roles_tenant');
+    await aplicarMigracion(db, '048_recuperacion_contrasena');
     await aplicarMigracion(db, '038_brigadas_recursos_proyecto');
     await aplicarMigracion(db, '042_notificaciones_multicanal');
     await aplicarMigracion(db, '044_notificaciones_internas');

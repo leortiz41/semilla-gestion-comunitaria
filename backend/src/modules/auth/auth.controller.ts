@@ -1,6 +1,7 @@
 import type { Request, Response, RequestHandler } from 'express';
 import { AuthError } from './auth.domain.js';
 import type { crearServicioAuth } from './auth.service.js';
+import type { crearServicioRecuperacion } from './recuperacion/recuperacion.service.js';
 import { getRefreshTokenTtlMs } from '../../security/token.js';
 
 const cookieName = process.env.REFRESH_COOKIE_NAME?.trim() || 'semilla_refresh_token';
@@ -78,7 +79,7 @@ function handleError(res: Response, error: unknown): void {
   res.status(500).json({ message: 'No fue posible completar la operación de autenticación.' });
 }
 
-export function crearControladoresAuth(casos:ReturnType<typeof crearServicioAuth>){
+export function crearControladoresAuth(casos:ReturnType<typeof crearServicioAuth>,recuperacion?:ReturnType<typeof crearServicioRecuperacion>){
 const iniciarSesion:RequestHandler=async(req,res)=>{
   try {
     const email = typeof req.body?.email === 'string' ? req.body.email : '';
@@ -147,5 +148,25 @@ const cambiarContrasena:RequestHandler=async(req,res)=>{
   }
 };
 
-return {iniciarSesion,renovarSesion,cerrarSesion,usuarioActual,cambiarContrasena};
+const solicitarRecuperacion:RequestHandler=async(req,res)=>{
+  try {
+    if(!recuperacion) throw new AuthError(503,'La recuperación por correo no está disponible.');
+    const email=typeof req.body?.email==='string'?req.body.email:'';
+    const [entregar]=await Promise.all([recuperacion.solicitar(email,req.ip||'desconocida'),new Promise(resolve=>setTimeout(resolve,250))]);
+    res.status(202).json({message:'Si el correo corresponde a una cuenta habilitada, recibirás instrucciones. Revisa también el correo no deseado.'});
+    if(entregar) void entregar().catch(()=>console.warn('No fue posible enviar el correo de recuperación.'));
+  } catch(error) {handleError(res,error);}
+};
+const restablecerContrasena:RequestHandler=async(req,res)=>{
+  try {
+    if(!recuperacion) throw new AuthError(503,'La recuperación por correo no está disponible.');
+    const token=typeof req.body?.token==='string'?req.body.token:'';
+    const password=typeof req.body?.contrasena==='string'?req.body.contrasena:'';
+    const entregar=await recuperacion.restablecer(token,password,req.ip||'desconocida');
+    clearRefreshCookie(res);
+    res.status(204).send();
+    void entregar().catch(()=>console.warn('No fue posible enviar el aviso de cambio de contraseña.'));
+  } catch(error) {handleError(res,error);}
+};
+return {iniciarSesion,renovarSesion,cerrarSesion,usuarioActual,cambiarContrasena,solicitarRecuperacion,restablecerContrasena};
 }

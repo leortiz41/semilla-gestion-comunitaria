@@ -27,7 +27,7 @@ test('Semana 8: recorridos HTTP de usuarios, familias y donantes',async t=>{
  process.env.JWT_SECRET='clave-aislada-de-pruebas-semana-ocho-restantes';
  const db=new PGlite(),server=createServer();
  try{
-  for(const nombre of ['001_esquema_inicial','002_configurar_roles_permisos','003_multi_organizacion_base','004_aislamiento_territorial','011_rol_donante','012_seguimiento_donantes','013_donantes_y_brigadas','014_comunidad_y_plan_brigadas','015_zonas_brigadas','016_estado_donantes_y_brigadas','017_proyectos_donantes_brigadas','018_actividades_sin_equipo_misionero','019_avances_por_actividad','020_planificacion_ejecucion_resultados','026_expediente_familias_vivienda','027_asignacion_familias_brigadas','028_escolaridad_integrantes','029_cuentas_brigadas_donantes','034_restricciones_permisos_usuarios_tenant','035_permisos_roles_tenant','046_identificacion_familiar']){
+  for(const nombre of ['001_esquema_inicial','002_configurar_roles_permisos','003_multi_organizacion_base','004_aislamiento_territorial','011_rol_donante','012_seguimiento_donantes','013_donantes_y_brigadas','014_comunidad_y_plan_brigadas','015_zonas_brigadas','016_estado_donantes_y_brigadas','017_proyectos_donantes_brigadas','018_actividades_sin_equipo_misionero','019_avances_por_actividad','020_planificacion_ejecucion_resultados','026_expediente_familias_vivienda','027_asignacion_familias_brigadas','028_escolaridad_integrantes','029_cuentas_brigadas_donantes','034_restricciones_permisos_usuarios_tenant','035_permisos_roles_tenant','048_recuperacion_contrasena','046_identificacion_familiar']){
    await db.exec(readFileSync(new URL('../../database/sql/'+nombre+'.sql',import.meta.url),'utf8').replaceAll('CREATE EXTENSION IF NOT EXISTS pgcrypto;',''));
   }
   const id=async(sql:string,args:unknown[]=[])=>{const r=await db.query<{id:string}>(sql,args);assert.ok(r.rows[0]);return r.rows[0].id;};
@@ -81,6 +81,8 @@ test('Semana 8: recorridos HTTP de usuarios, familias y donantes',async t=>{
    await http('/auth/login',401,undefined,'POST',{email:campo.email,password});
    const nuevo=await http('/auth/login',200,undefined,'POST',{email:campo.email,password:'NuevaClave2026'});
    const c3=cookie(nuevo),s3=await nuevo.json();
+   await http('/auth/me',401,s2.accessToken);
+   campo.token=s3.accessToken;
    const permisos=s3.usuario.permisos as string[];
    assert.ok(permisos.includes('comunidades.ver'));
    await http('/familias',200,s3.accessToken);

@@ -105,6 +105,14 @@ export function iniciarSesion(email: string, password: string): Promise<SesionRe
   });
 }
 
+export function solicitarRecuperacion(email:string):Promise<{message:string}> {
+  return request('/auth/recuperar-contrasena',{method:'POST',body:JSON.stringify({email})});
+}
+
+export function restablecerContrasena(token:string,contrasena:string):Promise<void> {
+  return request('/auth/restablecer-contrasena',{method:'POST',body:JSON.stringify({token,contrasena})});
+}
+
 export function renovarSesion(): Promise<SesionResponse> {
   return request<SesionResponse>('/auth/refresh', {
     method: 'POST',

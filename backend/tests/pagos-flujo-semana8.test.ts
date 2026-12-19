@@ -29,7 +29,7 @@ test('Semana 8 E2E Pagos: solicitud, aprobación, evidencia, confirmación, sald
   eliminar:async clave=>{objetos.delete(clave);},
  };
  try{
-  for(const nombre of ['001_esquema_inicial','002_configurar_roles_permisos','003_multi_organizacion_base','004_aislamiento_territorial','030_proveedores_multitenant','031_tipos_proveedores_personalizados','032_flujo_autorizacion_pagos','034_restricciones_permisos_usuarios_tenant','035_permisos_roles_tenant','037_perfiles_usuarios','039_solicitudes_pago_por_roles','040_evidencias_desembolsos','041_confirmacion_documentada_desembolsos','042_notificaciones_multicanal','044_notificaciones_internas']){
+  for(const nombre of ['001_esquema_inicial','002_configurar_roles_permisos','003_multi_organizacion_base','004_aislamiento_territorial','030_proveedores_multitenant','031_tipos_proveedores_personalizados','032_flujo_autorizacion_pagos','034_restricciones_permisos_usuarios_tenant','035_permisos_roles_tenant','048_recuperacion_contrasena','037_perfiles_usuarios','039_solicitudes_pago_por_roles','040_evidencias_desembolsos','041_confirmacion_documentada_desembolsos','042_notificaciones_multicanal','044_notificaciones_internas']){
    await db.exec(readFileSync(new URL('../../database/sql/'+nombre+'.sql',import.meta.url),'utf8').replaceAll('CREATE EXTENSION IF NOT EXISTS pgcrypto;',''));
   }
   const id=async(sql:string,args:unknown[]=[])=>{

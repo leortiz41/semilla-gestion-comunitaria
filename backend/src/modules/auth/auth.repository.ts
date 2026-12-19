@@ -28,9 +28,10 @@ export function permisosUsuario(db:QueryRunner,usuarioId:string){return db.query
 export function insertarToken(db:QueryRunner,usuarioId:string,tokenHash:string,expira:Date,ipAddress:string|null,userAgent:string|null){return db.query(`INSERT INTO tokens_refresco
       (usuario_id, hash_token, expira_en, direccion_ip, agente_usuario)
      VALUES ($1, $2, $3, $4, $5)`,[usuarioId,tokenHash,expira,ipAddress,userAgent]);}
-export function buscarUsuarioPorEmail(db:QueryRunner,email:string){return db.query(`SELECT u.id,
+export function buscarUsuarioPorEmail(db:QueryRunner,email:string,bloquear=false){return db.query(`SELECT u.id,
             u.email,
             u.hash_contrasena,
+            u.version_credenciales,
             u.activo,
             u.debe_cambiar_contrasena,
             NULLIF(CONCAT_WS(' ', p.primer_nombre, p.primer_apellido), '') AS nombre,
@@ -42,7 +43,7 @@ export function buscarUsuarioPorEmail(db:QueryRunner,email:string){return db.que
        LEFT JOIN empleados e ON e.id = u.empleado_id
        LEFT JOIN personas p ON p.id = e.persona_id
       WHERE LOWER(u.email) = LOWER($1)
-      LIMIT 1`,[email.trim()]);}
+      LIMIT 1 ${bloquear?'FOR UPDATE OF u':''}`,[email.trim()]);}
 export function registrarUltimoAcceso(db:QueryRunner,usuarioId:string){return db.query('UPDATE usuarios SET ultimo_acceso_en = NOW() WHERE id = $1',[usuarioId]);}
 export function auditarInicio(db:QueryRunner,usuarioId:string,ipAddress:string|null,userAgent:string|null){return db.query(`INSERT INTO bitacora_auditoria (usuario_id, accion, nombre_entidad, entidad_id, direccion_ip, agente_usuario)
      VALUES ($1, 'INICIO_SESION', 'usuarios', $1, $2, $3)`,[usuarioId,ipAddress,userAgent]);}
@@ -51,6 +52,7 @@ export function bloquearSesion(db:QueryRunner,hash:string){return db.query(`SELE
               u.email,
               u.activo,
               u.debe_cambiar_contrasena,
+              u.version_credenciales,
               NULLIF(CONCAT_WS(' ', p.primer_nombre, p.primer_apellido), '') AS nombre,
               o.id AS organizacion_id,
               o.nombre AS organizacion_nombre,
@@ -97,3 +99,6 @@ export function revocarSesiones(db:QueryRunner,usuarioId:string){return db.query
         WHERE usuario_id = $1`,[usuarioId]);}
 export function auditarCambio(db:QueryRunner,usuarioId:string){return db.query(`INSERT INTO bitacora_auditoria (usuario_id, accion, nombre_entidad, entidad_id)
        VALUES ($1, 'CAMBIO_CONTRASENA', 'usuarios', $1)`,[usuarioId]);}
+
+export function bloquearUsuarioPorRefresh(db:QueryRunner,hash:string){return db.query(`SELECT u.id FROM usuarios u JOIN tokens_refresco t ON t.usuario_id=u.id WHERE t.hash_token=$1 FOR UPDATE OF u`,[hash]);}
+export function bloquearHashUsuario(db:QueryRunner,usuarioId:string){return db.query(`SELECT hash_contrasena FROM usuarios WHERE id=$1 AND activo FOR UPDATE`,[usuarioId]);}
