@@ -27,7 +27,7 @@ test('HTTP: recuperación privada, vencimiento, uso único, revocación y aislam
  const db=new PGlite();
  let server:ReturnType<ReturnType<typeof express>['listen']>|undefined;
  try {
-  for(const nombre of ['001_esquema_inicial','002_configurar_roles_permisos','003_multi_organizacion_base','004_aislamiento_territorial','034_restricciones_permisos_usuarios_tenant','035_permisos_roles_tenant','048_recuperacion_contrasena']) {
+  for(const nombre of ['001_esquema_inicial','002_configurar_roles_permisos','003_multi_organizacion_base','004_aislamiento_territorial','034_restricciones_permisos_usuarios_tenant','035_permisos_roles_tenant','037_perfiles_usuarios','048_recuperacion_contrasena']) {
    await db.exec((await readFile(new URL('../../database/sql/'+nombre+'.sql',import.meta.url),'utf8')).replaceAll('CREATE EXTENSION IF NOT EXISTS pgcrypto;',''));
   }
   const org=(await db.query<{id:string}>("SELECT id FROM organizaciones WHERE slug='ministerio-sal-y-luz'")).rows[0].id;
@@ -38,6 +38,7 @@ test('HTTP: recuperación privada, vencimiento, uso único, revocación y aislam
    return (await db.query<{id:string}>('INSERT INTO usuarios(email,hash_contrasena,organizacion_id,activo) VALUES($1,$2,$3,$4) RETURNING id',[email,hash,orgId,activo])).rows[0].id;
   }
   const id=await usuario('madre@example.test',org);
+  await db.query('INSERT INTO perfiles_usuarios(usuario_id,organizacion_id,nombre_visible) VALUES($1,$2,$3)',[id,org,'María & Ana']);
   await usuario('inactiva@example.test',org,false);
   const otro=await usuario('otro@example.test',otra);
   const admin=await usuario('admin@example.test',org);
@@ -45,7 +46,7 @@ test('HTTP: recuperación privada, vencimiento, uso único, revocación y aislam
   await db.query("INSERT INTO usuarios_roles(usuario_id,rol_id) SELECT $1,id FROM roles WHERE nombre='SUPERADMINISTRADOR'",[admin]);
   const query=async(sql:string,params?:unknown[])=>{const r=await db.query(sql,params);return {...r,rowCount:r.rows.length||r.affectedRows||0};};
   const pool={query,connect:async()=>({query,release(){}})} as unknown as Pool;
-  const correos:{destinatario:string;asunto:string;texto:string}[]=[];
+  const correos:{destinatario:string;asunto:string;texto:string;html?:string}[]=[];
   const auth=crearServicioAuth(pool);
   const servicio=crearServicioRecuperacion(pool,()=>({origen:'https://semilla.example.test',secreto:process.env.JWT_SECRET!}),async correo=>{correos.push(correo);return true;});
   const app=express();app.use(express.json());app.use('/auth',crearRouterAuth(crearAutenticacion(pool),crearControladoresAuth(auth,servicio)));
@@ -66,6 +67,8 @@ test('HTTP: recuperación privada, vencimiento, uso único, revocación y aislam
   }
   assert.equal(correos.length,1);assert.equal(correos[0].destinatario,'madre@example.test');
   const token1=tokenEn(0);
+  assert.match(correos[0].html!,/Hola, María &amp; Ana/);
+  assert.ok(correos[0].html!.includes("https://semilla.example.test/login#recuperacion="+token1));
   const guardado=await db.query<{hash_token:string}>('SELECT hash_token FROM recuperaciones_contrasena');
   assert.equal(guardado.rows[0].hash_token.length,64);assert.notEqual(guardado.rows[0].hash_token,token1);
   await db.query("UPDATE recuperaciones_contrasena SET expira_en=NOW()-INTERVAL '1 minute'");
@@ -76,6 +79,8 @@ test('HTTP: recuperación privada, vencimiento, uso único, revocación y aislam
   assert.equal((await reset(token2,'corta')).status,400);
   assert.equal((await me(vieja.accessToken)).status,200);
   assert.equal((await reset(token2)).status,204);
+  assert.match(correos[3].html!,/Contraseña actualizada/);
+  assert.doesNotMatch(correos[3].html!,/#recuperacion=/);
   assert.equal((await reset(token2)).status,400);
   assert.equal((await reset(token3)).status,400);
   assert.equal((await me(vieja.accessToken)).status,401);

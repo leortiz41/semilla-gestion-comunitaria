@@ -39,3 +39,26 @@ npm run build
 ```
 
 Las pruebas automatizadas usan PostgreSQL embebido y proveedor de correo simulado. Para la aceptación manual, verificar recepción real, enlace expirado, segundo uso rechazado, cierre de una segunda sesión y entrada con la contraseña nueva. Probar también la configuración sin Resend. No activar Google ni segundo factor en este cambio.
+
+## Plantillas institucionales
+
+Los dos correos de autenticación incluyen HTML y texto plano. El diseño es compartido en
+`backend/src/shared/correo/plantilla-institucional.ts`; el contenido de recuperación
+pertenece al módulo de autenticación. El saludo usa el nombre visible del perfil
+cuando existe (migración 037) y es genérico en caso contrario. El nombre se escapa en HTML.
+El icono público de SEMILLA usa una URL fija sin datos de usuario; el correo sigue
+siendo legible si el cliente bloquea imágenes. Los botones, enlaces de respaldo y
+centro de ayuda se construyen usando el origen de recuperación validado.
+
+En Render, antes de activar esta función en producción, comprobar:
+
+```dotenv
+RECUPERACION_ORIGEN=https://semillagestion.app
+RECUPERACION_ENABLED=true
+RESEND_FROM=SEMILLA <notificaciones@mail.semillagestion.app>
+```
+
+El origen debe estar también en `FRONTEND_URL`. Verificar que el seguimiento de
+clics y aperturas de Resend siga desactivado. La URL de recuperación no debe
+compartirse ni aparecer en capturas. La notificación de contraseña actualizada
+no contiene ningún token. Los pagos conservan su formato de texto actual.

@@ -1,10 +1,11 @@
 import type { QueryRunner } from '../auth.domain.js';
 
-const cuenta = `SELECT u.id,u.email,u.organizacion_id,u.version_credenciales,u.activo,
+const cuenta = `SELECT u.id,u.email,p.nombre_visible,u.organizacion_id,u.version_credenciales,u.activo,
  o.activo AS organizacion_activa, EXISTS(
  SELECT 1 FROM usuarios_roles ur JOIN roles r ON r.id=ur.rol_id
  WHERE ur.usuario_id=u.id AND r.nombre='SUPERADMINISTRADOR'
- ) AS superadministrador FROM usuarios u JOIN organizaciones o ON o.id=u.organizacion_id`;
+ ) AS superadministrador FROM usuarios u JOIN organizaciones o ON o.id=u.organizacion_id
+ LEFT JOIN perfiles_usuarios p ON p.usuario_id=u.id AND p.organizacion_id=u.organizacion_id`;
 
 export function cuentasPorCorreo(db:QueryRunner,email:string) {
  return db.query(cuenta+` WHERE lower(u.email)=$1 ORDER BY u.id LIMIT 2 FOR UPDATE OF u`,[email]);

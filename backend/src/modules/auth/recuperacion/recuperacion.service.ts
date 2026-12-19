@@ -3,16 +3,17 @@ import type { Pool } from 'pg';
 import { hashPassword,validateNewPassword } from '../../../security/password.js';
 import { AuthError } from '../auth.domain.js';
 import { actualizarContrasena } from '../auth.repository.js';
+import type { MensajeCorreo } from '../../../shared/correo/plantilla-institucional.js';
+import { correoRecuperacion, correoContrasenaActualizada } from './recuperacion.correo.js';
 import * as repo from './recuperacion.repository.js';
 
 type Config = { origen:string; secreto:string };
-type Correo = { destinatario:string; asunto:string; texto:string };
-type Cuenta = {id:string;email:string;organizacion_id:string;version_credenciales:number;activo:boolean;organizacion_activa:boolean;superadministrador:boolean};
+type Cuenta = {id:string;email:string;nombre_visible?:string|null;organizacion_id:string;version_credenciales:number;activo:boolean;organizacion_activa:boolean;superadministrador:boolean};
 const hashToken=(token:string)=>createHash('sha256').update(token).digest('hex');
 const elegible=(c:Cuenta|undefined):c is Cuenta=>!!c && c.activo && c.organizacion_activa && !c.superadministrador;
 const invalido=()=>new AuthError(400,'El enlace no es válido, ha caducado o ya fue utilizado. Solicita uno nuevo.');
 
-export function crearServicioRecuperacion(conexion:Pick<Pool,'query'|'connect'>|null,configurar:()=>Config|null,enviar:(correo:Correo)=>Promise<boolean>) {
+export function crearServicioRecuperacion(conexion:Pick<Pool,'query'|'connect'>|null,configurar:()=>Config|null,enviar:(correo:MensajeCorreo)=>Promise<boolean>) {
  function contexto() {
   const config=configurar();
   if(!conexion||!config) throw new AuthError(503,'La recuperación por correo no está disponible. Contacta al administrador autorizado.');
@@ -40,8 +41,7 @@ export function crearServicioRecuperacion(conexion:Pick<Pool,'query'|'connect'>|
    const token=randomBytes(32).toString('base64url');
    await repo.guardarToken(client,hashToken(token),cuenta.id,cuenta.organizacion_id,cuenta.version_credenciales);
    await client.query('COMMIT');
-   const enlace=config.origen+'/login#recuperacion='+token;
-   return ()=>enviar({destinatario:cuenta.email,asunto:'SEMILLA - Recupera tu contraseña',texto:'Para establecer una nueva contraseña, abre este enlace: '+enlace+'\n\nCaduca en 15 minutos y solo puede utilizarse una vez. Si no solicitaste este cambio, ignora el mensaje. No compartas el enlace.'});
+   return ()=>enviar(correoRecuperacion(cuenta,config.origen,token));
   } catch(error) {await client.query('ROLLBACK');throw error;} finally {client.release();}
  }
  async function restablecer(token:string,password:string,ip:string):Promise<()=>Promise<boolean>> {
@@ -65,7 +65,7 @@ export function crearServicioRecuperacion(conexion:Pick<Pool,'query'|'connect'>|
    await repo.consumirTokens(client,cuenta.id);
    await repo.auditarRecuperacion(client,cuenta.id);
    await client.query('COMMIT');
-   return ()=>enviar({destinatario:cuenta.email,asunto:'SEMILLA - Contraseña actualizada',texto:'Tu contraseña fue actualizada y las sesiones anteriores fueron invalidadas. Si no reconoces este cambio, contacta inmediatamente al administrador autorizado de tu organización.'});
+   return ()=>enviar(correoContrasenaActualizada(cuenta,config.origen));
   } catch(error) {await client.query('ROLLBACK');throw error;} finally {client.release();}
  }
  return {solicitar,restablecer};
