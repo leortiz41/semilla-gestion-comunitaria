@@ -128,3 +128,30 @@
 .plataforma-dashboard__datos span{padding:.4rem;background:#f4f8f3;border-radius:.4rem}
 .plataforma-dashboard__tenant code{overflow-wrap:anywhere}
 .plataforma-dashboard__fecha{font-size:.8rem;color:#647669}
+
+/* Superadministración: jerarquía visual y adaptación al espacio disponible. */
+.plataforma-dashboard { padding: clamp(.85rem, 2vw, 1.5rem); gap: 1.35rem; }
+.plataforma-dashboard__encabezado h2 { font-size: 1.35rem; }
+.plataforma-dashboard__tenant { border-radius: 1rem; padding: 1.15rem; box-shadow: 0 3px 12px rgba(30,65,45,.05); }
+.plataforma-dashboard__tenant .plataforma-dashboard__encabezado { align-items: flex-start; }
+.plataforma-dashboard__tenant .plataforma-dashboard__encabezado > div { min-width: 0; overflow-wrap: anywhere; }
+.plataforma-dashboard__datos span { padding: .65rem; border-radius: .55rem; }
+.plataforma-dashboard__tenant details { border-top: 1px solid #e3ebe4; padding-top: .65rem; font-size: .85rem; }
+.plataforma-dashboard__tenant summary { cursor: pointer; color: #526c5b; }
+.plataforma-dashboard progress { appearance: none; border: 0; border-radius: 999px; background: #e5ece7; overflow: hidden; }
+.plataforma-dashboard progress::-webkit-progress-bar { background: #e5ece7; border-radius: 999px; }
+.plataforma-dashboard progress::-webkit-progress-value { background: #287a60; border-radius: 999px; }
+.plataforma-dashboard progress::-moz-progress-bar { background: #287a60; border-radius: 999px; }
+.plataforma-pestanas button { flex: 1 1 auto; min-height: 44px; }
+.plataforma-organizaciones button { min-height: 76px; padding: .85rem; border-radius: .75rem; overflow-wrap: anywhere; }
+.plataforma-directorio__fila:hover { background: #f7faf6; }
+.plataforma-directorio__fila:focus-within { background: #f7faf6; }
+.plataforma-desplegable > summary { padding: .25rem 0; }
+@media (max-width: 600px) {
+  .plataforma-pestanas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .plataforma-pestanas button { white-space: normal; padding: .55rem .35rem; }
+  .plataforma-dashboard__encabezado > button { width: 100%; }
+  .plataforma-organizaciones { grid-template-columns: minmax(0,1fr); }
+  .plataforma-dashboard__datos { grid-template-columns: minmax(0,1fr); }
+  .plataforma-directorio { padding: .65rem; }
+}
