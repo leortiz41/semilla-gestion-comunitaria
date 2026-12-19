@@ -1,3 +1,5 @@
+import TarjetaIndicador from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
+import { Landmark, Users, FolderOpen } from 'lucide-react';
 import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
@@ -275,18 +277,15 @@ export default function PaginaPlataforma({ token }: { token: string }) {
           {indicadores && (
             <>
               <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 220px),1fr))',gap:'1rem',marginBlock:'1rem'}}>
-                {[
-                  {titulo:'Organizaciones',total:indicadores.totales.organizaciones,detalle:[['Activas',indicadores.totales.activas],['Suspendidas',indicadores.totales.suspendidas]]},
-                  {titulo:'Usuarios vigentes',total:indicadores.totales.usuariosVigentes,detalle:[['Activos',indicadores.totales.usuariosActivos],['Retirados (historial)',indicadores.totales.usuariosRetirados]]},
-                  {titulo:'Proyectos',total:indicadores.totales.proyectos,detalle:[['Comunidades',indicadores.totales.comunidades],['Evidencias',indicadores.totales.evidencias]]},
-                ].map(({titulo,total,detalle}) => (
-                  <article className="plataforma-dashboard__metrica" key={titulo} style={{padding:'1.25rem',borderTop:'3px solid #287a60'}}>
-                    <span>{titulo}</span><strong style={{fontSize:'2rem'}}>{total}</strong>
-                    <dl style={{margin:'0.5rem 0 0',display:'grid',gap:'0.4rem'}}>
-                      {detalle.map(([etiqueta,valor]) => <div key={etiqueta} style={{display:'flex',justifyContent:'space-between',gap:'0.5rem'}}><dt>{etiqueta}</dt><dd style={{margin:0,fontWeight:600}}>{valor}</dd></div>)}
-                    </dl>
-                  </article>
-                ))}
+                <TarjetaIndicador etiqueta="Organizaciones" valor={indicadores.totales.organizaciones} tono="verde" icono={<Landmark size={20}/>}>
+                  <dl style={{display:"grid",gridTemplateColumns:"1fr auto",gap:"0.35rem",margin:0}}><dt>Activas</dt><dd style={{margin:0,fontWeight:600}}>{indicadores.totales.activas}</dd><dt>Suspendidas</dt><dd style={{margin:0,fontWeight:600}}>{indicadores.totales.suspendidas}</dd></dl>
+                </TarjetaIndicador>
+                <TarjetaIndicador etiqueta="Usuarios vigentes" valor={indicadores.totales.usuariosVigentes} tono="azul" icono={<Users size={20}/>}>
+                  <dl style={{display:"grid",gridTemplateColumns:"1fr auto",gap:"0.35rem",margin:0}}><dt>Activos</dt><dd style={{margin:0,fontWeight:600}}>{indicadores.totales.usuariosActivos}</dd><dt>Retirados (historial)</dt><dd style={{margin:0,fontWeight:600}}>{indicadores.totales.usuariosRetirados}</dd></dl>
+                </TarjetaIndicador>
+                <TarjetaIndicador etiqueta="Proyectos" valor={indicadores.totales.proyectos} tono="naranja" icono={<FolderOpen size={20}/>}>
+                  <dl style={{display:"grid",gridTemplateColumns:"1fr auto",gap:"0.35rem",margin:0}}><dt>Comunidades</dt><dd style={{margin:0,fontWeight:600}}>{indicadores.totales.comunidades}</dd><dt>Evidencias</dt><dd style={{margin:0,fontWeight:600}}>{indicadores.totales.evidencias}</dd></dl>
+                </TarjetaIndicador>
               </div>
               <section aria-label="Distribución de proyectos por organización">
                 <h3>Proyectos por organización</h3>
