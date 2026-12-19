@@ -18,6 +18,10 @@ No compartas tu contraseña. Si no puedes ingresar, solicita asistencia al admin
 
 ## 3. Superadministrador
 
+![Pantalla de Superadministrador](imagenes/manual/superadministrador.webp)
+
+*Figura 1. Vista de SEMILLA para el rol Superadministrador.*
+
 Este rol administra la plataforma y las organizaciones registradas.
 
 ### Consultar el estado general
@@ -40,6 +44,10 @@ Este rol administra la plataforma y las organizaciones registradas.
 5. Guarda únicamente los cambios autorizados. Las cuentas protegidas pueden aparecer en modo de solo lectura.
 
 ## 4. Administrador
+
+![Pantalla de Administrador](imagenes/manual/administrador.webp)
+
+*Figura 2. Vista de SEMILLA para el rol Administrador.*
 
 El administrador gestiona los recursos y usuarios de su organización.
 
@@ -66,6 +74,10 @@ Usa **Usuarios** para gestionar cuentas autorizadas, **Donantes** para gestionar
 
 ## 5. Coordinador
 
+![Pantalla de Coordinador](imagenes/manual/coordinador.webp)
+
+*Figura 3. Vista de SEMILLA para el rol Coordinador.*
+
 El coordinador organiza y supervisa el trabajo comunitario.
 
 1. Abre **Dashboard** y utiliza los filtros para revisar los resultados.
@@ -77,6 +89,10 @@ El coordinador organiza y supervisa el trabajo comunitario.
 7. Consulta **Comunidades**, **Familias**, **Mapa de impacto** y **Evidencias** según tus responsabilidades.
 
 ## 6. Campo
+
+![Pantalla de Campo](imagenes/manual/campo.webp)
+
+*Figura 4. Vista de SEMILLA para el rol Campo.*
 
 El personal de campo registra el trabajo realizado y sus evidencias.
 
@@ -100,6 +116,10 @@ El personal de campo no aprueba solicitudes de pago.
 En el **Dashboard**, consulta los avances validados, fotografías, proyectos y notificaciones. El presupuesto asignado no representa necesariamente dinero gastado.
 
 ## 7. Donante
+
+![Pantalla de Donante](imagenes/manual/donante.webp)
+
+*Figura 5. Vista de SEMILLA para el rol Donante.*
 
 El portal de donantes permite consultar resultados sin modificar la información operativa.
 
@@ -127,6 +147,3 @@ El portal de donantes permite consultar resultados sin modificar la información
 
 **¿Puedo compartir evidencias?** Utiliza las opciones autorizadas por tu organización y evita divulgar información personal de beneficiarios.
 
-## 10. Estado de las ilustraciones
-
-Las capturas de los cinco roles fueron recopiladas para esta guía. Su incorporación al repositorio está pendiente de preparación y revisión de privacidad. Los procedimientos deberán comprobarse en la aplicación antes de considerar definitiva esta edición.
