@@ -233,3 +233,27 @@
   [aria-labelledby="titulo-plataforma"] .cuentas-org__acciones > button { flex: 1 1 auto; }
   [aria-labelledby="titulo-plataforma"] .plataforma-directorio__cabecera label { width: 100%; }
 }
+
+/* Contraste de la matriz de permisos dentro de Superadministración. */
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__usuario button,
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__perfiles button,
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__modos button {
+  color: #254f34;
+  background: #fff;
+  border-color: #cbdccc;
+}
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__usuario button[aria-pressed="true"],
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__perfiles button[aria-pressed="true"] {
+  color: #254f34;
+  background: #edf6ef;
+  border-color: #75a487;
+}
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__usuario button strong,
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__perfiles button strong {
+  color: #254f34;
+}
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__modos button[aria-pressed="true"] {
+  background: #306842;
+  border-color: #306842;
+  color: #fff;
+}
