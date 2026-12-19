@@ -53,5 +53,7 @@ jobs:
         run: npm ci
       - name: Auditar dependencias frontend (bloquear críticas)
         run: npm audit --audit-level=critical
+      - name: Ejecutar pruebas unitarias del frontend
+        run: npm test
       - name: Compilar TypeScript y Vite
         run: npm run build

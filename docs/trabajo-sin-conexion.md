@@ -1,5 +1,7 @@
 # SEMILLA — Trabajo de campo sin conexión (piloto)
 
+Decisión arquitectónica: [ADR 007 — Trabajo de campo sin conexión](decisiones/007-trabajo-campo-sin-conexion.md).
+
 ## Alcance de esta iteración
 
 La PWA instalada utiliza un service worker con un precache versionado que incluye
