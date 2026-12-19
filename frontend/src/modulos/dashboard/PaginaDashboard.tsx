@@ -14,11 +14,12 @@ import {
 import PanelNotificaciones from './componentes/PanelNotificaciones';
 import WidgetNotificaciones from './componentes/WidgetNotificaciones';
 import TableroGrid from './componentes/TableroGrid';
+import LimiteGrafica from './componentes/LimiteGrafica';
 import CatalogoWidgets, { idsWidgets } from './componentes/CatalogoWidgets';
 
 const GraficaECharts = lazy(() => import('./componentes/GraficaECharts'));
 function GraficaDiferida(props:{opcion:EChartsCoreOption;descripcion:string}){
- return <Suspense fallback={<div className="dashboard-grafica" role="status">Cargando gráfica…</div>}><GraficaECharts {...props}/></Suspense>;
+ return <LimiteGrafica><Suspense fallback={<div className="dashboard-grafica" role="status">Cargando gráfica…</div>}><GraficaECharts {...props}/></Suspense></LimiteGrafica>;
 }
 
 const etiquetasEstado: Record<string, string> = {
