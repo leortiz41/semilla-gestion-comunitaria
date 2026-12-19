@@ -246,11 +246,13 @@ export default function PaginaPlataforma({ token }: { token: string }) {
         <h1 id="titulo-plataforma">Superadministración</h1>
         <p>Control de organizaciones, cuentas y seguridad. Cada organización administra sus equipos desde Usuarios.</p>
       </div>
+      {pestana !== 'dashboard' && (
       <div className="plataforma-resumen" aria-label="Resumen de organizaciones">
         <div><strong>{organizaciones.length}</strong><span>Organizaciones</span></div>
         <div><strong>{organizaciones.filter((o) => o.activo).length}</strong><span>Activas</span></div>
         <div><strong>{organizaciones.filter((o) => !o.activo).length}</strong><span>Suspendidas</span></div>
       </div>
+      )}
       <nav className="plataforma-pestanas" aria-label="Secciones de Superadministración">
         <button type="button" aria-current={pestana === 'dashboard' ? 'page' : undefined}
           onClick={() => { setPestana('dashboard'); setConfirmacion(null); }}>Dashboard SaaS</button>
@@ -264,7 +266,7 @@ export default function PaginaPlataforma({ token }: { token: string }) {
         <section className="plataforma-dashboard" aria-label="Dashboard global del SaaS">
           <div className="plataforma-dashboard__encabezado">
             <div><h2>Estado general del SaaS</h2>
-              <p>Estadísticas reales de Neon PostgreSQL, agrupadas por organización.</p></div>
+              <p>Resumen de actividad y alcance de las organizaciones registradas.</p></div>
             <Boton variante="secundario" type="button" className="cuentas-org__secundario" disabled={ocupado}
               onClick={() => setVersion((actual) => actual + 1)}>Actualizar indicadores</Boton>
           </div>
@@ -289,6 +291,18 @@ export default function PaginaPlataforma({ token }: { token: string }) {
                   </div>
                 ))}
               </div>
+              <section aria-label="Distribución de proyectos por organización">
+                <h3>Proyectos por organización</h3>
+                {indicadores.organizaciones.length === 0 && <p>No hay organizaciones registradas.</p>}
+                {indicadores.organizaciones.map((tenant) => (
+                  <div key={tenant.id} style={{ display: 'grid', gap: '0.35rem', marginBlock: '0.75rem' }}>
+                    <label htmlFor={`proyectos-${tenant.id}`}>{tenant.nombre}: <strong>{tenant.proyectos}</strong></label>
+                    <progress id={`proyectos-${tenant.id}`} value={tenant.proyectos}
+                      max={Math.max(1, ...indicadores.organizaciones.map((item) => item.proyectos))}
+                      style={{ width: '100%', height: '0.8rem', accentColor: '#287a60' }} />
+                  </div>
+                ))}
+              </section>
               <h3>Organizaciones y uso de la plataforma</h3>
               <div className="plataforma-dashboard__tenants">
                 {indicadores.organizaciones.map((tenant) => (
