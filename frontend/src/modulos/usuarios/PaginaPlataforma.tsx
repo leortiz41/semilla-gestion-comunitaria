@@ -1,3 +1,5 @@
+import TarjetaIndicador from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
+import { Landmark, Users, FolderOpen } from 'lucide-react';
 import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
@@ -246,11 +248,13 @@ export default function PaginaPlataforma({ token }: { token: string }) {
         <h1 id="titulo-plataforma">Superadministración</h1>
         <p>Control de organizaciones, cuentas y seguridad. Cada organización administra sus equipos desde Usuarios.</p>
       </div>
+      {pestana !== 'dashboard' && (
       <div className="plataforma-resumen" aria-label="Resumen de organizaciones">
         <div><strong>{organizaciones.length}</strong><span>Organizaciones</span></div>
         <div><strong>{organizaciones.filter((o) => o.activo).length}</strong><span>Activas</span></div>
         <div><strong>{organizaciones.filter((o) => !o.activo).length}</strong><span>Suspendidas</span></div>
       </div>
+      )}
       <nav className="plataforma-pestanas" aria-label="Secciones de Superadministración">
         <button type="button" aria-current={pestana === 'dashboard' ? 'page' : undefined}
           onClick={() => { setPestana('dashboard'); setConfirmacion(null); }}>Dashboard SaaS</button>
@@ -264,7 +268,7 @@ export default function PaginaPlataforma({ token }: { token: string }) {
         <section className="plataforma-dashboard" aria-label="Dashboard global del SaaS">
           <div className="plataforma-dashboard__encabezado">
             <div><h2>Estado general del SaaS</h2>
-              <p>Estadísticas reales de Neon PostgreSQL, agrupadas por organización.</p></div>
+              <p>Resumen de actividad y alcance de las organizaciones registradas.</p></div>
             <Boton variante="secundario" type="button" className="cuentas-org__secundario" disabled={ocupado}
               onClick={() => setVersion((actual) => actual + 1)}>Actualizar indicadores</Boton>
           </div>
@@ -272,23 +276,29 @@ export default function PaginaPlataforma({ token }: { token: string }) {
           {!indicadores && !errorIndicadores && <p role="status">Consultando indicadores…</p>}
           {indicadores && (
             <>
-              <div className="plataforma-dashboard__metricas">
-                {([
-                  ['Organizaciones', indicadores.totales.organizaciones],
-                  ['Organizaciones activas', indicadores.totales.activas],
-                  ['Organizaciones suspendidas', indicadores.totales.suspendidas],
-                  ['Usuarios vigentes', indicadores.totales.usuariosVigentes],
-                  ['Usuarios activos', indicadores.totales.usuariosActivos],
-                  ['Usuarios retirados', indicadores.totales.usuariosRetirados],
-                  ['Comunidades', indicadores.totales.comunidades],
-                  ['Proyectos', indicadores.totales.proyectos],
-                  ['Evidencias', indicadores.totales.evidencias],
-                ] as [string, number][]).map(([etiqueta, total]) => (
-                  <div className="plataforma-dashboard__metrica" key={etiqueta}>
-                    <span>{etiqueta}</span><strong>{total}</strong>
+              <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%, 220px),1fr))',gap:'1rem',marginBlock:'1rem'}}>
+                <TarjetaIndicador etiqueta="Organizaciones" valor={indicadores.totales.organizaciones} tono="verde" icono={<Landmark size={20}/>}>
+                  <dl style={{display:"grid",gridTemplateColumns:"1fr auto",gap:"0.35rem",margin:0}}><dt>Activas</dt><dd style={{margin:0,fontWeight:600}}>{indicadores.totales.activas}</dd><dt>Suspendidas</dt><dd style={{margin:0,fontWeight:600}}>{indicadores.totales.suspendidas}</dd></dl>
+                </TarjetaIndicador>
+                <TarjetaIndicador etiqueta="Usuarios vigentes" valor={indicadores.totales.usuariosVigentes} tono="azul" icono={<Users size={20}/>}>
+                  <dl style={{display:"grid",gridTemplateColumns:"1fr auto",gap:"0.35rem",margin:0}}><dt>Activos</dt><dd style={{margin:0,fontWeight:600}}>{indicadores.totales.usuariosActivos}</dd><dt>Retirados (historial)</dt><dd style={{margin:0,fontWeight:600}}>{indicadores.totales.usuariosRetirados}</dd></dl>
+                </TarjetaIndicador>
+                <TarjetaIndicador etiqueta="Proyectos" valor={indicadores.totales.proyectos} tono="naranja" icono={<FolderOpen size={20}/>}>
+                  <dl style={{display:"grid",gridTemplateColumns:"1fr auto",gap:"0.35rem",margin:0}}><dt>Comunidades</dt><dd style={{margin:0,fontWeight:600}}>{indicadores.totales.comunidades}</dd><dt>Evidencias</dt><dd style={{margin:0,fontWeight:600}}>{indicadores.totales.evidencias}</dd></dl>
+                </TarjetaIndicador>
+              </div>
+              <section aria-label="Distribución de proyectos por organización">
+                <h3>Proyectos por organización</h3>
+                {indicadores.organizaciones.length === 0 && <p>No hay organizaciones registradas.</p>}
+                {indicadores.organizaciones.map((tenant) => (
+                  <div key={tenant.id} style={{ display: 'grid', gap: '0.35rem', marginBlock: '0.75rem' }}>
+                    <label htmlFor={`proyectos-${tenant.id}`}>{tenant.nombre}: <strong>{tenant.proyectos}</strong> · {indicadores.totales.proyectos > 0 ? Math.round(100 * tenant.proyectos / indicadores.totales.proyectos) : 0}%</label>
+                    <progress id={`proyectos-${tenant.id}`} value={tenant.proyectos}
+                      max={Math.max(1, indicadores.totales.proyectos)}
+                      style={{ width: '100%', height: '0.8rem', accentColor: '#287a60' }} />
                   </div>
                 ))}
-              </div>
+              </section>
               <h3>Organizaciones y uso de la plataforma</h3>
               <div className="plataforma-dashboard__tenants">
                 {indicadores.organizaciones.map((tenant) => (
@@ -297,7 +307,7 @@ export default function PaginaPlataforma({ token }: { token: string }) {
                       <div><h4>{tenant.nombre}</h4><span>{tenant.activo ? 'Activa' : 'Suspendida'} · {tenant.slug}</span></div>
                       <Boton variante="informativo" type="button" className="cuentas-org__secundario"
                         onClick={() => {setOrganizacionId(tenant.id);setPestana('organizaciones');}}>
-                        Ver ficha del tenant
+                        Administrar organización
                       </Boton>
                     </div>
                     <div className="plataforma-dashboard__datos">

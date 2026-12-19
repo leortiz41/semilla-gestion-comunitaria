@@ -29,6 +29,7 @@
         <a href="#introduccion">Conoce SEMILLA</a>
         <a href="#acceso">Primeros pasos</a>
         <a href="#roles">Roles y permisos</a>
+        <a href="#manual-por-rol">Manual por rol</a>
         <a href="#modulos">Guía por módulos</a>
         <ul class="subindice">
           <li><a href="#comunidades">Comunidades y familias</a></li>
@@ -40,6 +41,7 @@
         <a href="#seguridad">Seguridad de la información</a>
         <a href="#preguntas">Preguntas frecuentes</a>
         <a href="#soporte">Soporte técnico</a>
+        <a href="../presentacion.html">Presentación del producto ↗</a>
       </nav>
       <p class="indice-nota">La guía no requiere iniciar sesión. Las opciones de la aplicación dependen de tu organización y tus permisos.</p>
     </aside>
@@ -51,7 +53,7 @@
         <p>SEMILLA es una plataforma de gestión comunitaria que conecta familias, comunidades, proyectos y recursos para dar seguimiento al trabajo de tu organización.</p>
         <div class="accesos">
           <a href="#acceso"><strong>Empezar a usar SEMILLA</strong><span>Acceso y primeros pasos →</span></a>
-          <a href="#modulos"><strong>Consultar un módulo</strong><span>Guías de trabajo →</span></a>
+          <a href="#manual-por-rol"><strong>Consultar mi rol</strong><span>Guía paso a paso →</span></a>
           <a href="#soporte"><strong>Necesito soporte</strong><span>Cómo reportar un problema →</span></a>
         </div>
       </section>
@@ -77,6 +79,32 @@
           <div><dt>Donante</dt><dd>Consulta el seguimiento, proyectos y evidencias que la organización habilitó para su acceso, sin acceso general a expedientes privados.</dd></div>
           <div><dt>Superadministrador</dt><dd>Gestiona organizaciones, sus accesos y cuentas a nivel de plataforma. No sustituye las responsabilidades internas de cada organización.</dd></div>
         </dl>
+      </section>
+
+      <section id="manual-por-rol" class="bloque">
+        <h2>Manual de usuario por rol</h2>
+        <p>Selecciona tu rol para consultar los pasos principales. El manual completo incluye capturas de las cinco vistas de SEMILLA.</p>
+        <details class="tema" id="rol-superadministrador">
+          <summary><span><strong>Superadministrador</strong><small>Administra organizaciones y cuentas a nivel de plataforma.</small></span></summary>
+          <div class="tema-contenido"><ol><li>Abre Superadministración → Dashboard SaaS y revisa los indicadores globales.</li><li>En Organizaciones, consulta, registra o cambia el estado de una organización cuando corresponda.</li><li>En Cuentas y accesos, selecciona la organización y administra sus usuarios autorizados.</li><li>Consulta Roles y permisos antes de realizar cambios en las autorizaciones.</li></ol></div>
+        </details>
+        <details class="tema" id="rol-administrador">
+          <summary><span><strong>Administrador</strong><small>Gestiona la operación de su organización.</small></span></summary>
+          <div class="tema-contenido"><ol><li>Consulta el Dashboard y aplica los filtros disponibles.</li><li>En Comunidades y Familias, revisa o actualiza los expedientes autorizados.</li><li>En Proyectos, revisa avances y sus evidencias; valida o devuelve según corresponda.</li><li>En Pagos, revisa las solicitudes y verifica la evidencia del desembolso.</li><li>Usa Usuarios, Reportes y Configuración para las tareas administrativas autorizadas.</li></ol></div>
+        </details>
+        <details class="tema" id="rol-coordinador">
+          <summary><span><strong>Coordinador</strong><small>Supervisa proyectos, actividades y recursos.</small></span></summary>
+          <div class="tema-contenido"><ol><li>Consulta el Dashboard y selecciona el proyecto correspondiente.</li><li>En Proyectos, revisa actividades, responsables, metas y evidencias.</li><li>Valida o devuelve los avances enviados por otros responsables.</li><li>En Pagos, gestiona solicitudes conforme a tus permisos; no apruebes tus propias solicitudes.</li><li>Prepara los reportes y comprueba sus filtros antes de exportar.</li></ol></div>
+        </details>
+        <details class="tema" id="rol-campo">
+          <summary><span><strong>Campo</strong><small>Registra actividades, avances y evidencias.</small></span></summary>
+          <div class="tema-contenido"><ol><li>Abre Proyectos y selecciona el proyecto y la actividad asignados.</li><li>Registra el avance y adjunta la evidencia requerida.</li><li>Usa Guardar para continuar si falta información; cuando esté listo, selecciona Enviar avance a revisión.</li><li>Consulta el estado y corrige los avances devueltos.</li><li>En Pagos, registra solicitudes y usa los filtros para consultar su estado. Este rol no aprueba pagos.</li></ol></div>
+        </details>
+        <details class="tema" id="rol-donante">
+          <summary><span><strong>Donante</strong><small>Consulta el impacto de los proyectos autorizados.</small></span></summary>
+          <div class="tema-contenido"><ol><li>Inicia sesión con tu cuenta.</li><li>Abre Proyectos y revisa el estado y avance global validado de los proyectos disponibles.</li><li>Abre Evidencias para consultar las fotografías autorizadas.</li><li>Cierra sesión al finalizar.</li></ol></div>
+        </details>
+        <p><a href="https://github.com/leortiz41/semilla-gestion-comunitaria/blob/develop/docs/manual.md">Consultar el manual completo con capturas en GitHub →</a></p>
       </section>
 
       <section id="modulos" class="bloque">
@@ -201,6 +229,7 @@
 
       <footer class="pie">
         <span>SEMILLA · Recursos que generan desarrollo</span>
+        <a href="../presentacion.html">Presentación de SEMILLA →</a>
         <a href="#inicio">Volver arriba ↑</a>
       </footer>
     </main>

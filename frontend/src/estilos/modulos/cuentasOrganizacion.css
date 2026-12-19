@@ -128,3 +128,132 @@
 .plataforma-dashboard__datos span{padding:.4rem;background:#f4f8f3;border-radius:.4rem}
 .plataforma-dashboard__tenant code{overflow-wrap:anywhere}
 .plataforma-dashboard__fecha{font-size:.8rem;color:#647669}
+
+/* Superadministración: jerarquía visual y adaptación al espacio disponible. */
+.plataforma-dashboard { padding: clamp(.85rem, 2vw, 1.5rem); gap: 1.35rem; }
+.plataforma-dashboard__encabezado h2 { font-size: 1.35rem; }
+.plataforma-dashboard__tenant { border-radius: 1rem; padding: 1.15rem; box-shadow: 0 3px 12px rgba(30,65,45,.05); }
+.plataforma-dashboard__tenant .plataforma-dashboard__encabezado { align-items: flex-start; }
+.plataforma-dashboard__tenant .plataforma-dashboard__encabezado > div { min-width: 0; overflow-wrap: anywhere; }
+.plataforma-dashboard__datos span { padding: .65rem; border-radius: .55rem; }
+.plataforma-dashboard__tenant details { border-top: 1px solid #e3ebe4; padding-top: .65rem; font-size: .85rem; }
+.plataforma-dashboard__tenant summary { cursor: pointer; color: #526c5b; }
+.plataforma-dashboard progress { appearance: none; border: 0; border-radius: 999px; background: #e5ece7; overflow: hidden; }
+.plataforma-dashboard progress::-webkit-progress-bar { background: #e5ece7; border-radius: 999px; }
+.plataforma-dashboard progress::-webkit-progress-value { background: #287a60; border-radius: 999px; }
+.plataforma-dashboard progress::-moz-progress-bar { background: #287a60; border-radius: 999px; }
+.plataforma-pestanas button { flex: 1 1 auto; min-height: 44px; }
+.plataforma-organizaciones button { min-height: 76px; padding: .85rem; border-radius: .75rem; overflow-wrap: anywhere; }
+.plataforma-directorio__fila:hover { background: #f7faf6; }
+.plataforma-directorio__fila:focus-within { background: #f7faf6; }
+.plataforma-desplegable > summary { padding: .25rem 0; }
+@media (max-width: 600px) {
+  .plataforma-pestanas { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .plataforma-pestanas button { white-space: normal; padding: .55rem .35rem; }
+  .plataforma-dashboard__encabezado > button { width: 100%; }
+  .plataforma-organizaciones { grid-template-columns: minmax(0,1fr); }
+  .plataforma-dashboard__datos { grid-template-columns: minmax(0,1fr); }
+  .plataforma-directorio { padding: .65rem; }
+}
+
+/* Acabado visual exclusivo de Superadministración; no afecta cuentas de otros roles. */
+.cuentas-org[aria-labelledby="titulo-plataforma"] {
+  --plataforma-borde: #dce6df;
+  --plataforma-superficie: #f5f8f6;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: clamp(.85rem, 2vw, 1.6rem);
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-pestanas {
+  background: var(--plataforma-superficie);
+  padding: .4rem;
+  gap: .35rem;
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-pestanas button[aria-current="page"] {
+  box-shadow: 0 2px 6px rgba(37,79,52,.18);
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-panel,
+[aria-labelledby="titulo-plataforma"] .plataforma-desplegable {
+  background: #fff;
+  border-color: var(--plataforma-borde);
+  padding: clamp(.85rem, 2vw, 1.25rem);
+  border-radius: .9rem;
+}
+[aria-labelledby="titulo-plataforma"] .cuentas-org__formulario {
+  gap: 1rem;
+  min-width: 0;
+}
+[aria-labelledby="titulo-plataforma"] .cuentas-org__formulario .cuentas-org__formulario {
+  background: var(--plataforma-superficie);
+}
+[aria-labelledby="titulo-plataforma"] .cuentas-org__roles label {
+  padding: .55rem .75rem;
+  border: 1px solid var(--plataforma-borde);
+  border-radius: .55rem;
+  background: #fff;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+[aria-labelledby="titulo-plataforma"] .cuentas-org__roles label:has(input:checked) {
+  border-color: #75a487;
+  background: #edf6ef;
+}
+[aria-labelledby="titulo-plataforma"] :is(input[type="text"],input[type="email"],input[type="search"],select) {
+  max-width: 100%;
+  min-height: 44px;
+  border-color: #c5d5ca;
+}
+[aria-labelledby="titulo-plataforma"] select:focus-visible {
+  outline: 3px solid #ecb366;
+  outline-offset: 2px;
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-directorio__titulos {
+  background: var(--plataforma-superficie);
+  border-radius: .55rem .55rem 0 0;
+  padding-block: .8rem;
+  letter-spacing: .025em;
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-directorio__fila {
+  padding-block: 1rem;
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-directorio__estado {
+  white-space: normal;
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-organizaciones button[aria-pressed="true"] {
+  box-shadow: inset 3px 0 #408052;
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-seleccion {
+  padding: .75rem;
+  border-radius: .6rem;
+  background: #fff;
+  border: 1px solid var(--plataforma-borde);
+}
+@media (max-width: 600px) {
+  [aria-labelledby="titulo-plataforma"] .cuentas-org__roles label { flex: 1 1 100%; }
+  [aria-labelledby="titulo-plataforma"] .cuentas-org__acciones > button { flex: 1 1 auto; }
+  [aria-labelledby="titulo-plataforma"] .plataforma-directorio__cabecera label { width: 100%; }
+}
+
+/* Contraste de la matriz de permisos dentro de Superadministración. */
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__usuario button,
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__perfiles button,
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__modos button {
+  color: #254f34;
+  background: #fff;
+  border-color: #cbdccc;
+}
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__usuario button[aria-pressed="true"],
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__perfiles button[aria-pressed="true"] {
+  color: #254f34;
+  background: #edf6ef;
+  border-color: #75a487;
+}
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__usuario button strong,
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__perfiles button strong {
+  color: #254f34;
+}
+.cuentas-org[aria-labelledby="titulo-plataforma"] .matriz-accesos__modos button[aria-pressed="true"] {
+  background: #306842;
+  border-color: #306842;
+  color: #fff;
+}
