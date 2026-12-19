@@ -193,7 +193,14 @@ Usar datos descartables y servicios de prueba. Los comandos no constituyen evide
 
 ## Índice de documentación técnica y de usuario
 
-- [Manual por rol](docs/manual.md)
+- [Manual por rol con capturas](docs/manual.md)
+- [Centro de ayuda (código fuente)](frontend/public/ayuda/index.html) · [Abrir en SEMILLA](https://semilla-gestion-comunitaria.vercel.app/ayuda/)
+- [Presentación del producto (HTML autocontenido)](frontend/public/presentacion.html) · [Abrir presentación publicada](https://semilla-gestion-comunitaria.vercel.app/presentacion.html)
+
+Con Vite en ejecución, consulta el centro de ayuda en `/ayuda/` y la presentación en `/presentacion.html` sobre la dirección local indicada por el servidor.
+
+### Documentación técnica
+
 - [Arquitectura](docs/arquitectura.md)
 - [Modelo de datos](docs/modelo-datos.md)
 - [Decisiones arquitectónicas](docs/decisiones/README.md)
