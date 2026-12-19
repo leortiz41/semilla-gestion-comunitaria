@@ -155,3 +155,81 @@
   .plataforma-dashboard__datos { grid-template-columns: minmax(0,1fr); }
   .plataforma-directorio { padding: .65rem; }
 }
+
+/* Acabado visual exclusivo de Superadministración; no afecta cuentas de otros roles. */
+.cuentas-org[aria-labelledby="titulo-plataforma"] {
+  --plataforma-borde: #dce6df;
+  --plataforma-superficie: #f5f8f6;
+  gap: 1.25rem;
+  min-width: 0;
+  padding: clamp(.85rem, 2vw, 1.6rem);
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-pestanas {
+  background: var(--plataforma-superficie);
+  padding: .4rem;
+  gap: .35rem;
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-pestanas button[aria-current="page"] {
+  box-shadow: 0 2px 6px rgba(37,79,52,.18);
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-panel,
+[aria-labelledby="titulo-plataforma"] .plataforma-desplegable {
+  background: #fff;
+  border-color: var(--plataforma-borde);
+  padding: clamp(.85rem, 2vw, 1.25rem);
+  border-radius: .9rem;
+}
+[aria-labelledby="titulo-plataforma"] .cuentas-org__formulario {
+  gap: 1rem;
+  min-width: 0;
+}
+[aria-labelledby="titulo-plataforma"] .cuentas-org__formulario .cuentas-org__formulario {
+  background: var(--plataforma-superficie);
+}
+[aria-labelledby="titulo-plataforma"] .cuentas-org__roles label {
+  padding: .55rem .75rem;
+  border: 1px solid var(--plataforma-borde);
+  border-radius: .55rem;
+  background: #fff;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+[aria-labelledby="titulo-plataforma"] .cuentas-org__roles label:has(input:checked) {
+  border-color: #75a487;
+  background: #edf6ef;
+}
+[aria-labelledby="titulo-plataforma"] :is(input[type="text"],input[type="email"],input[type="search"],select) {
+  max-width: 100%;
+  min-height: 44px;
+  border-color: #c5d5ca;
+}
+[aria-labelledby="titulo-plataforma"] select:focus-visible {
+  outline: 3px solid #ecb366;
+  outline-offset: 2px;
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-directorio__titulos {
+  background: var(--plataforma-superficie);
+  border-radius: .55rem .55rem 0 0;
+  padding-block: .8rem;
+  letter-spacing: .025em;
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-directorio__fila {
+  padding-block: 1rem;
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-directorio__estado {
+  white-space: normal;
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-organizaciones button[aria-pressed="true"] {
+  box-shadow: inset 3px 0 #408052;
+}
+[aria-labelledby="titulo-plataforma"] .plataforma-seleccion {
+  padding: .75rem;
+  border-radius: .6rem;
+  background: #fff;
+  border: 1px solid var(--plataforma-borde);
+}
+@media (max-width: 600px) {
+  [aria-labelledby="titulo-plataforma"] .cuentas-org__roles label { flex: 1 1 100%; }
+  [aria-labelledby="titulo-plataforma"] .cuentas-org__acciones > button { flex: 1 1 auto; }
+  [aria-labelledby="titulo-plataforma"] .plataforma-directorio__cabecera label { width: 100%; }
+}
