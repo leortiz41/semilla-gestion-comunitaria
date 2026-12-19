@@ -208,3 +208,6 @@ Con Vite en ejecución, consulta el centro de ayuda en `/ayuda/` y la presentaci
 - [Seguridad](docs/seguridad.md)
 - [Operación y disponibilidad](docs/operacion.md)
 - [Bitácora semana 9](docs/bitacora/semana-9.md)
+
+- [Trabajo de campo sin conexión (piloto actual)](docs/trabajo-sin-conexion.md)
+- [Propuesta de alcance futuro: PWA offline integrada](docs/propuestas/experiencia-offline-integrada.md)

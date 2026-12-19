@@ -82,3 +82,7 @@ Los tests de unidad prueban cifrado, autorización local y formato de borradores
 La prueba funcional en dispositivos, la persistencia real de IndexedDB y los
 flujos de sincronización end-to-end siguen siendo criterios de aceptación del
 piloto.
+
+## Evolución futura (no implementada)
+
+La [propuesta de PWA integrada en los módulos habituales](propuestas/experiencia-offline-integrada.md) documenta la siguiente etapa acordada: una sola interfaz, formularios reutilizados y sincronización transversal. Su implementación queda aplazada; las instrucciones y límites del piloto de esta guía siguen vigentes.
