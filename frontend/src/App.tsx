@@ -7,6 +7,7 @@ import {SesionReportes} from './modulos/reportes/SesionReportes';
 import {IdentidadDocumentalProvider} from './contextos/IdentidadDocumental';
 import NotificacionesProvider from './contextos/NotificacionesProvider';
 import { FormEvent, lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { WifiOff } from 'lucide-react';
 import logoSemilla from './assets/logo-semilla-app.webp';
 import BarraLateral from './componentes/estructura/BarraLateral';
 import EncabezadoAdministrativo from './componentes/estructura/EncabezadoAdministrativo';
@@ -590,7 +591,10 @@ function App() {
               Configurar la cuenta inicial de plataforma
             </button>}
 
-            {!esRutaSuperadministracion() && <button className="secondary-button full" type="button" onClick={() => setMostrarOffline(true)}>Abrir trabajo de campo sin conexión</button>}
+            {!esRutaSuperadministracion() && <button className="auth-offline-link" type="button" disabled={procesando} onClick={() => setMostrarOffline(true)}>
+              <WifiOff size={17} aria-hidden="true" />
+              <span>Abrir trabajo de campo sin conexión</span>
+            </button>}
 
             <p className="form-help">
               Recuerda mantener tu información de inicio de sesión segura.
