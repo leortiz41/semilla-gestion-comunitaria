@@ -68,12 +68,16 @@ interface ApiErrorResponse {
   message?: string;
 }
 
+export class ErrorApi extends Error {
+  constructor(message: string, public readonly status: number) { super(message); this.name = 'ErrorApi'; }
+}
+
 async function parseError(response: Response): Promise<Error> {
   try {
     const body = (await response.json()) as ApiErrorResponse;
-    return new Error(body.message || `Solicitud fallida (${response.status})`);
+    return new ErrorApi(body.message || `Solicitud fallida (${response.status})`, response.status);
   } catch {
-    return new Error(`Solicitud fallida (${response.status})`);
+    return new ErrorApi(`Solicitud fallida (${response.status})`, response.status);
   }
 }
 
@@ -1184,3 +1188,4 @@ export interface ProyectoFinancieroReporte {
 export function obtenerReporteFinanciero(accessToken:string):Promise<{proyectos:ProyectoFinancieroReporte[]}>{
  return request('/reportes/financieros',{headers:{Authorization:`Bearer ${accessToken}`}});
 }
+

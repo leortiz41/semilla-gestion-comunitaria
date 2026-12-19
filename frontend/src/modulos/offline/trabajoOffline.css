@@ -1,0 +1,15 @@
+.offline-jornada{max-width:850px;margin:0 auto;padding:clamp(16px,4vw,36px);color:inherit;display:grid;gap:16px}
+.offline-jornada>header{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.offline-jornada h1,.offline-jornada h2{margin:0 0 8px}
+.offline-jornada h1{font-size:clamp(1.5rem,4vw,2rem)}
+.offline-jornada p{margin:0 0 8px}
+.offline-estado{font-weight:650;color:#285d3b;background:#eaf4ea;border:1px solid #c8dfc9;padding:12px;border-radius:10px}
+.offline-tarjeta{border:1px solid #d4dfd7;background:#fff;color:#233b2c;padding:clamp(16px,3vw,24px);border-radius:12px;display:grid;gap:12px;min-width:0}
+.offline-tarjeta label{display:grid;gap:6px;font-weight:600}
+.offline-tarjeta input,.offline-tarjeta select,.offline-tarjeta textarea{width:100%;min-width:0;padding:10px;border:1px solid #b6c9bb;border-radius:8px;color:#233b2c;background:#fff;font:inherit}
+.offline-tarjeta textarea{min-height:90px;resize:vertical}
+.offline-tarjeta button{justify-self:start}
+.offline-registros{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.offline-registros li{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;border-top:1px solid #d4dfd7;padding-top:10px;overflow-wrap:anywhere}
+.offline-registros small{display:block;color:#4b6654}
+.offline-registros span{align-self:start;background:#edf4e9;padding:4px 9px;border-radius:8px;font-weight:600;font-size:.85rem}
