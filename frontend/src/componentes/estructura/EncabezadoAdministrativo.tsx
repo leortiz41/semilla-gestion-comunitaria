@@ -31,6 +31,7 @@ function EncabezadoAdministrativo({
 
       <div className="encabezado-administrativo__acciones">
         {buscador}
+        <a className="encabezado-administrativo__ayuda" href="/ayuda/index.html" target="_blank" rel="noopener noreferrer" title="Centro de ayuda de SEMILLA (abre en otra pestaña)">Ayuda</a>
         {token&&<CampanaNotificaciones key={identidad} token={token} alAbrirPagos={alAbrirPagos} alAbrirProyectos={alAbrirProyectos} alAbrirCentro={alAbrirNotificaciones}/>}
         <button
           className="encabezado-administrativo__usuario"

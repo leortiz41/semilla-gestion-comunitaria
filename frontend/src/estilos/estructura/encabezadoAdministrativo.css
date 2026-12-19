@@ -32,6 +32,33 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.encabezado-administrativo__ayuda {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid #c9d9c7;
+  border-radius: 10px;
+  background: #f7faf5;
+  color: #315f3a;
+  font-size: .85rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.encabezado-administrativo__ayuda:hover {
+  background: #e9f3e5;
+}
+
+.encabezado-administrativo__ayuda:focus-visible {
+  outline: 2px solid #28734c;
+  outline-offset: 3px;
 }
 
 .encabezado-administrativo__usuario {

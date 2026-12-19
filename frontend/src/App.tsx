@@ -575,6 +575,7 @@ function App() {
 
             <p className="form-help">
               Recuerda mantener tu información de inicio de sesión segura.
+              {' '}<a href="/ayuda/index.html#acceso" target="_blank" rel="noopener noreferrer">¿Necesitas ayuda para ingresar?</a>
             </p>
           </form>
         </section>
@@ -671,6 +672,7 @@ function App() {
         <div className="footer__creditos">
           <span>© 2026 Semilla · Todos los derechos reservados</span>
           <span>Milton Ortiz · Fase I</span>
+          <a href="/ayuda/index.html" target="_blank" rel="noopener noreferrer">Centro de ayuda</a>
           <a href="/privacidad.html" target="_blank" rel="noopener noreferrer">Política de privacidad</a>
         </div>
       </footer>
