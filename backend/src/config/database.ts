@@ -1,3 +1,4 @@
+import { verificarDisponibilidad } from './database.repository.js';
 import { config as cargarEntorno } from 'dotenv';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -33,7 +34,7 @@ export async function checkDatabaseConnection(): Promise<{
 
   try {
     // Limitar solo la comprobación de salud, sin cambiar las consultas del negocio.
-    await databasePool.query('SELECT 1');
+    await verificarDisponibilidad(databasePool);
 
     return {
       status: 'connected',

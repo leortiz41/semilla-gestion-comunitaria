@@ -25,7 +25,10 @@ export function crearAutenticacion(pool: typeof databasePool = databasePool) {
     if (!resultado.rows.length) {
       res.status(403).json({ message: 'La cuenta o su organización se encuentra desactivada.' }); return;
     }
-    const actual=resultado.rows[0] as {roles:string[];permisos:string[]};
+    const actual=resultado.rows[0] as {roles:string[];permisos:string[];version_credenciales:number};
+    if(actual.version_credenciales!==acceso.versionCredenciales){
+      res.status(401).json({message:'La sesión ya no es válida. Inicia sesión nuevamente.'});return;
+    }
     // En cada petición se recalculan permisos efectivos: revocaciones y cambios
     // de roles surten efecto inmediatamente, aunque el JWT anterior siga vigente.
     req.auth = { ...acceso, ...limitarAccesoDonante(actual.roles,actual.permisos) };

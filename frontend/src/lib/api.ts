@@ -105,6 +105,14 @@ export function iniciarSesion(email: string, password: string): Promise<SesionRe
   });
 }
 
+export function solicitarRecuperacion(email:string):Promise<{message:string}> {
+  return request('/auth/recuperar-contrasena',{method:'POST',body:JSON.stringify({email})});
+}
+
+export function restablecerContrasena(token:string,contrasena:string):Promise<void> {
+  return request('/auth/restablecer-contrasena',{method:'POST',body:JSON.stringify({token,contrasena})});
+}
+
 export function renovarSesion(): Promise<SesionResponse> {
   return request<SesionResponse>('/auth/refresh', {
     method: 'POST',
@@ -762,6 +770,18 @@ const rutaFotos = (proyectoId: string, actividadId: string, avanceId: string) =>
   `/proyectos/${proyectoId}/actividades/${actividadId}/avances/${avanceId}/evidencias`;
 
 
+// Studio: consultar metadatos sin descargar originales ni conservar URLs firmadas.
+export async function listarFotosStudio(token:string,proyectoId:string,actividadId:string,avanceId:string,signal:AbortSignal){
+ const r=await request<{evidencias:EvidenciaFotografica[]}>(rutaFotos(proyectoId,actividadId,avanceId),{headers:{Authorization:`Bearer ${token}`},signal,cache:'no-store'});
+ return r.evidencias.filter(e=>['image/jpeg','image/png','image/webp'].includes(e.tipoMime)).map(({id,titulo,descripcion,creadoEn})=>({id,titulo,descripcion,creadoEn}));
+}
+export async function descargarFotoStudio(token:string,proyectoId:string,actividadId:string,avanceId:string,id:string,signal:AbortSignal){
+ const r=await fetch(`${API_URL}${rutaFotos(proyectoId,actividadId,avanceId)}/${encodeURIComponent(id)}/imagen`,{headers:{Authorization:`Bearer ${token}`},signal,cache:'no-store'});
+ if(!r.ok)throw Error('No se pudo consultar la fotografía autorizada.');
+ const b=await r.blob();
+ if(!['image/jpeg','image/png','image/webp'].includes(b.type)||!b.size||b.size>10*1024*1024)throw Error('Fotografía no válida o superior a 10 MB.');
+ return b;
+}
 // Cache acotada de fotos privadas ya autorizadas; los Blob URL se revocan al salir del caché.
 const fotosPrivadasCache=new Map<string,string>();
 function agregarFotoPrivada(id:string,url:string){
@@ -1075,4 +1095,92 @@ export function guardarBrigadaRecursoProyecto(
     headers: { Authorization: `Bearer ${token}` },
     body: JSON.stringify(datos),
   });
+}
+
+export interface EstadoTelegramPerfil {confirmacionPendiente:boolean;vinculado:boolean;habilitado:boolean;disponible:boolean}
+export function obtenerEstadoTelegram(token:string){
+ return request<EstadoTelegramPerfil>('/notificaciones/telegram',{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}
+export function iniciarVinculacionTelegram(token:string){
+ return request<{url:string;expiraEnSegundos:number}>('/notificaciones/telegram/vincular',{method:'POST',cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}
+export function guardarPreferenciaTelegram(token:string,habilitado:boolean){
+ return request<void>('/notificaciones/telegram/preferencia',{method:'PUT',headers:{Authorization:'Bearer '+token},body:JSON.stringify({habilitado})});
+}
+export function desvincularTelegram(token:string){
+ return request<void>('/notificaciones/telegram',{method:'DELETE',headers:{Authorization:'Bearer '+token}});
+}
+
+export type EstadoNotificacion='PENDIENTE'|'PROCESANDO'|'ENVIADA'|'FALLIDA'|'CANCELADA';
+export interface RegistroNotificacion {id:string;tipo:string;canal:string;estado:EstadoNotificacion;intentos:number;ultimoError:string|null;creadoEn:string;actualizadoEn:string;enviadoEn:string|null}
+export function resumenNotificacionesAdmin(token:string){
+ return request<{resumen:{estado:EstadoNotificacion;cantidad:number}[]}>('/notificaciones/administracion/resumen',{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}
+export function historialNotificacionesAdmin(token:string,estado:EstadoNotificacion|'',pagina:number){
+ const params=new URLSearchParams({pagina:String(pagina)});
+ if(estado)params.set('estado',estado);
+ return request<{notificaciones:RegistroNotificacion[];hayMas:boolean;pagina:number}>('/notificaciones/administracion/historial?'+params.toString(),{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}
+
+export function confirmarVinculacionTelegram(token:string,codigo:string){
+ return request<void>('/notificaciones/telegram/confirmar',{method:'POST',headers:{Authorization:'Bearer '+token},body:JSON.stringify({codigo})});
+}
+
+export interface DestinoProyecto {
+  proyectoId: string;
+  proyecto: string;
+  comunidad: string;
+  actividadId: string | null;
+  actividad: string | null;
+}
+export interface DestinoPago {
+  solicitudId: string;
+  concepto: string;
+  proyecto: string;
+  estado: string;
+}
+export interface NotificacionInterna {
+  id: string;
+  tipo: string;
+  titulo: string;
+  mensaje: string;
+  referenciaId: string | null;
+  creadoEn: string;
+  leidoEn: string | null;
+  destinoProyecto?: DestinoProyecto | null;
+  destinoPago?: DestinoPago | null;
+}
+export function obtenerBandejaInterna(token:string){
+ return request<{notificaciones:NotificacionInterna[];noLeidas:number}>('/notificaciones/internas',{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}
+export function leerNotificacionInterna(token:string,id:string){
+ return request<void>('/notificaciones/internas/'+encodeURIComponent(id)+'/leer',{method:'PATCH',headers:{Authorization:'Bearer '+token}});
+}
+export function leerTodasNotificacionesInternas(token:string){
+ return request<void>('/notificaciones/internas/leer-todas',{method:'PATCH',headers:{Authorization:'Bearer '+token}});
+}
+
+export type PeriodoNotificaciones=7|30|90;
+export interface IndicadoresNotificaciones {
+ dias:PeriodoNotificaciones;total:number;leidas:number;pendientes:number;
+ categorias:Record<'proyectos'|'actividades'|'pagos'|'vencimientos'|'otros',number>;
+}
+export function obtenerIndicadoresNotificaciones(token:string,dias:PeriodoNotificaciones){
+ return request<IndicadoresNotificaciones>('/notificaciones/internas/indicadores?dias='+dias,{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}
+
+export interface FiltrosHistorialNotificaciones {pagina:number;categoria:string;estado:string;dias:string;busqueda:string}
+export function obtenerHistorialNotificaciones(token:string,f:FiltrosHistorialNotificaciones){
+ const params=new URLSearchParams({...f,pagina:String(f.pagina)});
+ return request<{notificaciones:NotificacionInterna[];pagina:number;hayMas:boolean}>('/notificaciones/internas/historial?'+params.toString(),{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+}
+
+export interface ProyectoFinancieroReporte {
+ proyectoId:string; proyecto:string; comunidad:string; moneda:string;
+ presupuesto:string; comprometido:string; reservado:string; confirmado:string;
+ saldoPresupuestario:string; saldoPorComprometer:string; pendienteConfirmar:string; pendienteRegistrar:string;
+ ejecucionPorcentaje:string|null; sinPresupuesto:boolean; sobreejecucion:boolean; inconsistencia:boolean;
+}
+export function obtenerReporteFinanciero(accessToken:string):Promise<{proyectos:ProyectoFinancieroReporte[]}>{
+ return request('/reportes/financieros',{headers:{Authorization:`Bearer ${accessToken}`}});
 }

@@ -1,16 +1,41 @@
+import {useModalTeclado} from '../../shared/componentes/modal-operativo/useModalTeclado';
+import Boton from '../../shared/componentes/boton/Boton';
+import TarjetaIndicador from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
+import {ClipboardList,Clock3,BadgeCheck} from 'lucide-react';
 import HistorialPagos from './componentes/HistorialPagos';
+import ModalFinanciero from './componentes/ModalFinanciero';
+import DetalleSolicitud from './componentes/DetalleSolicitud';
 import { useEffect, useState, type FormEvent } from 'react';
 import FlujoPagos from './FlujoPagos';
 import BandejaAprobaciones from './BandejaAprobaciones';
 import GestorContratos from './GestorContratos';
 import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/pagos/pagos.css';
-import {solicitarApi as api} from './servicios/pagos.api';
-import type {TipoProveedor,Proveedor,Formulario,Resumen} from './tipos/pagos.types';
+import {solicitarApi as api,obtenerSolicitudPago} from './servicios/pagos.api';
+import type {TipoProveedor,Proveedor,Formulario,Resumen,Solicitud} from './tipos/pagos.types';
 import {dinero} from './utilidades/formatoFinanciero';
 const vacio:Formulario={nombre:'',tipo:'PROVEEDOR',categoria:'',telefono:'',email:'',rtn:'',propietario:'',direccion:'',observaciones:'',activo:true};
-export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token:string;puedeSolicitar:boolean;puedeGestionar:boolean}){
+type AvisoSolicitud = {tipo:'cargando'} | {tipo:'error';mensaje:string}
+ | {tipo:'detalle'|'revision';solicitud:Solicitud};
+export default function PaginaPagos({token,puedeSolicitar,puedeGestionar,solicitudInicialId}:{
+ token:string;puedeSolicitar:boolean;puedeGestionar:boolean;solicitudInicialId?:string;
+}){
  const [vista,setVista]=useState<'pagos'|'aprobaciones'|'desembolsos'|'historial'|'proveedores'|'contratos'>('pagos');
+ const [aviso,setAviso]=useState<AvisoSolicitud|null>(solicitudInicialId?{tipo:'cargando'}:null);
+ const consultarAviso=aviso?.tipo==='cargando';
+ useEffect(()=>{
+  if(!consultarAviso||!solicitudInicialId)return;
+  const control=new AbortController();
+  obtenerSolicitudPago(token,solicitudInicialId,control.signal).then(({solicitud,puedeRevisar})=>{
+   if(control.signal.aborted)return;
+   const revisar=puedeGestionar&&puedeRevisar&&solicitud.estado==='SOLICITADA';
+   setVista(revisar?'aprobaciones':'pagos');
+   setAviso({tipo:revisar?'revision':'detalle',solicitud});
+  }).catch((e:Error)=>{
+   if(!control.signal.aborted)setAviso({tipo:'error',mensaje:e.message});
+  });
+  return()=>control.abort();
+ },[consultarAviso,solicitudInicialId,token,puedeGestionar]);
  const [proveedores,setProveedores]=useState<Proveedor[]>([]);
  const [tipos,setTipos]=useState<TipoProveedor[]>([]);
  const [nuevoTipo,setNuevoTipo]=useState(false);
@@ -24,6 +49,7 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token
  const [mensaje,setMensaje]=useState('');
  const [cargando,setCargando]=useState(true);
  const [guardando,setGuardando]=useState(false);
+ const modalProveedor=useModalTeclado({abierto:Boolean(formulario)&&puedeGestionar,ocupado:guardando,onCerrar:()=>setFormulario(null)});
  const [version,setVersion]=useState(0);
  useEffect(()=>{let activo=true;setCargando(true);setError('');
   Promise.all([
@@ -81,32 +107,41 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token
   {error&&<p className="pagos-error" role="alert">{error}</p>}
   {mensaje&&<p className="pagos-aviso" role="status">{mensaje}</p>}
   {cargando&&<p role="status">Cargando información…</p>}
-  {vista==='pagos'&&resumen&&<>
+  {aviso&&aviso.tipo!=='revision'&&<ModalFinanciero titulo="Detalle de solicitud" onCerrar={()=>setAviso(null)}>
+   {aviso.tipo==='cargando'&&<p role="status">Consultando solicitud…</p>}
+   {aviso.tipo==='error'&&<p role="alert" className="pagos-error">{aviso.mensaje}</p>}
+   {aviso.tipo==='detalle'&&<section className="pagos-tabla-detalle">
+     <DetalleSolicitud solicitud={aviso.solicitud}/>
+   </section>}
+  </ModalFinanciero>}
+  {vista==='pagos'&&!consultarAviso&&resumen&&<>
    <div className="pagos-indicadores">
-    <article><span>Solicitudes registradas</span><strong>{resumen.solicitudes.length}</strong></article>
-    <article><span>Pendientes de aprobación</span><strong>{resumen.solicitudes.filter(s=>s.estado==='SOLICITADA').length}</strong></article>
-    <article><span>Total confirmado</span><strong>{dinero(resumen.pagos.filter(p=>p.estado==='CONFIRMADO').reduce((n,p)=>n+p.monto,0))}</strong></article>
+    <TarjetaIndicador etiqueta="Solicitudes registradas" valor={resumen.solicitudes.length} tono="azul" icono={<ClipboardList size={19}/>} />
+    <TarjetaIndicador etiqueta="Pendientes de aprobación" valor={resumen.solicitudes.filter(s=>s.estado==='SOLICITADA').length} tono="naranja" icono={<Clock3 size={19}/>} />
+    <TarjetaIndicador etiqueta="Total confirmado" valor={dinero(resumen.pagos.filter(p=>p.estado==='CONFIRMADO').reduce((n,p)=>n+p.monto,0))} tono="verde" icono={<BadgeCheck size={19}/>} />
    </div>
    <FlujoPagos token={token} puedeSolicitar={puedeSolicitar} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>
 
   </>}
   {vista==='desembolsos'&&puedeGestionar&&<FlujoPagos key="desembolsos" vista="desembolsos" token={token} puedeSolicitar={false} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
   {vista==='historial'&&puedeGestionar&&resumen&&<HistorialPagos token={token}/>}
-  {vista==='aprobaciones'&&puedeGestionar&&<BandejaAprobaciones token={token} puedeGestionar={puedeGestionar} onActualizar={()=>setVersion(n=>n+1)}/>}
+  {vista==='aprobaciones'&&puedeGestionar&&<BandejaAprobaciones token={token} puedeGestionar={puedeGestionar}
+    solicitudAviso={aviso?.tipo==='revision'?aviso.solicitud:undefined}
+    onCerrarAviso={()=>setAviso(null)} onActualizar={()=>setVersion(n=>n+1)}/>}
   {vista==='contratos'&&<GestorContratos token={token} puedeGestionar={puedeGestionar}/>}
   {vista==='proveedores'&&<>
    <div className="pagos-herramientas">
     <label htmlFor="pagos-buscar-proveedor">Buscar proveedor o contratista <input id="pagos-buscar-proveedor" type="search" value={filtro} onChange={e=>setFiltro(e.target.value)} placeholder="Nombre o especialidad"/></label>
-    {puedeGestionar&&<button type="button" onClick={()=>abrir()}>+ Registrar proveedor o contratista</button>}
+    {puedeGestionar&&<Boton variante="primario" type="button" onClick={()=>abrir()}>+ Registrar proveedor o contratista</Boton>}
    </div>
    <div className="pagos-listado">{proveedores.filter(p=>(p.nombre+' '+(p.categoria||'')).toLowerCase().includes(filtro.toLowerCase())).map(p=>
     <article key={p.id}><strong>{p.nombre}</strong><span>{p.tipo} · {p.categoria||'Sin especialidad'}</span>
       <span>{p.telefono||'Sin teléfono'} · {p.activo?'Activo':'Inactivo'}</span>
-      {puedeGestionar&&<button type="button" onClick={()=>abrir(p)}>Editar ficha</button>}</article>)}
+      {puedeGestionar&&<Boton variante="advertencia" type="button" onClick={()=>abrir(p)}>Editar ficha</Boton>}</article>)}
     {!cargando&&!proveedores.length&&<p>No existen proveedores registrados.</p>}</div>
   </>}
-  {formulario&&puedeGestionar&&<div className="pagos-modal-fondo" role="presentation" onMouseDown={e=>{if(e.currentTarget===e.target&&!guardando)setFormulario(null);}}>
-   <section className="pagos-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-proveedor">
+  {formulario&&puedeGestionar&&<div className="pagos-modal-fondo" role="presentation" onMouseDown={e=>{if(e.currentTarget===e.target)modalProveedor.cerrar();}}>
+   <section ref={modalProveedor.ref} tabIndex={-1} className="pagos-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-proveedor">
     <h2 id="titulo-proveedor">{editando?'Editar':'Registrar'} proveedor o contratista</h2>
     <form onSubmit={e=>void guardar(e)}>
      <label>Nombre comercial o completo *
@@ -139,9 +174,9 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token
        <small className="pagos-ayuda">Explicá qué tipo de contratación incluirá esta categoría.</small>
       </label>
       <div className="pagos-acciones-tipo">
-       <button type="button" disabled={guardando} onClick={()=>setNuevoTipo(false)}>Cancelar</button>
-       <button type="button" disabled={guardando||nombreTipo.trim().length<2}
-        onClick={()=>void crearTipo()}>Guardar y seleccionar tipo</button>
+       <Boton variante="secundario" type="button" disabled={guardando} onClick={()=>setNuevoTipo(false)}>Cancelar</Boton>
+       <Boton variante="primario" type="button" disabled={guardando||nombreTipo.trim().length<2}
+        onClick={()=>void crearTipo()}>Guardar y seleccionar tipo</Boton>
       </div>
      </div>}
      {(['categoria','rtn','propietario','telefono','email','direccion','observaciones'] as const).map(k=>
@@ -168,8 +203,8 @@ export default function PaginaPagos({token,puedeSolicitar,puedeGestionar}:{token
         } as const)[k]}</small>
       </label>)}
      {editando&&<label><input type="checkbox" checked={formulario.activo} onChange={e=>setFormulario({...formulario,activo:e.target.checked})}/> Activo</label>}
-     <footer><button type="button" disabled={guardando} onClick={()=>setFormulario(null)}>Cancelar</button>
-      <button type="submit" disabled={guardando||nuevoTipo}>{guardando?'Guardando…':'Guardar'}</button></footer>
+     <footer><Boton variante="secundario" type="button" disabled={guardando} onClick={modalProveedor.cerrar}>Cancelar</Boton>
+      <Boton variante="primario" type="submit" disabled={guardando||nuevoTipo}>{guardando?'Guardando…':'Guardar'}</Boton></footer>
     </form>
    </section>
   </div>}

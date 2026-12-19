@@ -14,6 +14,7 @@ const gestionar=[requireRole('ADMINISTRADOR','COORDINADOR'),requirePermission('p
 pagosOperacionesRouter.get('/opciones',listarOpciones);
 pagosOperacionesRouter.post('/contratos',...gestionar,crearContrato);
 pagosOperacionesRouter.post('/solicitudes',...solicitar,crearSolicitud);
+pagosOperacionesRouter.get('/solicitudes/:id',controladores.verSolicitud);
 pagosOperacionesRouter.post('/solicitudes/:id/revisar',...gestionar,revisarSolicitud);
 pagosOperacionesRouter.post('/solicitudes/:id/abonos',...gestionar,registrarAbono);
 pagosOperacionesRouter.post('/abonos/:id/confirmar',...gestionar,confirmarAbono);

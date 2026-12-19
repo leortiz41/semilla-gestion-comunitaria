@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useMemo, useState } from 'react';
 import {
   Archive, BadgeCheck, Camera, ChevronRight, ClipboardCheck, Clock3,
@@ -8,7 +9,10 @@ import {
   obtenerActividadesProyecto, obtenerIndiceFotografias,
   type ActividadProyecto, type AvanceConFotografias,
 } from '../../lib/api';
-import FotografiasAvance from '../proyectos/FotografiasAvance';
+import TarjetaIndicador from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
+import FotografiasAvance from '../../componentes/evidencias/FotografiasAvance';
+import InformeFotografico from './InformeFotografico';
+import BotonDocumento from '../../componentes/documentos/BotonDocumento';
 import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/evidencias.css';
 
@@ -135,10 +139,10 @@ export default function PaginaEvidencias({
             la documentación fotográfica sin recorrer proyecto por proyecto.
           </p>
         </div>
-        <button className="evidencias-centro__actualizar" type="button"
+        <Boton variante="secundario" className="evidencias-centro__actualizar" type="button"
           disabled={cargando} onClick={() => setRecarga((n) => n + 1)}>
           <RefreshCcw size={16} aria-hidden="true" /> Actualizar
-        </button>
+        </Boton>
       </header>
 
       <nav className="evidencias-centro__vistas" aria-label="Organización de expedientes">
@@ -155,26 +159,11 @@ export default function PaginaEvidencias({
         </button>
       </nav>
       <div className="evidencias-centro__indicadores" aria-label="Resumen de evidencias de la vista seleccionada">
-        <div className="evidencias-centro__indicador">
-          <FolderOpen size={19} aria-hidden="true" />
-          <div><strong>{enVista.length}</strong><span>Avances en esta vista</span></div>
-        </div>
-        <div className="evidencias-centro__indicador">
-          <Camera size={19} aria-hidden="true" />
-          <div><strong>{fotosTotal}</strong><span>Fotografías de respaldo</span></div>
-        </div>
-        <div className="evidencias-centro__indicador">
-          <BadgeCheck size={19} aria-hidden="true" />
-          <div><strong>{validados.length}</strong><span>Avances validados</span></div>
-        </div>
-        <div className="evidencias-centro__indicador evidencias-centro__indicador--atencion">
-          <TriangleAlert size={19} aria-hidden="true" />
-          <div><strong>{sinRespaldo.length}</strong><span>Sin fotografías</span></div>
-        </div>
-        <div className="evidencias-centro__indicador">
-          <Clock3 size={19} aria-hidden="true" />
-          <div><strong>{porRevisar.length}</strong><span>En revisión</span></div>
-        </div>
+        <TarjetaIndicador etiqueta="Avances en esta vista" valor={enVista.length} icono={<FolderOpen size={19}/>} tono="naranja"/>
+        <TarjetaIndicador etiqueta="Fotografías de respaldo" valor={fotosTotal} icono={<Camera size={19}/>} tono="azul"/>
+        <TarjetaIndicador etiqueta="Avances validados" valor={validados.length} icono={<BadgeCheck size={19}/>} tono="verde"/>
+        <TarjetaIndicador etiqueta="Sin fotografías" valor={sinRespaldo.length} icono={<TriangleAlert size={19}/>} tono="naranja"/>
+        <TarjetaIndicador etiqueta="En revisión" valor={porRevisar.length} icono={<Clock3 size={19}/>} tono="marron"/>
       </div>
       <p className="evidencias-centro__aclaracion">
         Los indicadores corresponden a avances de la pestaña seleccionada, no a proyectos completos.
@@ -189,10 +178,10 @@ export default function PaginaEvidencias({
               <h2>Archivo histórico de proyectos</h2>
               <p>Elegí un proyecto finalizado para consultar sus expedientes de avance y fotografías.</p>
             </div>
-            {proyecto && <button type="button" className="evidencias-centro__volver-archivo"
+            {proyecto && <Boton variante="secundario" type="button" className="evidencias-centro__volver-archivo"
               onClick={() => { setProyecto(''); setSeleccionId(''); }}>
               Volver a proyectos
-            </button>}
+            </Boton>}
           </div>
           {!archivos.length && !cargando &&
             <p className="evidencias-centro__vacio">
@@ -244,7 +233,7 @@ export default function PaginaEvidencias({
           </select>
         </label>
         <div className="evidencias-centro__limpiar-filtros">
-          <button type="button" onClick={() => {
+          <Boton variante="secundario" type="button" onClick={() => {
             setBusqueda('');
             setComunidad('');
             setProyecto('');
@@ -252,7 +241,7 @@ export default function PaginaEvidencias({
             setRespaldo('todos');
           }} disabled={!busqueda && !comunidad && !proyecto && !estado && respaldo === 'todos'}>
             <RotateCcw size={16} aria-hidden="true" /> Limpiar filtros
-          </button>
+          </Boton>
         </div>
       </div>
 
@@ -273,6 +262,7 @@ export default function PaginaEvidencias({
                 ? 'Elegí un proyecto finalizado arriba para mostrar sus expedientes.'
                 : enVista.length ? 'No hay avances con estos filtros.' : 'Todavía no existen avances en esta sección.'}
             </p>}
+          {!cargando&&!error&&visibles.length>0&&<BotonDocumento titulo="Índice de evidencias" etiqueta="Imprimir índice filtrado" disabled={visibles.length>200}><p>Registros: {visibles.length} · {vista==='finalizados'?'Proyectos finalizados':'En seguimiento'}</p><table><thead><tr><th>Proyecto / comunidad</th><th>Actividad</th><th>Fecha</th><th>Revisión</th><th>Fotos</th></tr></thead><tbody>{visibles.map(r=><tr key={r.avanceId}><td>{r.proyecto} · {r.comunidad}</td><td>{r.actividad}</td><td>{fechaCorta(r.fecha)}</td><td>{estados[r.estadoRevision]}</td><td>{r.cantidadEvidencias}</td></tr>)}</tbody></table><p>Índice de registros, no contiene fotografías ni acredita validación independiente.</p></BotonDocumento>}{visibles.length>200&&<p>Reducí los filtros a 200 registros o menos para imprimir el índice.</p>}
           <div className="evidencias-centro__registros">
             {visibles.map((registro) => (
               <button key={registro.avanceId} type="button"
@@ -316,6 +306,7 @@ export default function PaginaEvidencias({
                 {estados[seleccionado.estadoRevision]}</span>
             </div>
             <p className="evidencias-centro__ruta">{seleccionado.comunidad} / {seleccionado.proyecto}</p>
+            <InformeFotografico key={seleccionado.avanceId+':'+recarga} token={token} avance={seleccionado}/>
             <div className="evidencias-centro__bloque">
               <h3><ClipboardCheck size={17} aria-hidden="true"/> Trabajo reportado</h3>
               <p>{seleccionado.descripcion?.trim() || 'Sin descripción registrada.'}</p>

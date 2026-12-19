@@ -158,6 +158,8 @@
 .pagos-tabla-vacia{padding:1rem;color:#59725e;margin:0}
 .pagos-tabla-detalle{display:grid;gap:.6rem;min-width:0;background:#fff;border:1px solid #d5e6d4;border-radius:.85rem;padding:1rem}
 .pagos-tabla-detalle p{margin:0;overflow-wrap:anywhere}
+.pagos-tabla-detalle .pagos-bandeja__cabecera strong{overflow-wrap:anywhere}
+.pagos-tabla-detalle .pagos-motivo-rechazo{padding:.8rem 1rem;border-left:3px solid #a33b32;background:#fff4f1;color:#742d25;white-space:pre-wrap}
 .pagos-tabla-detalle .pagos-indicadores{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 .pagos-tabla-detalle .pagos-indicadores strong{font-size:1.1rem;overflow-wrap:anywhere}
 .pagos-tabla-detalle .pagos-bandeja__acciones button:first-child{background:#28734c;color:#fff}
@@ -200,3 +202,32 @@ button.pagos-accion:focus-visible,.pagos-dialogo button:focus-visible{outline:2p
 .pagos-selector-buscable__control>button.pagos-selector-buscable__chevron:disabled{cursor:not-allowed;opacity:.5}
 
 .pagos-dialogo__contenido>.pagos-flujo__formulario,.pagos-dialogo__contenido>.pagos-tabla-detalle{border:0;padding:0;margin:0;box-shadow:none}
+
+.pagos-solicitudes{display:grid;gap:1rem;min-width:0;container-type:inline-size}
+.pagos-solicitudes header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+.pagos-solicitudes h3,.pagos-solicitudes p{margin:0}
+.pagos-solicitudes .pagos-listado article{min-width:0;overflow-wrap:anywhere}
+.pagos-solicitudes .pagos-historial__filtros{grid-template-columns:1fr}
+.pagos-solicitudes :is(select,input,button){height:2.8rem}
+.pagos-solicitudes :is(select,input,button):focus-visible{outline:2px solid #28734c;outline-offset:2px}
+@container (min-width: 26rem){
+ .pagos-solicitudes .pagos-historial__filtros{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@container (min-width: 46rem){
+ .pagos-solicitudes .pagos-historial__filtros{grid-template-columns:1fr 1fr 1.7fr auto}
+}
+
+/* Indicadores principales y comprobantes: acabado de Comunidades. */
+.pagos-indicadores{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px}
+.pagos-indicadores>article,.pagos-evidencias__lista>li{--kpi-tinte:53,92,58;border:1px solid rgba(255,255,255,.78);border-radius:17px;background:radial-gradient(circle at bottom right,rgba(var(--kpi-tinte),.12),transparent 48%),rgba(255,255,255,.76);box-shadow:0 16px 34px rgba(48,69,48,.05),0 7px 18px rgba(var(--kpi-tinte),.15)}
+.pagos-indicadores>article{min-width:0;min-height:112px;padding:18px;align-content:start;gap:.65rem}
+.pagos-indicadores>article:nth-child(1){--kpi-tinte:40,125,181}
+.pagos-indicadores>article:nth-child(2){--kpi-tinte:230,138,31}
+.pagos-indicadores>article:nth-child(4){--kpi-tinte:138,90,54}
+.pagos-indicadores>article>span{color:#778278;font-size:.7rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase;line-height:1.45}
+.pagos-indicadores>article>strong{color:#294c2e;font-size:clamp(1.15rem,2vw,1.85rem);font-weight:850;line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.pagos-bandeja__solicitud>.pagos-indicadores>article,.pagos-tabla-detalle .pagos-indicadores>article{min-height:0;padding:.8rem;border-radius:12px}
+.pagos-evidencias__lista{gap:12px}
+.pagos-evidencias__lista>li{--kpi-tinte:40,125,181;padding:1rem}
+.pagos-evidencias__lista>li>div:first-child>strong{color:#294c2e}
+.pagos-evidencias__acciones button:focus-visible{outline:2px solid #d9a35e;outline-offset:2px}

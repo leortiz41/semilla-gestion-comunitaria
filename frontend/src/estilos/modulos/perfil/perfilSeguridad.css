@@ -81,3 +81,13 @@
 .perfil-seguridad-card .primary-button,.perfil-datos .primary-button{background:var(--institucion-primario,#2d7545);color:var(--institucion-texto-primario,#fff)}
 @media(max-width:850px){.perfil-contenido-grid{grid-template-columns:1fr}}
 @media(max-width:580px){.perfil-hero{flex-direction:column;align-items:flex-start}.perfil-hero__foto{width:95px;height:95px;flex-basis:95px}.perfil-hero__accion{width:100%}.perfil-seguridad-card__item{flex-direction:column;gap:.25rem}.perfil-seguridad-card__item strong{text-align:left}}
+
+.perfil-notificaciones { margin-block: 1rem; display: grid; gap: 1rem; }
+.perfil-notificaciones__consentimiento { display: flex; align-items: flex-start; gap: .75rem; }
+.perfil-notificaciones__consentimiento input { width: 1.15rem; height: 1.15rem; flex: 0 0 auto; margin-top: .2rem; }
+.perfil-notificaciones__vinculo { display: grid; gap: .75rem; justify-items: start; }
+.perfil-notificaciones .perfil-seguridad-card__acciones { flex-wrap: wrap; }
+
+.perfil-centro-notificaciones{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:clamp(1rem,2vw,1.5rem)!important}
+.perfil-centro-notificaciones h2{color:#2d5638;margin:.2rem 0;font-size:1.3rem}
+@media(max-width:600px){.perfil-centro-notificaciones>button{width:100%}}

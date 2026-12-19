@@ -420,3 +420,24 @@ export async function consultarLimiteDeValidacion(pool: Consultable, avanceId: s
               );
   return limites[0];
 }
+
+
+/** Serializa la lectura de la asignación con las escrituras del mismo proyecto. */
+export async function consultarAsignacionPrevia(db: Consultable, proyectoId:string, organizacionId:string, actividadId:string|null) {
+  await db.query(`SELECT p.id FROM proyectos p JOIN comunidades c ON c.id=p.comunidad_id
+    WHERE p.id=$1 AND c.organizacion_id=$2 FOR UPDATE OF p`,[proyectoId,organizacionId]);
+  if(!actividadId)return null;
+  const {rows}=await db.query<{responsable:string|null}>(`SELECT a.responsable_asignado_usuario_id AS responsable
+    FROM actividades_programadas a JOIN proyectos p ON p.id=a.proyecto_id JOIN comunidades c ON c.id=p.comunidad_id
+    WHERE p.id=$1 AND c.organizacion_id=$2 AND a.id=$3`,[proyectoId,organizacionId,actividadId]);
+  return rows[0]?.responsable??null;
+}
+
+export async function auditarAsignacionActividad(db:Consultable,actividadId:string,actor:string,anterior:string|null,nuevo:string){
+  const {rows}=await db.query<{id:string}>(`INSERT INTO bitacora_auditoria
+    (usuario_id,accion,nombre_entidad,entidad_id,valores_anteriores,valores_nuevos)
+    VALUES ($1,'ASIGNAR_ACTIVIDAD','actividades_programadas',$2,
+      jsonb_build_object('responsable_usuario_id',$3::uuid),jsonb_build_object('responsable_usuario_id',$4::uuid))
+    RETURNING id`,[actor,actividadId,anterior,nuevo]);
+  return rows[0].id;
+}

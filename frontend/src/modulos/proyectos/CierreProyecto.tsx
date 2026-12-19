@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState } from 'react';
 import {
   obtenerVerificacionCierre, finalizarProyectoAdministrativo,
@@ -89,10 +90,10 @@ export default function CierreProyecto({
                   existan reportes pendientes y cada actividad tenga evidencias confirmadas.</p>
               )}
               {puedeGestionar && (
-                <button type="button" disabled={procesando || !verificacion.listo ||
+                <Boton variante="primario" type="button" disabled={procesando || !verificacion.listo ||
                   !evidenciasRevisadas || !recursosRevisados} onClick={() => void finalizar()}>
                   {procesando ? 'Finalizando…' : 'Finalizar proyecto'}
-                </button>
+                </Boton>
               )}
             </>
           )}
@@ -106,10 +107,10 @@ export default function CierreProyecto({
             <textarea value={motivo} minLength={10} maxLength={3000}
               onChange={(evento) => setMotivo(evento.target.value)} />
           </label>
-          <button type="button" disabled={motivo.trim().length < 10 || procesando}
+          <Boton variante="advertencia" type="button" disabled={motivo.trim().length < 10 || procesando}
             onClick={() => void reabrir()}>
             {procesando ? 'Procesando…' : 'Solicitar reapertura'}
-          </button>
+          </Boton>
         </details>
       )}
     </section>

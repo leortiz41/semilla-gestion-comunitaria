@@ -15,7 +15,7 @@ import * as servicio5 from './solicitudes.service.js';
 
 import type {Pool} from 'pg';
 import {almacenamientoPagosR2,type AlmacenamientoPagos} from './almacenamiento-pagos.port.js';
-export function componerPagos(db:Pool|null,almacenamiento:AlmacenamientoPagos=almacenamientoPagosR2){
+export function componerPagos(db:Pool|null,almacenamiento:AlmacenamientoPagos=almacenamientoPagosR2,encolar?:Parameters<typeof servicio5.revisarSolicitudPago>[6],registrarInterna?:Parameters<typeof servicio5.revisarSolicitudPago>[7],notificarNueva?:Parameters<typeof servicio5.crearSolicitudPago>[3]){
 
 const {listarOpciones,crearContrato}=crearControladoresContrataciones(db?{
  obtenerOpciones:(...args)=>servicio0.obtenerOpciones(db,...args),
@@ -34,14 +34,15 @@ const {adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia}=
 const {listarHistorialPagos}=crearControladoresHistorialPagos(db?{
  obtenerHistorialPagos:(...args)=>servicio3.obtenerHistorialPagos(db,...args),
 }:null);
-const {listarResumenPagos}=crearControladoresPagos(db?{
+const {listarResumenPagos,verSolicitud}=crearControladoresPagos(db?{
+ obtenerDetalleSolicitud:(...args)=>servicio4.obtenerDetalleSolicitud(db,...args),
  obtenerResumenFinanciero:(...args)=>servicio4.obtenerResumenFinanciero(db,...args),
 }:null);
 const {crearSolicitud,revisarSolicitud}=crearControladoresSolicitudes(db?{
- crearSolicitudPago:(...args)=>servicio5.crearSolicitudPago(db,...args),
- revisarSolicitudPago:(...args)=>servicio5.revisarSolicitudPago(db,...args,process.env.NOTIFICACIONES_ENABLED==='true'?notificarPagoAprobado:undefined),
+ crearSolicitudPago:(actor,datos)=>servicio5.crearSolicitudPago(db,actor,datos,notificarNueva),
+ revisarSolicitudPago:(...args)=>servicio5.revisarSolicitudPago(db,...args,process.env.NOTIFICACIONES_ENABLED==='true'?notificarPagoAprobado:undefined,encolar,registrarInterna),
 }:null);
 
- return {listarOpciones,crearContrato,registrarAbono,confirmarAbono,adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia,listarHistorialPagos,listarResumenPagos,crearSolicitud,revisarSolicitud};
+ return {listarOpciones,crearContrato,registrarAbono,confirmarAbono,adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia,listarHistorialPagos,listarResumenPagos,verSolicitud,crearSolicitud,revisarSolicitud};
 }
-export const {listarOpciones,crearContrato,registrarAbono,confirmarAbono,adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia,listarHistorialPagos,listarResumenPagos,crearSolicitud,revisarSolicitud}=componerPagos(databasePool);
+export const {listarOpciones,crearContrato,registrarAbono,confirmarAbono,adjuntarEvidencia,listarEvidencias,descargarEvidencia,eliminarEvidencia,listarHistorialPagos,listarResumenPagos,verSolicitud,crearSolicitud,revisarSolicitud}=componerPagos(databasePool);

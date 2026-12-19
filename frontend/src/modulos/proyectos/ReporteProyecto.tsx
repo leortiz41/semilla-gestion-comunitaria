@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/boton/Boton';
 import type { ActividadProyecto } from '../../lib/api';
 
 const celda = (valor: string | number | null | undefined) => {
@@ -42,7 +43,7 @@ export default function ReporteProyecto({
       <h3>Informe de resultados</h3>
       <p>Descargá las metas, cantidades validadas y evidencias registradas para este proyecto.
         El historial completo y las fotografías permanecen disponibles dentro de Semilla.</p>
-      <button type="button" onClick={descargar}>Descargar reporte CSV</button>
+      <Boton variante="documental" type="button" onClick={descargar}>Descargar reporte CSV</Boton>
     </section>
   );
 }

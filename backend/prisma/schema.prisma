@@ -25,6 +25,7 @@ model organizaciones {
   actualizado_en    DateTime     @default(now()) @db.Timestamptz(6)
   comunidades       comunidades[]
   usuarios          usuarios[]
+  recuperaciones_contrasena recuperaciones_contrasena[]
   zonas             zonas[]
 }
 
@@ -258,6 +259,7 @@ model evidencias {
 }
 
 model familias {
+  codigo_expediente    BigInt             @unique(map: "idx_familias_codigo_expediente") @default(autoincrement())
   id                   String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   comunidad_id         String             @db.Uuid
   numero_casa          String?            @db.VarChar(30)
@@ -276,6 +278,7 @@ model familias {
 
 /// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
 model miembros_familia {
+  referente_tipo String?      @db.VarChar(20)
   id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   familia_id     String       @db.Uuid
   persona_id     String       @db.Uuid
@@ -530,6 +533,7 @@ model usuarios {
   empleado_id                 String?                       @unique @db.Uuid
   email                       String                        @unique @db.VarChar(150)
   hash_contrasena             String
+  version_credenciales        Int                           @default(0)
   activo                      Boolean                       @default(true)
   debe_cambiar_contrasena     Boolean                       @default(false)
   ultimo_acceso_en            DateTime?                     @db.Timestamptz(6)
@@ -543,6 +547,7 @@ model usuarios {
   avances_revisados           avances_proyecto[] @relation("RevisorAvance")
   actividades_asignadas       actividades_programadas[] @relation("ResponsableActividad")
   tokens_refresco             tokens_refresco[]
+  recuperaciones_contrasena   recuperaciones_contrasena[]
   empleados                   empleados?                    @relation(fields: [empleado_id], references: [id])
   organizaciones              organizaciones                @relation(fields: [organizacion_id], references: [id], onDelete: Restrict)
   usuarios_roles              usuarios_roles[]
@@ -731,4 +736,27 @@ model necesidades_comunitarias {
  autor usuarios @relation(fields: [registrado_por_id, organizacion_id], references: [id, organizacion_id], onDelete: Restrict)
  @@unique([id, organizacion_id])
  @@index([organizacion_id, comunidad_id, area, creado_en], map: "idx_necesidades_comunidad_area")
+}
+
+
+/// Los CHECK y el trigger de versión se administran en la migración SQL 048.
+model recuperaciones_contrasena {
+  hash_token             String         @id
+  usuario_id             String         @db.Uuid
+  organizacion_id        String         @db.Uuid
+  version_credenciales   Int
+  expira_en              DateTime       @db.Timestamptz(6)
+  creado_en              DateTime       @default(now()) @db.Timestamptz(6)
+  consumido_en           DateTime?      @db.Timestamptz(6)
+  usuarios               usuarios       @relation(fields: [usuario_id], references: [id], onDelete: Cascade)
+  organizaciones         organizaciones @relation(fields: [organizacion_id], references: [id], onDelete: NoAction)
+  @@index([usuario_id], map: "idx_recuperaciones_usuario")
+  @@index([expira_en], map: "idx_recuperaciones_expira")
+}
+
+model limites_recuperacion {
+  clave      String   @id
+  ventana_en DateTime @db.Timestamptz(6)
+  intentos   Int
+  @@index([ventana_en], map: "idx_limites_recuperacion_ventana")
 }

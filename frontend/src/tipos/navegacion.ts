@@ -11,8 +11,10 @@ export type SeccionAdministrativa =
   | 'plataforma'
   | 'configuracion'
   | 'auditoria'
-  | 'perfil';
+  | 'perfil'
+  | 'notificaciones'
+  | 'reportes';
 
-export type SeccionBarraLateral = Exclude<SeccionAdministrativa, 'perfil'>;
+export type SeccionBarraLateral = Exclude<SeccionAdministrativa, 'perfil' | 'notificaciones'>;
 
 export type SubseccionComunidades = 'listado' | 'nueva' | 'zonas';

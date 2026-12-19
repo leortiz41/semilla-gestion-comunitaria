@@ -1,3 +1,6 @@
+import {useRef} from 'react';
+import Boton from '../../shared/componentes/boton/Boton';
+import TarjetaIndicador,{type TonoIndicador} from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import '../../estilos/modulos/paginaModuloBase.css';
 import '../../estilos/modulos/comunidades/comunidades.css';
@@ -16,6 +19,7 @@ import PaginaZonas from './PaginaZonas';
 
 interface PropiedadesPaginaComunidades {
   subseccion: SubseccionComunidades;
+  comunidadInicial?:string;
   tokenAcceso: string;
   alCambiarSubseccion: (subseccion: SubseccionComunidades) => void;
 }
@@ -34,7 +38,8 @@ function obtenerEstadoEfectivo(comunidad: ComunidadResumen) {
   return 'activa';
 }
 
-function PaginaComunidades({ subseccion, tokenAcceso, alCambiarSubseccion }: PropiedadesPaginaComunidades) {
+function PaginaComunidades({ subseccion, tokenAcceso, alCambiarSubseccion, comunidadInicial }: PropiedadesPaginaComunidades) {
+  const destinoPendiente=useRef(comunidadInicial);
   const [comunidades, setComunidades] = useState<ComunidadResumen[]>([]);
   const [zonas, setZonas] = useState<ZonaResumen[]>([]);
   const [busqueda, setBusqueda] = useState('');
@@ -58,6 +63,7 @@ function PaginaComunidades({ subseccion, tokenAcceso, alCambiarSubseccion }: Pro
       ]);
 
       setComunidades(respuestaComunidades.comunidades);
+      if(destinoPendiente.current){const encontrada=respuestaComunidades.comunidades.find(c=>c.id===destinoPendiente.current);destinoPendiente.current=undefined;if(encontrada)setComunidadExpediente(encontrada);else setMensaje('La comunidad seleccionada ya no está disponible.');}
       setZonas(respuestaZonas.zonas);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'No fue posible actualizar la información territorial.');
@@ -158,13 +164,13 @@ function PaginaComunidades({ subseccion, tokenAcceso, alCambiarSubseccion }: Pro
             </p>
           </div>
 
-          <button
+          <Boton variante="secundario"
             className="pagina-comunidades__boton-secundario"
             type="button"
             onClick={() => alCambiarSubseccion('listado')}
           >
             ← Volver al listado
-          </button>
+          </Boton>
         </div>
 
         <FormularioRegistroBasicoComunidad
@@ -199,26 +205,26 @@ function PaginaComunidades({ subseccion, tokenAcceso, alCambiarSubseccion }: Pro
             Comunidades
           </h1>
           <p className="pagina-modulo__descripcion">
-            Organiza las zonas y comunidades atendidas por Semilla y consulta la información territorial registrada en PostgreSQL.
+            Organiza las zonas y comunidades atendidas por Semilla y consulta la información territorial registrada en la plataforma.
           </p>
         </div>
 
         <div className="pagina-comunidades__acciones">
-          <button
+          <Boton variante="secundario"
             className="pagina-comunidades__boton-secundario"
             type="button"
             onClick={() => void cargarDatos()}
             disabled={cargando}
           >
             {cargando ? 'Actualizando…' : '↻ Actualizar'}
-          </button>
-          <button
+          </Boton>
+          <Boton variante="primario"
             className="pagina-comunidades__boton-nuevo"
             type="button"
             onClick={() => alCambiarSubseccion('nueva')}
           >
             + Nueva comunidad
-          </button>
+          </Boton>
         </div>
       </div>
 
@@ -239,12 +245,9 @@ function PaginaComunidades({ subseccion, tokenAcceso, alCambiarSubseccion }: Pro
       )}
 
       <div className="pagina-comunidades__resumen" aria-label="Resumen de comunidades">
-        {resumenVisual.map((indicador) => (
-          <article className="pagina-comunidades__tarjeta" key={indicador.etiqueta}>
-            <p className="pagina-comunidades__tarjeta-etiqueta">{indicador.etiqueta}</p>
-            <strong className="pagina-comunidades__tarjeta-valor">{indicador.valor}</strong>
-            <p className="pagina-comunidades__tarjeta-detalle">{indicador.detalle}</p>
-          </article>
+        {resumenVisual.map((indicador, indice) => (
+          <TarjetaIndicador key={indicador.etiqueta} etiqueta={indicador.etiqueta} valor={indicador.valor}
+            detalle={indicador.detalle} tono={(['naranja','verde','azul','marron'] as TonoIndicador[])[indice % 4]}/>
         ))}
       </div>
 

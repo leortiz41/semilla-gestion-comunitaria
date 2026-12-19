@@ -1,4 +1,10 @@
 /* HU-15: diseño amplio y legible de la ejecución de actividades. */
+.proyecto-detalle__lista--ejecucion > .actividad-detalle--aviso {
+  scroll-margin-top: 5rem;
+  outline: 2px solid var(--institucion-primario, #287343);
+  outline-offset: 2px;
+  overflow-wrap: anywhere;
+}
 .proyecto-detalle__lista--ejecucion{grid-template-columns:minmax(0,1fr);gap:1rem}
 .proyecto-detalle__lista--ejecucion>.actividad-detalle{width:100%;box-sizing:border-box;padding:clamp(1rem,2vw,1.4rem)}
 .proyecto-detalle__lista--ejecucion .actividad-detalle__encabezado{align-items:center;flex-wrap:wrap}

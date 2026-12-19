@@ -1,0 +1,10 @@
+.tarjeta-indicador{--tinte:53,92,58;display:grid;align-content:start;gap:6px;min-width:0;min-height:128px;padding:18px;border:1px solid rgba(255,255,255,.78);border-radius:17px;background:radial-gradient(circle at bottom right,rgba(var(--tinte),.1),transparent 48%),rgba(255,255,255,.76);box-shadow:0 16px 34px rgba(48,69,48,.05),0 7px 18px rgba(var(--tinte),.15)}
+.tarjeta-indicador[data-tono="naranja"]{--tinte:230,138,31}
+.tarjeta-indicador[data-tono="azul"]{--tinte:40,125,181}
+.tarjeta-indicador[data-tono="marron"]{--tinte:138,90,54}
+.tarjeta-indicador__cabecera{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#778278;font-size:.7rem;font-weight:850;letter-spacing:.08em;text-transform:uppercase}
+.tarjeta-indicador__icono{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:10px;background:rgba(var(--tinte),.12);color:rgb(var(--tinte))}
+.tarjeta-indicador__valor{color:#294c2e;font-size:clamp(1.3rem,2.5vw,2rem);font-weight:850;line-height:1.1;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tarjeta-indicador__valor--negativo{color:#a33232}
+.tarjeta-indicador__detalle{margin:0;color:#6d7a6e;font-size:.8rem;line-height:1.45}
+.tarjeta-indicador progress{width:100%;accent-color:rgb(var(--tinte))}

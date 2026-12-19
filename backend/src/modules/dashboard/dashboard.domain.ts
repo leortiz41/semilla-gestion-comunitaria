@@ -29,7 +29,7 @@ export interface EstadisticasDashboard {
   proyectosPorArea: { area: string; cantidad: number }[];
 }
 
-const widgetsPermitidos = new Set(['proyectos','actividades','presupuesto','evidencias','estados','areas','avances']);
+const widgetsPermitidos = new Set(['proyectos','actividades','presupuesto','evidencias','estados','areas','avances','notificaciones','notificacionesInternas']);
 export function validarConfiguracionDashboard(valor: unknown): valor is {
   visibles: string[];
   posiciones: { id: string; x: number; y: number; w: number; h: number }[];
@@ -37,7 +37,7 @@ export function validarConfiguracionDashboard(valor: unknown): valor is {
   if (!valor || typeof valor !== 'object' || Array.isArray(valor)) return false;
   const cfg = valor as Record<string, unknown>;
   if (!Array.isArray(cfg.visibles) || !Array.isArray(cfg.posiciones) ||
-    cfg.visibles.length > 7 || cfg.posiciones.length > 7) return false;
+    cfg.visibles.length > widgetsPermitidos.size || cfg.posiciones.length > widgetsPermitidos.size) return false;
   const visibles = cfg.visibles as unknown[];
   const posiciones = cfg.posiciones as unknown[];
   const ids = posiciones.map((p) => p && typeof p === 'object' ? (p as Record<string, unknown>).id : undefined);

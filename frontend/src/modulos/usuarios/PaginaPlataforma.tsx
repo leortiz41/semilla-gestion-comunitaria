@@ -1,3 +1,4 @@
+import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   cambiarCorreoCuentaPlataforma, cambiarNombreCuentaPlataforma, retirarCuentaPlataforma, reemitirCredencialTemporalPlataforma,
@@ -264,8 +265,8 @@ export default function PaginaPlataforma({ token }: { token: string }) {
           <div className="plataforma-dashboard__encabezado">
             <div><h2>Estado general del SaaS</h2>
               <p>Estadísticas reales de Neon PostgreSQL, agrupadas por organización.</p></div>
-            <button type="button" className="cuentas-org__secundario" disabled={ocupado}
-              onClick={() => setVersion((actual) => actual + 1)}>Actualizar indicadores</button>
+            <Boton variante="secundario" type="button" className="cuentas-org__secundario" disabled={ocupado}
+              onClick={() => setVersion((actual) => actual + 1)}>Actualizar indicadores</Boton>
           </div>
           {errorIndicadores && <p role="alert" className="cuentas-org__error">{errorIndicadores}</p>}
           {!indicadores && !errorIndicadores && <p role="status">Consultando indicadores…</p>}
@@ -294,10 +295,10 @@ export default function PaginaPlataforma({ token }: { token: string }) {
                   <article className="plataforma-dashboard__tenant" key={tenant.id}>
                     <div className="plataforma-dashboard__encabezado">
                       <div><h4>{tenant.nombre}</h4><span>{tenant.activo ? 'Activa' : 'Suspendida'} · {tenant.slug}</span></div>
-                      <button type="button" className="cuentas-org__secundario"
+                      <Boton variante="informativo" type="button" className="cuentas-org__secundario"
                         onClick={() => {setOrganizacionId(tenant.id);setPestana('organizaciones');}}>
                         Ver ficha del tenant
-                      </button>
+                      </Boton>
                     </div>
                     <div className="plataforma-dashboard__datos">
                       <span>Usuarios vigentes: <strong>{tenant.usuariosVigentes}</strong></span>
@@ -346,7 +347,7 @@ export default function PaginaPlataforma({ token }: { token: string }) {
           <input type="email" maxLength={150} value={emailContacto} disabled={ocupado}
             placeholder="contacto@organizacion.org" onChange={(e) => setEmailContacto(e.target.value)} />
         </label>
-        <button type="submit" disabled={ocupado}>Crear organización</button>
+        <Boton variante="primario" type="submit" disabled={ocupado}>Crear organización</Boton>
       </form></details>}
       {pestana === 'permisos' && (
         <section className="plataforma-dashboard">
@@ -368,8 +369,8 @@ export default function PaginaPlataforma({ token }: { token: string }) {
       {(pestana === 'cuentas' || pestana === 'organizaciones') && <div className="cuentas-org__formulario plataforma-panel">
         <div className="cuentas-org__encabezado">
           <h2>{pestana === 'cuentas' ? 'Cuentas por organización' : 'Organización seleccionada'}</h2>
-          <button type="button" className="cuentas-org__secundario"
-            disabled={ocupado} onClick={() => setVersion((v) => v + 1)}>Actualizar</button>
+          <Boton variante="secundario" type="button" className="cuentas-org__secundario"
+            disabled={ocupado} onClick={() => setVersion((v) => v + 1)}>Actualizar</Boton>
         </div>
         <label>Organización
           <select value={organizacionId} disabled={ocupado}
@@ -387,10 +388,10 @@ export default function PaginaPlataforma({ token }: { token: string }) {
               <span>{cuentasVigentes.length} cuentas vigentes · {retiradas.length} retiradas · {seleccionada.cantidadAdministradores} administradores activos</span>
               <details><summary>Detalles técnicos</summary><code>{seleccionada.id}</code><p>Slug: {seleccionada.slug}</p></details>
             </div>
-            <button type="button" className="cuentas-org__secundario" disabled={ocupado}
+            <Boton variante={seleccionada.activo?'destructivo':'primario'} type="button" className="cuentas-org__secundario" disabled={ocupado}
               onClick={()=>setConfirmacion({tipo:'organizacion',id:seleccionada.id,nombre:seleccionada.nombre,activo:!seleccionada.activo})}>
               {seleccionada.activo?'Desactivar organización':'Reactivar organización'}
-            </button>
+            </Boton>
           </div>
         )}
         {confirmacion?.tipo === 'organizacion' && (
@@ -398,11 +399,11 @@ export default function PaginaPlataforma({ token }: { token: string }) {
             <p><strong>{confirmacion.activo?'Confirmar activación':'Confirmar desactivación'}:</strong> {confirmacion.nombre}.</p>
             {!confirmacion.activo && <p>Se revocarán las sesiones renovables. No se eliminarán datos, cuentas ni roles.</p>}
             <div className="cuentas-org__acciones">
-              <button type="button" disabled={ocupado} onClick={()=>void cambiarEstadoConfirmado()}>
+              <Boton variante={confirmacion.activo?'primario':'destructivo'} type="button" disabled={ocupado} onClick={()=>void cambiarEstadoConfirmado()}>
                 {ocupado?'Procesando…':confirmacion.activo?'Sí, activar':'Sí, desactivar'}
-              </button>
-              <button type="button" className="cuentas-org__secundario" disabled={ocupado}
-                onClick={()=>setConfirmacion(null)}>Cancelar</button>
+              </Boton>
+              <Boton variante="secundario" type="button" className="cuentas-org__secundario" disabled={ocupado}
+                onClick={()=>setConfirmacion(null)}>Cancelar</Boton>
             </div>
           </div>
         )}
@@ -484,9 +485,9 @@ export default function PaginaPlataforma({ token }: { token: string }) {
                 ))}
               </div>
             </fieldset>
-            <button type="submit" disabled={ocupado || !roles.length || Boolean(credencial) || !seleccionada.activo}>
+            <Boton variante="primario" type="submit" disabled={ocupado || !roles.length || Boolean(credencial) || !seleccionada.activo}>
               Crear cuenta y contraseña temporal
-            </button>
+            </Boton>
           </form>
           </details>
         )}
@@ -494,7 +495,7 @@ export default function PaginaPlataforma({ token }: { token: string }) {
           <strong>{credencial.titulo}: {credencial.email}</strong>
           <p>Contraseña temporal visible una sola vez. Compartila únicamente por un canal seguro.</p>
           <code>{credencial.temporal}</code>
-          <button type="button" onClick={() => setCredencial(null)}>Ocultar contraseña</button>
+          <Boton variante="secundario" type="button" onClick={() => setCredencial(null)}>Ocultar contraseña</Boton>
         </div>}
         {pestana === 'cuentas' && (
           <section className="plataforma-directorio" aria-labelledby="directorio-usuarios">
@@ -537,33 +538,33 @@ export default function PaginaPlataforma({ token }: { token: string }) {
                             <div className="plataforma-directorio__opciones">
                               {cuenta.activo && (
                                 <>
-                                  <button type="button" disabled={ocupado} onClick={() => {
+                                  <Boton variante="advertencia" type="button" disabled={ocupado} onClick={() => {
                                     setEdicionNombre(cuenta.id); setNombreEdicion(cuenta.nombreVisible || '');
                                     setEdicionId(null); setEdicionCorreo(null); setMenuCuenta(null);
-                                  }}>Editar nombre</button>
-                                  <button type="button" disabled={ocupado} onClick={() => {
+                                  }}>Editar nombre</Boton>
+                                  <Boton variante="advertencia" type="button" disabled={ocupado} onClick={() => {
                                     setEdicionId(cuenta.id); setRolesEdicion(cuenta.roles);
                                     setEdicionNombre(null); setEdicionCorreo(null); setMenuCuenta(null);
-                                  }}>Editar perfiles</button>
-                                  <button type="button" disabled={ocupado} onClick={() => {
+                                  }}>Editar perfiles</Boton>
+                                  <Boton variante="advertencia" type="button" disabled={ocupado} onClick={() => {
                                     setEdicionCorreo(cuenta.id); setCorreoEdicion(cuenta.email);
                                     setEdicionNombre(null); setEdicionId(null); setMenuCuenta(null);
-                                  }}>Editar correo</button>
-                                  <button type="button" disabled={ocupado || Boolean(credencial)} onClick={() => {
+                                  }}>Editar correo</Boton>
+                                  <Boton variante="advertencia" type="button" disabled={ocupado || Boolean(credencial)} onClick={() => {
                                     setConfirmandoCredencial(cuenta.id); setConfirmandoRetiro(null);
                                     setEdicionNombre(null);setEdicionId(null);setEdicionCorreo(null);setMenuCuenta(null);
-                                  }}>Reemitir contraseña temporal</button>
+                                  }}>Reemitir contraseña temporal</Boton>
                                 </>
                               )}
-                              <button type="button" disabled={ocupado} onClick={() => {
+                              <Boton variante={cuenta.activo?'destructivo':'primario'} type="button" disabled={ocupado} onClick={() => {
                                 setConfirmacion({ tipo: 'cuenta', id: cuenta.id, nombre: cuenta.email, activo: !cuenta.activo });
                                 setError(''); setMensaje(''); setResultadoEstadoCuenta(null);
                                 setEdicionNombre(null);setEdicionId(null);setEdicionCorreo(null);setMenuCuenta(null);
-                              }}>{cuenta.activo ? 'Desactivar cuenta' : 'Activar cuenta'}</button>
-                              <button type="button" disabled={ocupado} onClick={() => {
+                              }}>{cuenta.activo ? 'Desactivar cuenta' : 'Activar cuenta'}</Boton>
+                              <Boton variante="destructivo" type="button" disabled={ocupado} onClick={() => {
                                 setConfirmandoRetiro(cuenta.id);setConfirmandoCredencial(null);
                                 setEdicionNombre(null);setEdicionId(null);setEdicionCorreo(null);setMenuCuenta(null);
-                              }}>Retirar de organización</button>
+                              }}>Retirar de organización</Boton>
                             </div>
                           )}
                         </div>
@@ -582,11 +583,11 @@ export default function PaginaPlataforma({ token }: { token: string }) {
                           : 'Se desactivará la cuenta y se revocarán sus sesiones renovables.'}</p>
                         {error && <p className="cuentas-org__error" role="alert">{error}</p>}
                         <div className="cuentas-org__acciones">
-                          <button type="button" disabled={ocupado} onClick={() => void cambiarEstadoConfirmado()}>
+                          <Boton variante={confirmacion.activo?'primario':'destructivo'} type="button" disabled={ocupado} onClick={() => void cambiarEstadoConfirmado()}>
                             {ocupado ? 'Procesando…' : confirmacion.activo ? 'Sí, activar' : 'Sí, desactivar'}
-                          </button>
-                          <button type="button" className="cuentas-org__secundario" disabled={ocupado}
-                            onClick={() => { setConfirmacion(null); setError(''); }}>Cancelar</button>
+                          </Boton>
+                          <Boton variante="secundario" type="button" className="cuentas-org__secundario" disabled={ocupado}
+                            onClick={() => { setConfirmacion(null); setError(''); }}>Cancelar</Boton>
                         </div>
                       </div>
                     )}
@@ -594,10 +595,10 @@ export default function PaginaPlataforma({ token }: { token: string }) {
                       <div className="cuentas-org__confirmacion plataforma-directorio__editor" role="alert">
                         <p>¿Reemitir contraseña temporal para {cuenta.email}? La anterior dejará de funcionar y se cerrarán sus sesiones renovables.</p>
                         <div className="cuentas-org__acciones">
-                          <button type="button" disabled={ocupado || Boolean(credencial)}
-                            onClick={()=>void reemitirDesdeCuenta(cuenta)}>Sí, reemitir</button>
-                          <button type="button" className="cuentas-org__secundario" disabled={ocupado}
-                            onClick={()=>setConfirmandoCredencial(null)}>Cancelar</button>
+                          <Boton variante="advertencia" type="button" disabled={ocupado || Boolean(credencial)}
+                            onClick={()=>void reemitirDesdeCuenta(cuenta)}>Sí, reemitir</Boton>
+                          <Boton variante="secundario" type="button" className="cuentas-org__secundario" disabled={ocupado}
+                            onClick={()=>setConfirmandoCredencial(null)}>Cancelar</Boton>
                         </div>
                       </div>
                     )}
@@ -605,9 +606,9 @@ export default function PaginaPlataforma({ token }: { token: string }) {
                       <div className="cuentas-org__confirmacion plataforma-directorio__editor" role="alert">
                         <p>¿Retirar a {cuenta.email} de la organización? Se bloqueará su acceso y su registro quedará en el historial. No podrá reactivarse desde los paneles habituales.</p>
                         <div className="cuentas-org__acciones">
-                          <button type="button" disabled={ocupado} onClick={()=>void retirarDesdePlataforma(cuenta)}>Sí, retirar cuenta</button>
-                          <button type="button" className="cuentas-org__secundario" disabled={ocupado}
-                            onClick={()=>setConfirmandoRetiro(null)}>Cancelar</button>
+                          <Boton variante="destructivo" type="button" disabled={ocupado} onClick={()=>void retirarDesdePlataforma(cuenta)}>Sí, retirar cuenta</Boton>
+                          <Boton variante="secundario" type="button" className="cuentas-org__secundario" disabled={ocupado}
+                            onClick={()=>setConfirmandoRetiro(null)}>Cancelar</Boton>
                         </div>
                       </div>
                     )}
@@ -620,9 +621,9 @@ export default function PaginaPlataforma({ token }: { token: string }) {
                             onChange={(e)=>setNombreEdicion(e.target.value)} />
                         </label>
                         <div className="cuentas-org__acciones">
-                          <button type="submit" disabled={ocupado}>Guardar nombre</button>
-                          <button type="button" className="cuentas-org__secundario" disabled={ocupado}
-                            onClick={()=>setEdicionNombre(null)}>Cancelar</button>
+                          <Boton variante="primario" type="submit" disabled={ocupado}>Guardar nombre</Boton>
+                          <Boton variante="secundario" type="button" className="cuentas-org__secundario" disabled={ocupado}
+                            onClick={()=>setEdicionNombre(null)}>Cancelar</Boton>
                         </div>
                       </form>
                     )}
@@ -634,9 +635,9 @@ export default function PaginaPlataforma({ token }: { token: string }) {
                             onChange={(e) => setCorreoEdicion(e.target.value)} />
                         </label>
                         <div className="cuentas-org__acciones">
-                          <button type="submit" disabled={ocupado}>Guardar correo</button>
-                          <button type="button" className="cuentas-org__secundario" disabled={ocupado}
-                            onClick={() => setEdicionCorreo(null)}>Cancelar</button>
+                          <Boton variante="primario" type="submit" disabled={ocupado}>Guardar correo</Boton>
+                          <Boton variante="secundario" type="button" className="cuentas-org__secundario" disabled={ocupado}
+                            onClick={() => setEdicionCorreo(null)}>Cancelar</Boton>
                         </div>
                       </form>
                     )}
@@ -658,10 +659,10 @@ export default function PaginaPlataforma({ token }: { token: string }) {
                           </div>
                         </fieldset>
                         <div className="cuentas-org__acciones">
-                          <button type="button" disabled={ocupado || !rolesEdicion.length}
-                            onClick={() => void guardarRoles(cuenta)}>Guardar perfiles</button>
-                          <button type="button" className="cuentas-org__secundario"
-                            onClick={() => setEdicionId(null)}>Cancelar</button>
+                          <Boton variante="primario" type="button" disabled={ocupado || !rolesEdicion.length}
+                            onClick={() => void guardarRoles(cuenta)}>Guardar perfiles</Boton>
+                          <Boton variante="secundario" type="button" className="cuentas-org__secundario"
+                            onClick={() => setEdicionId(null)}>Cancelar</Boton>
                         </div>
                       </div>
                     )}

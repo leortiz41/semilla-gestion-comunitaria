@@ -1,4 +1,10 @@
-import { FormEvent, lazy, Suspense, useEffect, useState } from 'react';
+import BuscadorGlobal from './componentes/estructura/buscador-global/BuscadorGlobal';
+import type {OpcionBusqueda} from './componentes/estructura/buscador-global/busquedaGlobal';
+import {opcionesVisibles} from './tipos/opcionesNavegacion';
+import {SesionReportes} from './modulos/reportes/SesionReportes';
+import {IdentidadDocumentalProvider} from './contextos/IdentidadDocumental';
+import NotificacionesProvider from './contextos/NotificacionesProvider';
+import { FormEvent, lazy, Suspense, useEffect, useRef, useState } from 'react';
 import logoSemilla from './assets/logo-semilla-app.webp';
 import BarraLateral from './componentes/estructura/BarraLateral';
 import EncabezadoAdministrativo from './componentes/estructura/EncabezadoAdministrativo';
@@ -11,10 +17,15 @@ import {
   iniciarSesion,
   renovarSesion,
   obtenerEstadoInicializacionSuperadministrador,
+  type DestinoProyecto,
   type UsuarioSesion,
 } from './lib/api';
 
+const RecuperarContrasena = lazy(() => import('./modulos/autenticacion/recuperacion/RecuperarContrasena'));
+const CentroPersonalNotificaciones = lazy(() => import('./modulos/notificaciones/CentroPersonalNotificaciones'));
+const PaginaReportes = lazy(() => import('./modulos/reportes/PaginaReportes'));
 const PaginaDonantes = lazy(() => import('./modulos/donantes/PaginaDonantes'));
+const PaginaMapaDonante = lazy(() => import('./modulos/mapa-impacto/PaginaMapaDonante'));
 const SeguimientoDonante = lazy(() => import('./modulos/proyectos/SeguimientoDonante'));
 const PaginaAuditoria = lazy(() => import('./modulos/auditoria/PaginaAuditoria'));
 const PaginaConfiguracion = lazy(() => import('./modulos/configuracion/PaginaConfiguracion'));
@@ -49,7 +60,7 @@ const pillars = [
   },
 ];
 
-type Vista = 'inicio' | 'login' | 'inicializacion' | 'sesion';
+type Vista = 'inicio' | 'login' | 'inicializacion' | 'recuperacion' | 'sesion';
 const RUTA_SUPERADMINISTRACION = '/superadministracion';
 
 function esRutaSuperadministracion(): boolean {
@@ -99,8 +110,30 @@ function rutaPermitida(usuario: UsuarioSesion): SeccionAdministrativa {
 }
 
 function App() {
-  const [vista, setVista] = useState<Vista>(() => window.location.pathname.replace(/\/+$/, '') === '/inicio' ? 'inicio' : 'login');
-  const [seccionAdministrativa, setSeccionAdministrativa] = useState<SeccionAdministrativa>('dashboard');
+  const [tokenRecuperacion,setTokenRecuperacion]=useState(()=>window.location.pathname.replace(/\/+$/,'')==='/login'?new URLSearchParams(window.location.hash.slice(1)).get('recuperacion'):null);
+  const recuperacionActiva=useRef(tokenRecuperacion!==null);
+  const [vista, setVista] = useState<Vista>(() => tokenRecuperacion!==null?'recuperacion':window.location.pathname.replace(/\/+$/, '') === '/inicio' ? 'inicio' : 'login');
+  const [{seccion: seccionAdministrativa, destinoProyecto, solicitudId, familiaInicial, comunidadInicial, donanteInicial, apertura}, navegar] = useState<{
+    seccion: SeccionAdministrativa;
+    destinoProyecto?: DestinoProyecto;
+    solicitudId?: string;
+    familiaInicial?:{id:string;codigo:string};
+    comunidadInicial?:string;
+    donanteInicial?:string;
+    apertura: number;
+  }>({seccion: 'dashboard', apertura: 0});
+  function setSeccionAdministrativa(seccion: SeccionAdministrativa) {
+    navegar({seccion, apertura: 0});
+  }
+  function abrirSolicitudDesdeAviso(solicitudId: string) {
+    navegar(actual => ({seccion: 'pagos', solicitudId, apertura: actual.apertura + 1}));
+    window.scrollTo({top: 0, behavior: 'auto'});
+  }
+  function abrirProyectoDesdeAviso(destinoProyecto: DestinoProyecto) {
+    // Cada clic debe abrir el destino, incluso si ya estamos en el mismo proyecto.
+    navegar(actual => ({seccion: 'proyectos', destinoProyecto, apertura: actual.apertura + 1}));
+    window.scrollTo({top: 0, behavior: 'auto'});
+  }
   const [subseccionComunidades, setSubseccionComunidades] = useState<SubseccionComunidades>('listado');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -117,11 +150,15 @@ function App() {
   const [inicializacionDisponible, setInicializacionDisponible] = useState<boolean | null>(null);
 
   useEffect(() => {
+    if(recuperacionActiva.current) {
+      window.history.replaceState({},'', '/login');
+      return;
+    }
     let activo = true;
 
     renovarSesion()
       .then((sesion) => {
-        if (!activo) return;
+        if (!activo || recuperacionActiva.current) return;
         setAccessToken(sesion.accessToken);
         setUsuario(sesion.usuario);
         setVista('sesion');
@@ -297,6 +334,28 @@ function App() {
     ? 'proyectos'
     : seccionAdministrativa;
 
+  const modulosBusqueda=usuario?opcionesVisibles({esDonante,esSuperadministrador,puedeGestionarDonantes:Boolean(puedeGestionarDonantes),puedeVerReportes:usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR'),permisos:usuario.permisos}).filter(m=>
+    (m.clave!=='familias'||(usuario.permisos.includes('comunidades.ver')&&usuario.roles.some(r=>['ADMINISTRADOR','COORDINADOR','CAMPO'].includes(r))))&&
+    (m.clave!=='configuracion'||usuario.roles.includes('ADMINISTRADOR'))):[];
+  function elegirBusqueda(opcion:OpcionBusqueda){
+    const seccion=opcion.tipo==='modulo'?opcion.seccion:opcion.tipo;
+    if(!modulosBusqueda.some(m=>m.clave===seccion))return;
+    if(opcion.tipo==='modulo'){
+      if(seccion==='comunidades')setSubseccionComunidades('listado');
+      setSeccionAdministrativa(seccion);
+    }else{
+      if(esDonante||esSuperadministrador)return;
+      if(opcion.tipo==='proyectos'){abrirProyectoDesdeAviso({proyectoId:opcion.id,proyecto:opcion.titulo,comunidad:opcion.detalle,actividadId:null,actividad:null});return;}
+      if(opcion.tipo==='pagos'){abrirSolicitudDesdeAviso(opcion.id);return;}
+      if(opcion.tipo==='comunidades')setSubseccionComunidades('listado');
+      navegar(a=>({seccion,apertura:a.apertura+1,
+        ...(opcion.tipo==='familias'&&opcion.codigo?{familiaInicial:{id:opcion.id,codigo:opcion.codigo}}:{}),
+        ...(opcion.tipo==='comunidades'?{comunidadInicial:opcion.id}:{}),
+        ...(opcion.tipo==='donantes'?{donanteInicial:opcion.id}:{})}));
+    }
+    window.scrollTo({top:0,behavior:'auto'});
+  }
+
   // Sin sesión la URL conserva el destino solicitado; nunca renderiza datos privados.
   useEffect(() => {
     if (vista !== 'sesion' || !usuario) return;
@@ -311,7 +370,7 @@ function App() {
         if (!accessToken) return null;
 
         return (
-          <PaginaComunidades
+          <PaginaComunidades key={apertura} comunidadInicial={comunidadInicial}
             subseccion={subseccionComunidades}
             tokenAcceso={accessToken}
             alCambiarSubseccion={setSubseccionComunidades}
@@ -319,7 +378,7 @@ function App() {
         );
       case 'familias':
         return !esDonante && usuario && accessToken && usuario.permisos.includes('comunidades.ver')
-          ? <PaginaFamilias token={accessToken}
+          ? <PaginaFamilias key={apertura} familiaInicial={familiaInicial} token={accessToken}
               puedeGestionar={usuario.roles.some((rol) => rol === 'ADMINISTRADOR' || rol === 'COORDINADOR') &&
                 usuario.permisos.includes('comunidades.gestionar')} /> : null;
       case 'proyectos':
@@ -327,6 +386,8 @@ function App() {
           ? <SeguimientoDonante tokenAcceso={accessToken} vista="proyectos" />
           : usuario && accessToken ? (
             <PaginaProyectos
+              key={apertura}
+              destinoInicial={destinoProyecto}
               token={accessToken}
               usuarioEmail={usuario.email}
               puedeVer={usuario.permisos.includes('proyectos.ver')}
@@ -341,18 +402,18 @@ function App() {
           ? <PaginaMapaImpacto token={accessToken} usuarioId={usuario.id} /> : null;
       case 'evidencias':
         return esDonante && accessToken
-          ? <SeguimientoDonante tokenAcceso={accessToken} vista="evidencias" usuarioId={usuario?.id} />
+          ? <SeguimientoDonante tokenAcceso={accessToken} vista="evidencias" mapa={usuario ? <PaginaMapaDonante token={accessToken} usuarioId={usuario.id} /> : null} />
           : usuario && accessToken ? (
               <PaginaEvidencias token={accessToken} usuarioEmail={usuario.email}
                 puedeGestionar={usuario.permisos.includes('evidencias.gestionar')} />
             ) : null;
       case 'pagos':
         return !esDonante && usuario && accessToken && usuario.permisos.includes('pagos.ver')
-          ? <PaginaPagos token={accessToken}
+          ? <PaginaPagos key={apertura} token={accessToken} solicitudInicialId={solicitudId}
               puedeSolicitar={usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR'||r==='CAMPO')}
               puedeGestionar={usuario.permisos.includes('pagos.gestionar') && usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR')} /> : null;
       case 'donantes':
-        return puedeGestionarDonantes && accessToken ? <PaginaDonantes token={accessToken} /> : null;
+        return puedeGestionarDonantes && accessToken ? <PaginaDonantes key={apertura} donanteInicial={donanteInicial} token={accessToken} /> : null;
       case 'plataforma':
         return esSuperadministrador && accessToken ? <PaginaPlataforma token={accessToken} /> : null;
       case 'usuarios':
@@ -371,6 +432,10 @@ function App() {
       case 'configuracion':
         return usuario&&accessToken&&usuario.roles.includes('ADMINISTRADOR')&&usuario.permisos.includes('usuarios.gestionar')
           ? <PaginaConfiguracion token={accessToken} onActualizar={setConfiguracion}/> : null;
+      case 'reportes':
+        return !esDonante&&!esSuperadministrador&&usuario&&accessToken&&usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR') ? <PaginaReportes token={accessToken} usuario={usuario} nombreInstitucional={configuracion?.nombrePublico||usuario.organizacion.nombre} logo={configuracion?.logo}/> : null;
+      case 'notificaciones':
+        return !esDonante&&!esSuperadministrador&&accessToken ? <CentroPersonalNotificaciones token={accessToken} alVolver={()=>setSeccionAdministrativa('perfil')} alAbrirPagos={usuario?.permisos.includes('pagos.ver')?abrirSolicitudDesdeAviso:undefined} alAbrirProyectos={usuario?.permisos.includes('proyectos.ver')?abrirProyectoDesdeAviso:undefined}/> : null;
       case 'perfil':
         if (!usuario) return null;
 
@@ -385,6 +450,7 @@ function App() {
             contrasenaActual={contrasenaActual}
             contrasenaNueva={contrasenaNueva}
             confirmacionContrasena={confirmacionContrasena}
+            alAbrirNotificaciones={!esDonante&&!esSuperadministrador?()=>setSeccionAdministrativa('notificaciones'):undefined}
             alVolverDashboard={() => setSeccionAdministrativa('dashboard')}
             alRenovarSesion={handleRefresh}
             alAlternarCambioClave={() => setMostrarCambioClave((actual) => !actual)}
@@ -396,7 +462,7 @@ function App() {
         );
       case 'dashboard':
       default:
-        return <PaginaDashboard tokenAcceso={accessToken} usuarioEmail={usuario?.email ?? 'sesion'} />;
+        return <PaginaDashboard tokenAcceso={accessToken} usuarioEmail={usuario?.email ?? 'sesion'} puedeVerNotificaciones={!!usuario?.roles.includes('ADMINISTRADOR')&&!!usuario?.permisos.includes('auditoria.ver')} />;
     }
   }
 
@@ -457,7 +523,7 @@ function App() {
             <p className="eyebrow">Acceso seguro</p>
             <h1 className="auth-title">Bienvenido a Semilla</h1>
             <p>
-              Inicia sesión para validar tu identidad, rol y permisos contra el backend y Neon PostgreSQL.
+              Inicia sesión para validar tu identidad, rol y permisos.
             </p>
             <button className="text-button" type="button" onClick={() => { setVista('inicio'); mostrarRutaBienvenida(); }}>
               ← Volver al inicio
@@ -499,27 +565,31 @@ function App() {
               />
             </label>
 
+            <button className="text-button" type="button" disabled={procesando} onClick={()=>{
+              recuperacionActiva.current=true;setTokenRecuperacion(null);setPassword('');setError(null);setMensaje(null);setVista('recuperacion');mostrarRutaLogin();
+            }}>¿Olvidaste tu contraseña?</button>
+
             <button className="primary-button full" type="submit" disabled={procesando}>
               {procesando ? 'Validando…' : 'Entrar'}
             </button>
 
-            <button className="text-button inicializacion-link" type="button" onClick={() => {
+            {inicializacionDisponible === true && <button className="text-button inicializacion-link" type="button" onClick={() => {
               setError(null); setMensaje(null); setVista('inicializacion');
             }}>
               Configurar la cuenta inicial de plataforma
-            </button>
-            {inicializacionDisponible === false && (
-              <p className="form-help inicializacion-ayuda" role="status">
-                El asistente todavía requiere configuración del entorno de desarrollo.
-              </p>
-            )}
+            </button>}
 
             <p className="form-help">
-              La sesión utiliza un JWT de acceso y un refresh token protegido mediante cookie HttpOnly.
+              Recuerda mantener tu información de inicio de sesión segura.
+              {' '}<a href="/ayuda/index.html#acceso" target="_blank" rel="noopener noreferrer">¿Necesitas ayuda para ingresar?</a>
             </p>
           </form>
         </section>
       )}
+
+      {vista === 'recuperacion' && <Suspense fallback={<CargandoModulo />}>
+        <RecuperarContrasena token={tokenRecuperacion} correoInicial={email} alVolver={()=>{setTokenRecuperacion(null);setVista('login');setError(null);setMensaje(null);mostrarRutaLogin();}}/>
+      </Suspense>}
 
       {vista === 'inicializacion' && (
         <Suspense fallback={<CargandoModulo />}>
@@ -531,12 +601,16 @@ function App() {
       )}
 
       {vista === 'sesion' && usuario && (
+        <NotificacionesProvider key={usuario.organizacion.id+':'+usuario.id} token={esSuperadministrador?null:accessToken}>
+        <SesionReportes key={JSON.stringify([usuario.roles,usuario.permisos])}>
+        <IdentidadDocumentalProvider value={{color:configuracion?.organizacionId===usuario.organizacion.id?configuracion.colorPrimario:undefined,pdfPortada:configuracion?.organizacionId===usuario.organizacion.id?configuracion.pdfPortada:null,institucion:configuracion?.nombrePublico||usuario.organizacion.nombre,logo:configuracion?.pdfMostrarLogo===false?null:configuracion?.logo,lema:configuracion?.pdfMostrarLema?configuracion.lema:undefined,emisor:usuario.nombre||usuario.email,papel:configuracion?.pdfPapel,orientacion:configuracion?.pdfOrientacion,margenMm:configuracion?.pdfMargenMm}}>
         <EstructuraAdministrativa
           menuMovilPlegable
           barraLateral={(
             <BarraLateral
-              seccionActiva={seccionVisible === 'perfil' ? undefined : seccionVisible}
+              seccionActiva={seccionVisible === 'perfil' || seccionVisible === 'notificaciones' ? undefined : seccionVisible}
               esDonante={esDonante}
+              puedeVerReportes={usuario.roles.some(r=>r==='ADMINISTRADOR'||r==='COORDINADOR')}
               esSuperadministrador={esSuperadministrador}
               permisos={usuario.permisos}
               configuracion={configuracion}
@@ -548,8 +622,14 @@ function App() {
           )}
           encabezado={(
             <EncabezadoAdministrativo
+              buscador={accessToken&&!usuario.debeCambiarContrasena?<BuscadorGlobal key={usuario.organizacion.id+':'+usuario.id} token={accessToken} modulos={modulosBusqueda} buscarRegistros={!esDonante&&!esSuperadministrador} onElegir={elegirBusqueda}/>:undefined}
               correoUsuario={usuario.email}
+              token={esSuperadministrador?null:accessToken}
+              identidad={usuario.organizacion.id+':'+usuario.id}
+              alAbrirPagos={!esDonante&&!esSuperadministrador&&usuario.permisos.includes('pagos.ver')?abrirSolicitudDesdeAviso:undefined}
+              alAbrirProyectos={!esDonante&&!esSuperadministrador&&usuario.permisos.includes('proyectos.ver')?abrirProyectoDesdeAviso:undefined}
               procesando={procesando}
+              alAbrirNotificaciones={!esDonante&&!esSuperadministrador?()=>setSeccionAdministrativa('notificaciones'):undefined}
               alAbrirPerfil={() => setSeccionAdministrativa('perfil')}
               alCerrarSesion={handleLogout}
             />
@@ -589,6 +669,9 @@ function App() {
             </>
           )}
         />
+        </IdentidadDocumentalProvider>
+        </SesionReportes>
+        </NotificacionesProvider>
       )}
 
       <footer>
@@ -599,6 +682,7 @@ function App() {
         <div className="footer__creditos">
           <span>© 2026 Semilla · Todos los derechos reservados</span>
           <span>Milton Ortiz · Fase I</span>
+          <a href="/ayuda/index.html" target="_blank" rel="noopener noreferrer">Centro de ayuda</a>
           <a href="/privacidad.html" target="_blank" rel="noopener noreferrer">Política de privacidad</a>
         </div>
       </footer>

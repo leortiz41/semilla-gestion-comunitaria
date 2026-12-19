@@ -12,6 +12,7 @@ export interface AccessTokenClaims {
   roles: string[];
   permisos: string[];
   debeCambiarContrasena: boolean;
+  versionCredenciales: number;
   iss: string;
   aud: string;
   iat: number;
@@ -26,6 +27,7 @@ interface AccessTokenInput {
   roles: string[];
   permisos: string[];
   debeCambiarContrasena: boolean;
+  versionCredenciales?: number;
 }
 
 function getJwtSecret(): string {
@@ -77,6 +79,7 @@ export function createAccessToken(input: AccessTokenInput): string {
     roles: input.roles,
     permisos: input.permisos,
     debeCambiarContrasena: input.debeCambiarContrasena,
+    versionCredenciales: input.versionCredenciales ?? 0,
     iss: JWT_ISSUER,
     aud: JWT_AUDIENCE,
     iat: issuedAt,
@@ -128,6 +131,7 @@ export function verifyAccessToken(token: string): AccessTokenClaims {
     !Array.isArray(payload.roles) ||
     !Array.isArray(payload.permisos) ||
     typeof payload.debeCambiarContrasena !== 'boolean' ||
+    (payload.versionCredenciales !== undefined && (!Number.isInteger(payload.versionCredenciales) || Number(payload.versionCredenciales)<0)) ||
     typeof payload.iat !== 'number' ||
     typeof payload.exp !== 'number' ||
     typeof payload.jti !== 'string' ||
@@ -136,7 +140,7 @@ export function verifyAccessToken(token: string): AccessTokenClaims {
     throw new Error('Token expirado o inválido.');
   }
 
-  return payload as unknown as AccessTokenClaims;
+  return {...payload,versionCredenciales:payload.versionCredenciales??0} as unknown as AccessTokenClaims;
 }
 
 export function createRefreshToken(): string {

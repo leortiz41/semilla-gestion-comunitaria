@@ -1,14 +1,11 @@
+import {opcionesVisibles} from '../../tipos/opcionesNavegacion';
 import logoSemilla from '../../assets/logo-semilla-app.webp';
 import type { ConfiguracionInstitucional } from '../../modulos/configuracion/configuracionInstitucional';
 import type { SeccionBarraLateral, SubseccionComunidades } from '../../tipos/navegacion';
 
-interface OpcionNavegacion {
-  clave: SeccionBarraLateral;
-  etiqueta: string;
-}
-
 interface PropiedadesBarraLateral {
   esDonante: boolean;
+  puedeVerReportes?: boolean;
   puedeGestionarDonantes: boolean;
   esSuperadministrador: boolean;
   permisos: string[];
@@ -19,23 +16,9 @@ interface PropiedadesBarraLateral {
   alCambiarSubseccionComunidades: (subseccion: SubseccionComunidades) => void;
 }
 
-const opcionesNavegacion: OpcionNavegacion[] = [
-  { clave: 'dashboard', etiqueta: 'Dashboard' },
-  { clave: 'comunidades', etiqueta: 'Comunidades' },
-  { clave: 'familias', etiqueta: 'Familias' },
-  { clave: 'proyectos', etiqueta: 'Proyectos' },
-  { clave: 'mapa-impacto', etiqueta: 'Mapa de Impacto' },
-  { clave: 'evidencias', etiqueta: 'Evidencias' },
-  { clave: 'pagos', etiqueta: 'Pagos' },
-  { clave: 'donantes', etiqueta: 'Donantes' },
-  { clave: 'usuarios', etiqueta: 'Usuarios' },
-  { clave: 'plataforma', etiqueta: 'Superadministración' },
-  { clave: 'auditoria', etiqueta: 'Auditoría' },
-  { clave: 'configuracion', etiqueta: 'Configuración' },
-];
-
 function BarraLateral({
   esDonante,
+  puedeVerReportes,
   puedeGestionarDonantes,
   esSuperadministrador,
   permisos,
@@ -68,23 +51,7 @@ function BarraLateral({
       <nav className="barra-lateral__navegacion" aria-label="Navegación administrativa">
         <p className="barra-lateral__titulo">Módulos</p>
         <ul className="barra-lateral__lista">
-           {opcionesNavegacion.filter(({ clave }) =>
-            esSuperadministrador ? clave === 'plataforma' : esDonante
-              ? (clave === 'proyectos' && permisos.includes('proyectos.ver')) ||
-                (clave === 'evidencias' && permisos.includes('evidencias.ver'))
-              : clave !== 'plataforma' && (clave !== 'donantes' || puedeGestionarDonantes) && (
-                clave === 'dashboard' ||
-                (clave === 'comunidades' && permisos.includes('comunidades.ver')) ||
-                (clave === 'familias' && permisos.includes('familias.ver')) ||
-                (['proyectos','mapa-impacto'].includes(clave) && permisos.includes('proyectos.ver')) ||
-                (clave === 'evidencias' && (permisos.includes('evidencias.ver') || permisos.includes('evidencias.gestionar'))) ||
-                (clave === 'pagos' && permisos.includes('pagos.ver')) ||
-                (clave === 'usuarios' && permisos.includes('usuarios.ver')) ||
-                (clave === 'configuracion' && permisos.includes('usuarios.gestionar') && permisos.includes('usuarios.ver')) ||
-                (clave === 'auditoria' && permisos.includes('auditoria.ver')) ||
-                clave === 'donantes'
-              )
-          ).map((opcion) => {
+           {opcionesVisibles({esDonante,esSuperadministrador,puedeGestionarDonantes,puedeVerReportes,permisos}).map((opcion) => {
             const estaActiva = seccionActiva === opcion.clave;
             const esComunidades = opcion.clave === 'comunidades';
 

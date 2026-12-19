@@ -8,6 +8,7 @@ export type ConfiguracionInstitucional={
  colorSecundario:string;
  colorFondo:string;
  logo:string|null;
+ pdfPortada?:string|null;
  pdfPapel:'A4'|'LETTER'|'LEGAL';
  pdfOrientacion:'portrait'|'landscape';
  pdfMargenMm:number;
@@ -29,6 +30,8 @@ export async function guardarConfiguracion(token:string,configuracion:Configurac
  if(!r.ok){const e=await r.json().catch(()=>({})) as {message?:string};
   throw Error(e.message||'No fue posible guardar la configuración.');}
  const j=await r.json() as {configuracion:ConfiguracionInstitucional};
+ if(configuracion.pdfPortada!==undefined&&j.configuracion.pdfPortada!==configuracion.pdfPortada)
+  throw Error('El servidor no guardó la imagen de portada. Verificá la actualización del backend.');
  return j.configuracion;
 }
 export function contraste(color:string):string{

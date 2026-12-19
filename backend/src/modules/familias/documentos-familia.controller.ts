@@ -1,9 +1,10 @@
 import type {RequestHandler} from 'express';
 import {esUuid} from '../../domain/expediente.js';
-import {categoriasDocumentales} from './documentos-familia.domain.js';
+import {categoriasExpediente} from './documentos-familia.domain.js';
+import {ErrorDocumentoFamilia} from './documentos-familia.service.js';
 import type {crearServicioDocumentosFamilia} from './documentos-familia.service.js';
 export function crearControladoresDocumentosFamilia(servicio:ReturnType<typeof crearServicioDocumentosFamilia>){
-const categorias:RequestHandler=(_req,res)=>{res.json({categorias:categoriasDocumentales,requisitosObligatoriosDefinidos:false});};
+const categorias:RequestHandler=(_req,res)=>{res.json({categorias:categoriasExpediente,requisitosObligatoriosDefinidos:false});};
 const listar:RequestHandler=async(req,res)=>{
  if(!esUuid(req.params.familiaId)){res.status(400).json({message:'Familia inválida.'});return;}
  try{
@@ -33,5 +34,17 @@ const revisar:RequestHandler=async(req,res)=>{
  }catch(error){console.error('Error revisando documento familiar:',error);res.status(500).json({message:'No fue posible revisar el documento.'});}
 };
 
-return {categorias,listar,descargar,revisar};
+const cargar:RequestHandler=async(req,res)=>{
+ const familia=req.params.familiaId,tipo=req.query.tipo,mime=req.headers['content-type']?.split(';')[0].trim().toLowerCase();
+ if(!esUuid(familia)||typeof tipo!=='string'||!mime||!Buffer.isBuffer(req.body)){res.status(400).json({message:'Familia, categoría o archivo inválido.'});return;}
+ try{res.set('Cache-Control','no-store');res.status(201).json(await servicio.cargarDocumento(familia,req.auth!.organizacionId,req.auth!.sub,tipo,mime,req.body));}
+ catch(error){if(error instanceof ErrorDocumentoFamilia){res.status(error.status).json({message:error.message});return;}console.error('Error cargando expediente familiar:',error instanceof Error?error.name:'Error');res.status(503).json({message:'No fue posible guardar el archivo privado. Verificá el almacenamiento.'});}
+};
+const retirar:RequestHandler=async(req,res)=>{
+ const {familiaId,documentoId}=req.params;
+ if(!esUuid(familiaId)||!esUuid(documentoId)){res.status(400).json({message:'Archivo inválido.'});return;}
+ try{res.set('Cache-Control','no-store');res.json(await servicio.retirarDocumento(familiaId,req.auth!.organizacionId,documentoId,req.auth!.sub));}
+ catch(error){if(error instanceof ErrorDocumentoFamilia){res.status(error.status).json({message:error.message});return;}console.error('Error retirando archivo familiar:',error instanceof Error?error.name:'Error');res.status(500).json({message:'No fue posible quitar el archivo.'});}
+};
+return {categorias,listar,descargar,revisar,cargar,retirar};
 }

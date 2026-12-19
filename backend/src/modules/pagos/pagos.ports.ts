@@ -20,9 +20,10 @@ export interface CasosUsoHistorialPagos {
  obtenerHistorialPagos:SinConexion<typeof import('./historial-pagos.service.js').obtenerHistorialPagos>;
 }
 export interface CasosUsoPagos {
+ obtenerDetalleSolicitud:SinConexion<typeof import('./pagos.service.js').obtenerDetalleSolicitud>;
  obtenerResumenFinanciero:SinConexion<typeof import('./pagos.service.js').obtenerResumenFinanciero>;
 }
 export interface CasosUsoSolicitudes {
  crearSolicitudPago:SinConexion<typeof import('./solicitudes.service.js').crearSolicitudPago>;
- revisarSolicitudPago:SinAlmacenamiento<typeof import('./solicitudes.service.js').revisarSolicitudPago>;
+ revisarSolicitudPago:(actor:Parameters<typeof import('./solicitudes.service.js').revisarSolicitudPago>[1],id:string,estado:'APROBADA'|'RECHAZADA',motivo:string)=>ReturnType<typeof import('./solicitudes.service.js').revisarSolicitudPago>;
 }

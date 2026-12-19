@@ -28,7 +28,7 @@ test('H-03: permisos multitenant reales A/B, auditoría, rechazo y acceso HTTP',
       '003_multi_organizacion_base',
       '004_aislamiento_territorial',
       '034_restricciones_permisos_usuarios_tenant',
-      '035_permisos_roles_tenant',
+      '035_permisos_roles_tenant','048_recuperacion_contrasena',
     ]) {
       const sql = (await readFile(
         new URL(`../../database/sql/${nombre}.sql`, import.meta.url), 'utf8',

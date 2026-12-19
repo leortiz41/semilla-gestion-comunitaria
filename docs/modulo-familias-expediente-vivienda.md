@@ -51,7 +51,7 @@ Fotos del estado inicial, construcción y vivienda entregada; observaciones de v
 ## Plan de implementación por entregas
 - **F1:** CRUD de ficha base, listado, filtros por comunidad y permisos, conectado a `familias`.
 - **F2:** ampliación de evaluación y miembros aprovechando `perfiles_familia` y `miembros_familia`, nuevas columnas si necesarias.
-- **F3:** documentos PDF privados en R2, verificación, revisión, historial; **bloqueado funcionalmente hasta solucionar el fallo PUT 403 de R2**.
+- **F3:** documentos privados en R2, revisión e historial; implementada carga binaria via backend en 047 (pendiente validación real de R2).
 - **F4:** asignación de vivienda/brigada, visitas, entrega, resumen/impresión y pruebas multitenant, paso a `main`.
 
 No trasladar datos de Development a Production ni marcar documentos como aprobados por defecto.
@@ -80,3 +80,23 @@ No trasladar datos de Development a Production ni marcar documentos como aprobad
 - Los datos se actualizan al consultar/refrescar la pantalla, no mediante WebSocket.
 - Migración 029 aplicada solamente a Neon Development; no aplicar a Production sin comprobaciones de seguridad.
 - Pruebas pendientes: 2 brigadas de una misma organización con 2 cuentas donantes; permisos cruzados; familia de otra organización; proyecto de otra comunidad; múltiples cuentas por brigada; colisión familia-proyecto; rollback por conflicto; fechas inválidas; no exposición de documentos.
+
+## Identificación del expediente y búsqueda institucional
+
+La migración aditiva `database/sql/046_identificacion_familiar.sql` asigna un código estable `FAM-<número>` a cada expediente (incluidos los existentes) y permite un referente vigente por familia. El referente es un **miembro del hogar**, vinculado a su persona; `referente_tipo` distingue madre, padre, abuela, abuelo, tutor u otro. No implica jefatura del hogar. Los expedientes históricos mantienen el nombre previamente registrado hasta que el equipo designe un integrante. Si el referente sale del hogar, deja de ser el nombre visible sin borrar su historial. No se deduce la relación de forma automática.
+
+- Registro inicial: comunidad, persona referente (madre por defecto; nombre/apellidos separados; ocupación, nacimiento, teléfono y estado civil opcionales) y datos de vivienda. El expediente, persona e integrante se crean en una única operación atómica. La referencia histórica es opcional, no se sincroniza como copia del nombre de la persona.
+- Consulta: filtros de nombre del referente, apellidos, integrantes, código, comunidad y estado desde el servidor, con 24 registros por página y totales institucionales. Las búsquedas ignoran mayúsculas y tildes comunes y admiten palabras en diferente orden. La UI advierte de coincidencias de nombre en la comunidad (incluyendo integrantes y referencias históricas); nunca bloquea hogares distintos por nombres similares.
+- Expedientes existentes: abrir Integrantes del hogar, seleccionar un integrante vigente, usar «Designar como referente» y confirmar su relación. Cambiar la persona referente conserva el expediente, archivos, evaluaciones y asignaciones.
+- El API mantiene los permisos previos: ADMINISTRADOR y COORDINADOR con permiso de gestión pueden modificar; CAMPO con permiso de consulta puede buscar. DONANTE no accede a estos datos personales. La búsqueda no devuelve teléfono, estado civil ni fecha de nacimiento.
+
+**Despliegue:** respaldar y confirmar la rama de Neon Development; ejecutar primero la migración 046 (después de las previamente requeridas) y luego actualizar backend y frontend de `develop`. No aplicar a producción hasta aprobar pruebas y flujo visual. El backend nuevo requiere 046; no desplegarlo antes de la migración. No es necesario volver a cargar familias existentes.
+
+## Expediente documental y fotográfico (047)
+
+El expediente se consulta por secciones: datos generales, integrantes, evaluación socioeconómica/habitacional, documentos, fotografías e historial de proyectos y apoyos. El formulario de evaluación reutiliza el contacto del referente para las nuevas evaluaciones y mantiene la copia histórica de las anteriores.
+
+- **Documentos:** PDF de propiedad, posesión o tenencia del solar (`TENENCIA_TERRENO`), además de las categorías documentales anteriores. El usuario puede consultar el PDF mediante un enlace temporal. La revisión registra un respaldo institucional, no certifica jurídicamente la propiedad.
+- **Fotografías:** categorías `FOTO_FAMILIA` y `FOTO_VIVIENDA_ACTUAL`; JPG, PNG o WebP privados, con vista previa bajo demanda. Se permiten varios archivos por categoría y se conserva su fecha de carga. Obtener autorización de la familia antes de fotografiarla.
+- **Seguridad:** límite 10 MB por archivo; comprobación de cabecera binaria y MIME/categoría por backend; subida binaria vía backend a R2 (sin PUT directo del navegador); clave generada por servidor, sin nombre personal; metadatos y auditoría atómicos; compensación de objetos sin registro cuando falla la persistencia. Los enlaces de lectura expiran en 120 segundos. ADMINISTRADOR y COORDINADOR con permiso de gestión pueden cargar y revisar, sin autoaprobación; CAMPO autorizado consulta. DONANTE no accede. No se modifica el proceso de selección/entrega ni se considera la mera carga como aprobación del apoyo.
+- **Despliegue:** ejecutar `database/sql/047_evidencias_expediente_familiar.sql` en Neon Development *antes* de probar el backend actualizado; conserva los PDF anteriores. Requiere las migraciones 026 y 046 aplicadas y R2 privado configurado con permisos de escritura/lectura/eliminación. No aplicar automáticamente a producción. Realizar una prueba de subida y consulta real en desarrollo; los tests automatizados usan almacenamiento simulado.

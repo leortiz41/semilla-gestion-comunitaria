@@ -1,14 +1,18 @@
-import { useEffect,useState,type ChangeEvent } from 'react';
+import Boton from '../../shared/componentes/boton/Boton';
+import ImagenPortada from './ImagenPortada';
+import { useEffect,useState,useCallback,type ChangeEvent } from 'react';
 import type { ConfiguracionInstitucional } from './configuracionInstitucional';
 import { cargarConfiguracion,guardarConfiguracion,contraste } from './configuracionInstitucional';
 import logoSemilla from '../../assets/logo-semilla-app.webp';
 import '../../estilos/modulos/configuracionInstitucional.css';
-type Seccion='identidad'|'apariencia'|'bienvenida'|'pdf';
+import EditorPlantillas from './EditorPlantillas';
+type Seccion='identidad'|'apariencia'|'bienvenida'|'pdf'|'plantillas';
 const menus:[Seccion,string,string][]=[
  ['identidad','Identidad institucional','Nombre, lema y logotipo'],
  ['apariencia','Apariencia y colores','Paleta institucional'],
  ['bienvenida','Pantalla de bienvenida','Mensaje para los usuarios'],
- ['pdf','Documentos y PDF','Papel, márgenes y encabezado'],
+ ['pdf','Documentos y PDF','Portada, papel y márgenes'],
+ ['plantillas','Plantillas documentales','Abrir diseñador de formatos y versiones'],
 ];
 export default function PaginaConfiguracion({token,onActualizar}:{
  token:string;onActualizar:(c:ConfiguracionInstitucional)=>void;
@@ -16,6 +20,11 @@ export default function PaginaConfiguracion({token,onActualizar}:{
  const [datos,setDatos]=useState<ConfiguracionInstitucional|null>(null);
  const [seccion,setSeccion]=useState<Seccion>('identidad');
  const [cargando,setCargando]=useState(true);
+ const [procesando,setProcesando]=useState(false);
+ const cambiarPortada=useCallback((pdfPortada:string|null)=>{
+  setDatos(actual=>actual?{...actual,pdfPortada}:actual);
+  setMensaje('');setError('');
+ },[]);
  const [guardando,setGuardando]=useState(false);
  const [error,setError]=useState('');
  const [mensaje,setMensaje]=useState('');
@@ -44,16 +53,17 @@ export default function PaginaConfiguracion({token,onActualizar}:{
   e.target.value='';
  }
  async function guardar(){
-  if(!datos||guardando)return;
+  if(!datos||guardando||procesando)return;
   setGuardando(true);setError('');setMensaje('');
   try{
-   const nuevo=await guardarConfiguracion(token,datos);
+   const nuevo=await guardarConfiguracion(token,{...datos,pdfPortada:datos.pdfPortada===original?.pdfPortada?undefined:datos.pdfPortada});
    setDatos(nuevo);setOriginal(nuevo);onActualizar(nuevo);
    setMensaje('Configuración institucional guardada correctamente.');
   }catch(e){setError(e instanceof Error?e.message:'No se pudieron guardar los ajustes.');}
   finally{setGuardando(false);}
  }
  const cambio=JSON.stringify(datos)!==JSON.stringify(original);
+ if(seccion==='plantillas'&&original)return <EditorPlantillas key={token} token={token} identidad={original} alVolver={()=>setSeccion('pdf')}/>;
  return <section className="config-institucional" aria-labelledby="config-institucional-titulo">
   <header className="config-institucional__header">
    <div>
@@ -61,8 +71,8 @@ export default function PaginaConfiguracion({token,onActualizar}:{
     <h1 id="config-institucional-titulo">Configuración institucional</h1>
     <p>Personalizá la identidad de tu organización sin alterar las demás organizaciones de Semilla.</p>
    </div>
-   <button type="button" className="config-institucional__guardar" onClick={()=>void guardar()}
-    disabled={!datos||guardando||!cambio}>{guardando?'Guardando…':'Guardar cambios'}</button>
+   <Boton variante="primario" type="button" className="config-institucional__guardar" onClick={()=>void guardar()}
+    disabled={!datos||guardando||procesando||!cambio}>{guardando?'Guardando…':'Guardar cambios'}</Boton>
   </header>
   {error&&<p role="alert" className="config-institucional__error">{error}</p>}
   {mensaje&&<p role="status" className="config-institucional__exito">{mensaje}</p>}
@@ -70,7 +80,7 @@ export default function PaginaConfiguracion({token,onActualizar}:{
   {datos&&<div className="config-institucional__layout">
    <nav className="config-institucional__menu" aria-label="Apartados de configuración">
     {menus.map(([id,nombre,descripcion])=><button type="button" key={id} aria-current={seccion===id?'page':undefined}
-     className={seccion===id?'activo':''} onClick={()=>setSeccion(id)}>
+     className={seccion===id?'activo':''} onClick={()=>{if(id==='plantillas'&&cambio){if(!window.confirm('El diseñador usa la identidad guardada. Tus cambios generales seguirán pendientes al regresar. ¿Continuar?'))return;}setSeccion(id);}}>
      <strong>{nombre}</strong><small>{descripcion}</small>
     </button>)}
    </nav>
@@ -93,7 +103,7 @@ export default function PaginaConfiguracion({token,onActualizar}:{
        <input id="institucion-logo" type="file" accept="image/png,image/jpeg,image/webp"
         onChange={archivoLogo}/>
       </label><small>PNG, JPG o WEBP. Tamaño máximo: 200 KB. Recomendado: imagen cuadrada con fondo transparente.</small>
-       {datos.logo&&<button type="button" onClick={()=>cambiar('logo',null)}>Quitar logo personalizado</button>}
+       {datos.logo&&<Boton variante="destructivo" type="button" onClick={()=>cambiar('logo',null)}>Quitar logo personalizado</Boton>}
       </div>
      </div>
     </div>}
@@ -115,10 +125,10 @@ export default function PaginaConfiguracion({token,onActualizar}:{
       <small style={{color:'#425F49'}}>{datos.lema}</small>
       <span style={{background:datos.colorSecundario,color:contraste(datos.colorSecundario)}}>Acción destacada</span>
      </div>
-     <button type="button" onClick={()=>{
+     <Boton variante="advertencia" type="button" onClick={()=>{
       cambiar('colorPrimario','#2D7545');setDatos(actual=>actual?{...actual,
        colorPrimario:'#2D7545',colorSecundario:'#D98B36',colorFondo:'#F5F8F2'}:actual);
-     }}>Restaurar colores</button>
+     }}>Restaurar colores</Boton>
     </div>}
     {seccion==='bienvenida'&&<div className="config-institucional__panel">
      <h2>Pantalla de bienvenida</h2>
@@ -139,7 +149,9 @@ export default function PaginaConfiguracion({token,onActualizar}:{
     </div>}
     {seccion==='pdf'&&<div className="config-institucional__panel">
      <h2>Documentos e impresión PDF</h2>
-     <p>Preferencias institucionales para la impresión de contratos y documentos que utilicen el sistema de impresión de Semilla.</p>
+     <ImagenPortada imagen={datos.pdfPortada} cambiar={cambiarPortada} bloqueado={guardando}
+       procesando={procesando} alProcesar={setProcesando}/>
+     <p>Formato general de impresión de la organización. Los documentos compatibles heredan estas preferencias.</p>
      <div className="config-institucional__campos-dobles">
       <label htmlFor="pdf-papel">Tamaño del papel
        <select id="pdf-papel" value={datos.pdfPapel}
@@ -164,8 +176,7 @@ export default function PaginaConfiguracion({token,onActualizar}:{
      <label className="config-institucional__check"><input type="checkbox" checked={datos.pdfMostrarLema}
       onChange={e=>cambiar('pdfMostrarLema',e.target.checked)}/> Incluir lema institucional en documentos compatibles</label>
      <div className="config-institucional__nota">
-      Los ajustes de papel, orientación y márgenes se aplican a la impresión desde el navegador. Los PDF generados
-      mediante otros motores requieren integrar estas preferencias en cada plantilla.
+      Los documentos del centro de reportes y los nuevos comprobantes de pagos utilizan este formato general. Los formatos individuales y los documentos generados por otros motores requieren su propia integración.
      </div>
     </div>}
    </div>

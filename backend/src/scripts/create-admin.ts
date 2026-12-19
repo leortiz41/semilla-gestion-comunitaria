@@ -1,3 +1,4 @@
+import * as repo from './administrador-inicial.repository.js';
 import 'dotenv/config';
 import { databasePool } from '../config/database.js';
 import { hashPassword } from '../security/password.js';
@@ -15,17 +16,12 @@ async function main(): Promise<void> {
     throw new Error('DATABASE_URL no está configurada.');
   }
 
-  const existing = await databasePool.query('SELECT id FROM usuarios WHERE LOWER(email) = LOWER($1)', [email]);
-  if (existing.rowCount) {
+  if (await repo.existeCorreo(databasePool, email)) {
     throw new Error(`Ya existe un usuario con el correo ${email}.`);
   }
 
-  const roleResult = await databasePool.query(
-    "SELECT id FROM roles WHERE nombre = 'ADMINISTRADOR' AND activo = TRUE LIMIT 1",
-  );
-  const role = roleResult.rows[0] as { id: string } | undefined;
-
-  if (!role) {
+  const rolId = await repo.buscarRolAdministrador(databasePool);
+  if (!rolId) {
     throw new Error('No existe el rol ADMINISTRADOR. Aplique primero los scripts SQL de Semilla.');
   }
 
@@ -34,32 +30,14 @@ async function main(): Promise<void> {
 
   try {
     await client.query('BEGIN');
-    const organizacionResult = await client.query(
-      'SELECT id FROM organizaciones WHERE slug = $1 AND activo = TRUE FOR UPDATE',
-      [organizacionSlug],
-    );
-    const organizacionId = (organizacionResult.rows[0] as { id: string } | undefined)?.id;
+    const organizacionId = await repo.bloquearOrganizacion(client, organizacionSlug);
     if (!organizacionId) throw new Error('No existe una organización activa con el slug indicado.');
 
-    const administradores = await client.query(
-      `SELECT 1 FROM usuarios u JOIN usuarios_roles ur ON ur.usuario_id = u.id
-       JOIN roles r ON r.id = ur.rol_id
-       WHERE u.organizacion_id = $1 AND r.nombre = 'ADMINISTRADOR' LIMIT 1`,
-      [organizacionId],
-    );
-    if (administradores.rowCount) throw new Error('La organización ya tiene un administrador; use la gestión normal de usuarios.');
+    if (await repo.existeAdministrador(client, organizacionId)) {
+      throw new Error('La organización ya tiene un administrador; use la gestión normal de usuarios.');
+    }
 
-    const userResult = await client.query(
-      `INSERT INTO usuarios (email, hash_contrasena, organizacion_id, debe_cambiar_contrasena)
-       VALUES ($1, $2, $3, TRUE) RETURNING id`,
-      [email, passwordHash, organizacionId],
-    );
-
-    const userId = (userResult.rows[0] as { id: string }).id;
-    await client.query(
-      'INSERT INTO usuarios_roles (usuario_id, rol_id) VALUES ($1, $2) ON CONFLICT DO NOTHING',
-      [userId, role.id],
-    );
+    await repo.insertarAdministrador(client, email, passwordHash, organizacionId, rolId);
     await client.query('COMMIT');
 
     console.log(`Administrador inicial creado correctamente: ${email}`);

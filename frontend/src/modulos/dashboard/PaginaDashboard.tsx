@@ -1,4 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import Boton from '../../shared/componentes/boton/Boton';
+import TarjetaIndicador, {type TonoIndicador} from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
+import {MapPin,Users,CheckCircle,FolderOpen,ClipboardCheck,Wallet,Camera,Folder} from 'lucide-react';
+import WidgetNotificacionesInternas from './componentes/WidgetNotificacionesInternas';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import type { EChartsCoreOption } from 'echarts/core';
 import '../../estilos/modulos/dashboard/dashboard.css';
 import {
@@ -7,9 +11,15 @@ import {
   type PreferenciasDashboard, type PosicionWidget,
   type ResumenDashboard, type EstadisticasDashboard, type FiltrosDashboard, type SeleccionDashboard,
 } from '../../servicios/dashboard/servicioDashboard';
-import GraficaECharts from './componentes/GraficaECharts';
+import PanelNotificaciones from './componentes/PanelNotificaciones';
+import WidgetNotificaciones from './componentes/WidgetNotificaciones';
 import TableroGrid from './componentes/TableroGrid';
 import CatalogoWidgets, { idsWidgets } from './componentes/CatalogoWidgets';
+
+const GraficaECharts = lazy(() => import('./componentes/GraficaECharts'));
+function GraficaDiferida(props:{opcion:EChartsCoreOption;descripcion:string}){
+ return <Suspense fallback={<div className="dashboard-grafica" role="status">Cargando gráfica…</div>}><GraficaECharts {...props}/></Suspense>;
+}
 
 const etiquetasEstado: Record<string, string> = {
   PLANIFICADO: 'Planificación',
@@ -27,11 +37,14 @@ const etiquetasArea: Record<string, string> = {
 const colores = ['#377c54', '#82b68b', '#e1aa58', '#749bb4', '#b8c4af', '#c28076'];
 
 export default function PaginaDashboard({
-  tokenAcceso, usuarioEmail = 'sesion',
+  tokenAcceso, usuarioEmail = 'sesion', puedeVerNotificaciones=false,
 }: {
   tokenAcceso?: string | null;
   usuarioEmail?: string;
+  puedeVerNotificaciones?: boolean;
 }) {
+  const [centroAbierto,setCentroAbierto]=useState(false);
+  const disponibles=idsWidgets.filter(id=>id!=='notificaciones'||puedeVerNotificaciones);
   const [resumen, setResumen] = useState<ResumenDashboard | null>(null);
   const [estadisticas, setEstadisticas] = useState<EstadisticasDashboard | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -50,9 +63,9 @@ export default function PaginaDashboard({
     try {
       const guardado = JSON.parse(localStorage.getItem('semilla:dashboard:widgets:v1:' + usuarioEmail) || 'null') as unknown;
       return Array.isArray(guardado)
-        ? idsWidgets.filter((id) => guardado.includes(id))
-        : [...idsWidgets];
-    } catch { return [...idsWidgets]; }
+        ? disponibles.filter((id) => guardado.includes(id))
+        : [...disponibles];
+    } catch { return [...disponibles]; }
   });
 
   function guardarConfiguracion(cambios: Partial<PreferenciasDashboard>) {
@@ -73,11 +86,11 @@ export default function PaginaDashboard({
     setPreferenciasListas(false);
     setErrorPreferencias('');
     const locales = () => {
-      let widgets = [...idsWidgets];
+      let widgets = [...disponibles];
       let posiciones: PosicionWidget[] = [];
       try {
         const valor = JSON.parse(localStorage.getItem('semilla:dashboard:widgets:v1:' + usuarioEmail) || 'null') as unknown;
-        if (Array.isArray(valor)) widgets = idsWidgets.filter((id) => valor.includes(id));
+        if (Array.isArray(valor)) widgets = disponibles.filter((id) => valor.includes(id));
         const estructura = JSON.parse(localStorage.getItem('semilla:dashboard:layout:v1:' + usuarioEmail) || '[]') as unknown;
         if (Array.isArray(estructura)) posiciones = estructura as PosicionWidget[];
       } catch { /* Usar valores iniciales */ }
@@ -94,7 +107,7 @@ export default function PaginaDashboard({
     obtenerPreferenciasDashboard(tokenAcceso).then((guardada) => {
       if (!activo) return;
       const cfg = guardada && Array.isArray(guardada.visibles) && Array.isArray(guardada.posiciones)
-        ? { visibles: idsWidgets.filter((id) => guardada.visibles.includes(id)), posiciones: guardada.posiciones }
+        ? { visibles: disponibles.filter((id) => guardada.visibles.includes(id)), posiciones: guardada.posiciones }
         : locales();
       estadoPreferencias.current = cfg;
       setVisibles(cfg.visibles);
@@ -108,10 +121,10 @@ export default function PaginaDashboard({
       setErrorPreferencias('No se pudieron cargar las preferencias de Neon; se utiliza la configuración local.');
     }).finally(() => { if (activo) setPreferenciasListas(true); });
     return () => { activo = false; };
-  }, [tokenAcceso, usuarioEmail]);
+  }, [tokenAcceso, usuarioEmail, puedeVerNotificaciones]);
 
   function cambiarWidgets(nuevos: string[]) {
-    const normalizados = idsWidgets.filter((id) => nuevos.includes(id));
+    const normalizados = disponibles.filter((id) => nuevos.includes(id));
     setVisibles(normalizados);
     try { localStorage.setItem('semilla:dashboard:widgets:v1:' + usuarioEmail, JSON.stringify(normalizados)); }
     catch { /* Navegador sin almacenamiento disponible */ }
@@ -207,27 +220,27 @@ export default function PaginaDashboard({
     maximumFractionDigits: 0,
   }).format(importe)} ${moneda}`;
 
-  const indicador = (valor: string | number, detalle: string) => (
-    <div className="dashboard-indicador">
-      <strong>{valor}</strong>
-      <p>{detalle}</p>
-    </div>
+  const indicador = (etiqueta:string, valor: string | number, detalle: string, Icono: typeof Wallet, tono: TonoIndicador) => (
+    <TarjetaIndicador etiqueta={etiqueta} valor={valor} detalle={detalle} icono={<Icono size={20} strokeWidth={1.7}/>} tono={tono}/>
   );
 
   const mensajeSinDatos = <p className="dashboard-vacio">Todavía no hay registros suficientes para mostrar esta gráfica.</p>;
   const contenido = {
-    proyectos: { titulo: 'Proyectos en curso', contenido: indicador(estadisticas?.proyectosActivos ?? '—', 'No incluye proyectos finalizados ni cancelados') },
-    actividades: { titulo: 'Avances validados', contenido: indicador(estadisticas?.avancesValidados ?? '—', 'Registros revisados y aprobados') },
-    presupuesto: { titulo: 'Presupuesto asignado', contenido: indicador(estadisticas ? dinero(estadisticas.presupuestoAsignado) : '—', 'No representa dinero gastado') },
-    evidencias: { titulo: 'Fotografías guardadas', contenido: indicador(estadisticas?.evidenciasRegistradas ?? '—', 'Evidencias vinculadas a proyectos') },
+    notificacionesInternas:{titulo:'Mis notificaciones',contenido:<WidgetNotificacionesInternas token={tokenAcceso??null} revision={recarga}/>},
+    ...(puedeVerNotificaciones&&tokenAcceso?{notificaciones:{titulo:'Comunicaciones externas',contenido:<WidgetNotificaciones token={tokenAcceso} revision={recarga}/>}}:{}),
+    proyectos: { titulo: 'Proyectos en curso', contenido: indicador('Proyectos en curso', estadisticas?.proyectosActivos ?? '—', 'No incluye proyectos finalizados ni cancelados', FolderOpen, 'naranja') },
+    actividades: { titulo: 'Avances validados', contenido: indicador('Avances validados', estadisticas?.avancesValidados ?? '—', 'Registros revisados y aprobados', ClipboardCheck, 'verde') },
+    presupuesto: { titulo: 'Presupuesto asignado', contenido: indicador('Presupuesto asignado', estadisticas ? dinero(estadisticas.presupuestoAsignado) : '—', 'No representa dinero gastado', Wallet, 'azul') },
+    evidencias: { titulo: 'Fotografías guardadas', contenido: indicador('Fotografías guardadas', estadisticas?.evidenciasRegistradas ?? '—', 'Evidencias vinculadas a proyectos', Camera, 'marron') },
     estados: { titulo: 'Proyectos por estado', contenido: (estadisticas?.proyectosPorEstado.length ?? 0) > 0
-      ? <GraficaECharts opcion={graficoEstados} descripcion="Distribución de proyectos por estado administrativo" /> : mensajeSinDatos },
+      ? <GraficaDiferida opcion={graficoEstados} descripcion="Distribución de proyectos por estado administrativo" /> : mensajeSinDatos },
     areas: { titulo: 'Proyectos por área', contenido: (estadisticas?.proyectosPorArea.length ?? 0) > 0
-      ? <GraficaECharts opcion={graficoAreas} descripcion="Cantidad de proyectos por área del diagnóstico" /> : mensajeSinDatos },
+      ? <GraficaDiferida opcion={graficoAreas} descripcion="Cantidad de proyectos por área del diagnóstico" /> : mensajeSinDatos },
     avances: { titulo: 'Avances registrados por mes', contenido: (estadisticas?.avancesPorMes.length ?? 0) > 0
-      ? <GraficaECharts opcion={graficoAvances} descripcion="Avances validados y enviados a revisión por mes" /> : mensajeSinDatos },
+      ? <GraficaDiferida opcion={graficoAvances} descripcion="Avances validados y enviados a revisión por mes" /> : mensajeSinDatos },
   };
 
+  if(centroAbierto&&puedeVerNotificaciones&&tokenAcceso)return <section className="pagina-dashboard"><Boton variante="secundario" type="button" className="secondary-button" onClick={()=>setCentroAbierto(false)}>← Volver al Dashboard</Boton><PanelNotificaciones token={tokenAcceso}/></section>;
   return (
     <section className="pagina-dashboard" aria-labelledby="titulo-dashboard">
       <header className="dashboard-cabecera">
@@ -236,9 +249,10 @@ export default function PaginaDashboard({
           <h1 id="titulo-dashboard" className="pagina-dashboard__titulo">Dashboard</h1>
           <p className="pagina-dashboard__descripcion">Indicadores institucionales basados en registros reales, con paneles organizables.</p>
         </div>
-        <button type="button" disabled={cargando || !tokenAcceso} onClick={() => setRecarga((n) => n + 1)}>
+        {puedeVerNotificaciones&&tokenAcceso&&<Boton variante="informativo" type="button" onClick={()=>setCentroAbierto(true)}>Centro de comunicaciones externas</Boton>}
+        <Boton variante="secundario" type="button" disabled={cargando || !tokenAcceso} onClick={() => setRecarga((n) => n + 1)}>
           {cargando ? 'Actualizando…' : 'Actualizar indicadores'}
-        </button>
+        </Boton>
       </header>
       <section className="dashboard-filtros" aria-label="Filtros de estadísticas">
         <div className="dashboard-filtros__titulo">
@@ -280,7 +294,7 @@ export default function PaginaDashboard({
               <option value="12">Últimos 12 meses</option>
             </select>
           </label>
-          <button type="button" onClick={() => setFiltros({ meses: '' })}>Limpiar filtros</button>
+          <Boton variante="secundario" type="button" onClick={() => setFiltros({ meses: '' })}>Limpiar filtros</Boton>
         </div>
         <small>El período usa la fecha de registro de proyectos, la fecha de los avances y la carga de evidencias.
           Sin filtro de período, la gráfica mensual muestra los últimos 12 meses; los totales abarcan todo el historial.</small>
@@ -290,16 +304,16 @@ export default function PaginaDashboard({
       {errorPreferencias && <p role="alert" className="dashboard-error">{errorPreferencias}</p>}
       <div className="dashboard-comunidades">
         <p className="dashboard-comunidades__nota">Comunidades: resumen general de la organización, sin filtros de proyecto o período.</p>
-        <div><span>Comunidades registradas</span><strong>{resumen?.comunidadesRegistradas ?? '—'}</strong></div>
-        <div><span>Comunidades activas</span><strong>{resumen?.comunidadesActivas ?? '—'}</strong></div>
-        <div><span>Proyectos finalizados</span><strong>{estadisticas?.proyectosFinalizados ?? '—'}</strong></div>
-        <div><span>Total de proyectos</span><strong>{estadisticas?.proyectosTotales ?? '—'}</strong></div>
+        <TarjetaIndicador etiqueta="Comunidades registradas" valor={resumen?.comunidadesRegistradas ?? '—'} detalle="Total institucional" tono="naranja" icono={<MapPin size={19}/>}/>
+        <TarjetaIndicador etiqueta="Comunidades activas" valor={resumen?.comunidadesActivas ?? '—'} detalle="Comunidades habilitadas" tono="verde" icono={<Users size={19}/>}/>
+        <TarjetaIndicador etiqueta="Proyectos finalizados" valor={estadisticas?.proyectosFinalizados ?? '—'} detalle="Según filtros aplicados" tono="azul" icono={<CheckCircle size={19}/>}/>
+        <TarjetaIndicador etiqueta="Total de proyectos" valor={estadisticas?.proyectosTotales ?? '—'} detalle="Según filtros aplicados" tono="marron" icono={<Folder size={19}/>}/>
       </div>
       {cargando && !estadisticas && <p role="status">Consultando indicadores institucionales…</p>}
       {estadisticas && preferenciasListas && <>
-        <CatalogoWidgets visibles={visibles} alCambiar={cambiarWidgets} />
+        <CatalogoWidgets puedeVerNotificaciones={puedeVerNotificaciones} visibles={visibles.filter(id=>disponibles.includes(id as typeof disponibles[number]))} alCambiar={cambiarWidgets} />
         <TableroGrid key={visibles.join('-')} usuario={usuarioEmail} contenido={contenido}
-          visibles={visibles} posicionesGuardadas={posicionesGuardadas}
+          visibles={visibles.filter(id=>disponibles.includes(id as typeof disponibles[number]))} posicionesGuardadas={posicionesGuardadas}
           alGuardarPosiciones={actualizarPosiciones} />
       </>}
       {!estadisticas && !cargando && !errorEstadisticas &&

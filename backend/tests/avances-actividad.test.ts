@@ -9,6 +9,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validarAvanceActividad } from '../src/domain/avances-actividad.js';
 import { listarActividadesProyecto } from '../src/modules/proyectos/avances-actividad.service.js';
+import { registrarEventoAvance, bandejaInterna } from '../src/modules/notificaciones/internas.repository.js';
 import { crearRouterActividades } from '../src/modules/proyectos/proyectos.routes.js';
 import { crearAutenticacion, requirePermission } from '../src/middleware/auth.middleware.js';
 import { createAccessToken } from '../src/security/token.js';
@@ -179,7 +180,10 @@ test('HU-12: conserva avances legados y audita estados, permisos, resultados e a
     await aplicarMigracion(db, '021_autorrevision_avances');
     await aplicarMigracion(db, '034_restricciones_permisos_usuarios_tenant');
     await aplicarMigracion(db, '035_permisos_roles_tenant');
+    await aplicarMigracion(db, '048_recuperacion_contrasena');
     await aplicarMigracion(db, '038_brigadas_recursos_proyecto');
+    await aplicarMigracion(db, '042_notificaciones_multicanal');
+    await aplicarMigracion(db, '044_notificaciones_internas');
 
     const legadoMigrado = (await db.query<{ estado_revision: string }>(
       'SELECT estado_revision FROM avances_proyecto WHERE id = $1',
@@ -282,14 +286,30 @@ test('HU-12: conserva avances legados y audita estados, permisos, resultados e a
       const resultado = await db.query(sql, parametros);
       return { ...resultado, rowCount: resultado.rows.length || resultado.affectedRows || 0 };
     };
-    const pool = { query } as unknown as Pool;
+    // PGlite comparte una conexión; reproduce el contrato transaccional de PoolClient.
+    const pool = { query, connect: async () => ({ query, release() {} }) } as unknown as Pool;
+    const restringido = (await db.query<{id:string}>(
+      "INSERT INTO usuarios(email,hash_contrasena,organizacion_id) VALUES('restringido@semilla.test','hash',$1) RETURNING id",[org]
+    )).rows[0].id;
+    await asignarPerfil(restringido,'ADMINISTRADOR');
+    await db.query("INSERT INTO usuarios_permisos_restringidos(organizacion_id,usuario_id,permiso_id,actualizado_por_usuario_id) SELECT $1,$2,id,$3 FROM permisos WHERE codigo='actividades.avance.revisar'",[org,restringido,revisor]);
+    const revisorExterno = (await db.query<{id:string}>(
+      "INSERT INTO usuarios(email,hash_contrasena,organizacion_id) VALUES('revision-externa@semilla.test','hash',$1) RETURNING id",[otraOrg]
+    )).rows[0].id;
+    await asignarPerfil(revisorExterno,'ADMINISTRADOR');
+    let fallarNotificacion=false;
+    const notificar:typeof registrarEventoAvance=async(...args)=>{
+      const cantidad=await registrarEventoAvance(...args);
+      if(fallarNotificacion) throw new Error('Fallo simulado de notificación');
+      return cantidad;
+    };
     const app = express();
     app.use(express.json());
     app.use(
       '/proyectos',
       crearAutenticacion(pool),
       requirePermission('proyectos.ver'),
-      crearRouterActividades(pool),
+      crearRouterActividades(pool,notificar),
     );
     server.on('request', app);
     await new Promise<void>((resolve, reject) => {
@@ -406,12 +426,33 @@ test('HU-12: conserva avances legados y audita estados, permisos, resultados e a
     });
     assert.equal(duplicado.status, 409);
 
+    // Un fallo tras el INSERT de notificación revierte también estado y auditoría.
+    fallarNotificacion=true;
+    assert.equal((await enviar(actividad, primerAvance.id)).status, 500);
+    fallarNotificacion=false;
+    assert.equal((await db.query<{estado_revision:string}>('SELECT estado_revision FROM avances_proyecto WHERE id=$1',[primerAvance.id])).rows[0].estado_revision,'BORRADOR');
+    assert.equal((await bandejaInterna(pool,org,revisor)).noLeidas,0);
+    assert.equal((await db.query<{cantidad:number}>("SELECT COUNT(*)::int AS cantidad FROM bitacora_auditoria WHERE entidad_id=$1 AND accion='ENVIAR_AVANCE'",[primerAvance.id])).rows[0].cantidad,0);
     assert.equal((await enviar(actividad, primerAvance.id)).status, 204);
+    assert.equal((await enviar(actividad, primerAvance.id)).status, 409);
+    assert.equal((await bandejaInterna(pool,org,revisor)).noLeidas,1);
+    const avisoRevision=(await bandejaInterna(pool,org,revisor)).notificaciones[0];
+    assert.equal(avisoRevision.tipo,'AVANCE_ENVIADO');
+    const destinoAvance={proyectoId:proyecto,proyecto:'Proyecto uno',comunidad:'Comunidad uno',
+      actividadId:actividad,actividad:'Taller comunitario'};
+    assert.deepEqual(avisoRevision.destinoProyecto,destinoAvance);
+    for(const id of [usuario,restringido])assert.equal((await bandejaInterna(pool,org,id)).noLeidas,0);
+    assert.equal((await bandejaInterna(pool,otraOrg,revisorExterno)).noLeidas,0);
+    const eventoEnvio=(await db.query<{id:string}>("SELECT id FROM bitacora_auditoria WHERE entidad_id=$1 AND accion='ENVIAR_AVANCE'",[primerAvance.id])).rows[0].id;
+    assert.equal(await registrarEventoAvance(pool,otraOrg,eventoEnvio),0);
+    assert.equal(await registrarEventoAvance(pool,org,eventoEnvio),0);
     await asignarPerfil(usuario, 'PRUEBA_CAMPO_REVISION');
     assert.equal((await revisar(actividad, primerAvance.id, 'validar', tokenCampoRevisor)).status, 409);
     await asignarPerfil(usuario, 'CAMPO');
     assert.equal((await revisar(actividad, primerAvance.id, 'devolver', tokenRevisor, 'Aclarar los hitos logrados.')).status, 204);
 
+    assert.equal((await bandejaInterna(pool,org,usuario)).notificaciones[0].tipo,'AVANCE_DEVUELTO');
+    assert.equal((await bandejaInterna(pool,org,usuario)).noLeidas,1);
     const devuelto = await consultar();
     const datosDevuelto = await devuelto.json() as {
       actividades: { id: string; avances: { id: string; estadoRevision: string; motivoDevolucion: string | null }[] }[];
@@ -429,6 +470,13 @@ test('HU-12: conserva avances legados y audita estados, permisos, resultados e a
     assert.equal(editado.status, 204);
     assert.equal((await enviar(actividad, primerAvance.id)).status, 204);
     assert.equal((await revisar(actividad, primerAvance.id, 'validar', tokenRevisor)).status, 204);
+
+    assert.equal((await bandejaInterna(pool,org,revisor)).noLeidas,2);
+    assert.equal((await bandejaInterna(pool,org,usuario)).noLeidas,2);
+    assert.deepEqual((await bandejaInterna(pool,org,usuario)).notificaciones.map(n=>n.tipo).sort(),['AVANCE_DEVUELTO','AVANCE_VALIDADO']);
+    for(const aviso of (await bandejaInterna(pool,org,usuario)).notificaciones){
+      assert.deepEqual(aviso.destinoProyecto,destinoAvance);
+    }
 
     const segundoAvanceResponse = await crearAvance(actividad, tokenCampo, datosEstimacion(80));
     assert.equal(segundoAvanceResponse.status, 201);
@@ -492,6 +540,7 @@ test('HU-12: conserva avances legados y audita estados, permisos, resultados e a
       body: JSON.stringify({ ...datosEstimacion(90), motivoCorreccion: 'Se corrigió la estimación según nueva medición.' }),
     });
     assert.equal(correccion.status, 204);
+    assert.equal((await db.query<{cantidad:number}>("SELECT COUNT(*)::int AS cantidad FROM notificaciones_internas WHERE usuario_id=$1 AND referencia_id=$2 AND tipo='AVANCE_ENVIADO'",[revisor,segundoAvance.id])).rows[0].cantidad,2);
     await asignarPerfil(usuario, 'CAMPO');
     assert.equal((await revisar(actividad, segundoAvance.id, 'validar', tokenRevisor)).status, 204);
     const consultaCorregida = await consultar();

@@ -176,7 +176,7 @@ export async function insertarAvance(pool: Consultable, proyectoId: string, acti
 }
 
 export async function actualizarEstadoAvance(pool: Consultable, proyectoId: string, actividadId: string, avanceId: string, organizacionId: string, usuarioId: string, accion: AccionRevisionAvance, motivo: string | undefined, permitirAutoRevision: boolean) {
-  const { rowCount } = await pool.query(
+  const { rowCount, rows } = await pool.query<{id:string}>(
     `WITH contexto AS MATERIALIZED (
        SELECT av.id, av.estado_revision AS estado_anterior, av.porcentaje_avance,
          av.cantidad_reportada, av.fecha_avance, av.comentarios, av.observaciones,
@@ -241,14 +241,15 @@ export async function actualizarEstadoAvance(pool: Consultable, proyectoId: stri
          'revisor_usuario_id', n.revisor_usuario_id, 'revisado_en', n.revisado_en,
          'motivo_devolucion', n.motivo_devolucion,
          'autorrevision', $6 <> 'ENVIAR' AND c.responsable_usuario_id = $5)
-     FROM actualizado n JOIN contexto c ON c.id = n.id`,
+     FROM actualizado n JOIN contexto c ON c.id = n.id
+     RETURNING id`,
     [proyectoId, actividadId, avanceId, organizacionId, usuarioId, accion, motivo ?? null, permitirAutoRevision],
   );
-  return { rowCount };
+  return { rowCount, auditoriaId: rows?.[0]?.id };
 }
 
 export async function modificarAvance(pool: Consultable, proyectoId: string, actividadId: string, avanceId: string, organizacionId: string, usuarioId: string, datos: DatosAvanceActividad, correccionValidada: boolean, motivoCorreccion: string | undefined) {
-  const { rowCount } = await pool.query(
+  const { rowCount, rows } = await pool.query<{id:string}>(
     `WITH contexto AS MATERIALIZED (
        SELECT av.id, av.estado_revision AS estado_anterior, av.porcentaje_avance AS porcentaje_anterior,
          av.cantidad_reportada AS cantidad_anterior, av.comentarios AS descripcion_anterior,
@@ -292,7 +293,8 @@ export async function modificarAvance(pool: Consultable, proyectoId: string, act
          'porcentaje_avance', n.porcentaje_avance, 'cantidad_reportada', n.cantidad_reportada,
          'fecha_avance', n.fecha_avance, 'comentarios', n.comentarios,
          'observaciones', n.observaciones, 'motivo_correccion', $12::text)
-     FROM actualizado n JOIN contexto c ON c.id = n.id`,
+     FROM actualizado n JOIN contexto c ON c.id = n.id
+     RETURNING id`,
     [
       proyectoId,
       actividadId,
@@ -308,5 +310,5 @@ export async function modificarAvance(pool: Consultable, proyectoId: string, act
       motivoCorreccion ?? null,
     ],
   );
-  return { rowCount };
+  return { rowCount, auditoriaId: rows?.[0]?.id };
 }

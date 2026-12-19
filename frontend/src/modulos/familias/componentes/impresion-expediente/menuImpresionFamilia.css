@@ -1,0 +1,11 @@
+.familias-menu-impresion{position:relative;flex-shrink:0}
+.familias-menu-impresion__activador{white-space:nowrap}
+.familias-menu-impresion__activador[aria-expanded="true"]{background:#eaf3e9;border-color:#89ad8d}
+.familias-menu-impresion__activador[aria-expanded="true"]>svg:last-child{transform:rotate(180deg)}
+.familias-menu-impresion__panel{position:absolute;right:0;top:calc(100% + .45rem);z-index:20;display:grid;gap:.15rem;width:min(16rem,calc(100vw - 3rem));padding:.35rem;border:1px solid #d5e4d3;border-radius:.75rem;background:#fff;box-shadow:0 8px 24px #24452b24}
+.familias-menu-impresion__panel[hidden]{display:none}
+.familias-modal .familias-menu-impresion__panel .boton-documento,.familias-menu-impresion__panel .boton-documento{width:100%;justify-content:flex-start;gap:.6rem;min-height:40px;padding:.55rem .65rem;text-align:left;background:transparent;border:1px solid transparent;box-shadow:none}
+.familias-menu-impresion__panel .boton-documento span{font-size:.88rem;color:inherit}
+.familias-modal .familias-menu-impresion__panel .boton-documento:hover:not(:disabled),.familias-menu-impresion__panel .boton-documento:focus-visible{background:#eff6ed;border-color:#d5e4d3}
+.familias-menu-impresion__panel [role="alert"]{margin:.2rem .5rem;font-size:.8rem;line-height:1.4;color:#a03323;overflow-wrap:anywhere}
+@media(max-width:520px){.familias-modal--amplio>header{flex-wrap:wrap}.familias-menu-impresion__panel{left:0;right:auto}}

@@ -1,6 +1,7 @@
+import {useModalTeclado} from '../../shared/componentes/modal-operativo/useModalTeclado';
 import { useEffect, useRef, useState } from 'react';
 import { obtenerFotosAvance, subirFotoAvance, type EvidenciaFotografica } from '../../lib/api';
-import '../../estilos/modulos/proyectos/fotografiasAvance.css';
+import '../../estilos/componentes/fotografiasAvance.css';
 
 type FotoPendiente = { id: string; archivo: File; vista: string };
 
@@ -18,7 +19,21 @@ export default function FotografiasAvance({
   const [mensajeCarga, setMensajeCarga] = useState('');
   const [progreso, setProgreso] = useState('');
   const [ampliada, setAmpliada] = useState<EvidenciaFotografica | null>(null);
+
   const [abriendo, setAbriendo] = useState<string | null>(null);
+  const [errorVisor,setErrorVisor]=useState('');
+  const solicitudVisor=useRef(0);
+  const pendienteVisor=useRef(false);
+  const activadorVisor=useRef<HTMLButtonElement|null>(null);
+  const modal=useModalTeclado<HTMLDivElement>({abierto:Boolean(ampliada?.url),retorno:()=>activadorVisor.current,onCerrar:()=>{
+    solicitudVisor.current++;pendienteVisor.current=false;setAbriendo(null);setAmpliada(null);setErrorVisor('');
+  }});
+  const navegables=fotos.filter(f=>f.url);
+  const indice=ampliada?navegables.findIndex(f=>f.id===ampliada.id):-1;
+  function navegar(paso:number){
+    const foto=navegables[indice+paso];
+    if(indice>=0&&foto&&!pendienteVisor.current)void abrirImagen(foto);
+  }
   const [version, setVersion] = useState(0);
   const vistasTemporales = useRef<string[]>([]);
 
@@ -34,33 +49,26 @@ export default function FotografiasAvance({
 
   useEffect(() => {
     const vistas = vistasTemporales.current;
-    return () => { vistas.forEach((vista) => URL.revokeObjectURL(vista)); };
+    return () => { solicitudVisor.current++;pendienteVisor.current=false;vistas.forEach((vista) => URL.revokeObjectURL(vista)); };
   }, []);
 
   async function abrirImagen(foto: EvidenciaFotografica) {
-    if (abriendo) return;
-    setAbriendo(foto.id);
+    if (pendienteVisor.current) return;
+    pendienteVisor.current=true;const solicitud=++solicitudVisor.current;
+    setAbriendo(foto.id);setErrorVisor('');
     try {
       const respuesta = await obtenerFotosAvance(token, proyectoId, actividadId, avanceId);
+      if(solicitud!==solicitudVisor.current)return;
       const actual = respuesta.evidencias.find((item) => item.id === foto.id);
       if (!actual?.url) throw new Error('Esta fotografía no tiene un enlace de lectura disponible.');
       setAmpliada(actual);
       setError('');
     } catch (fallo) {
-      setError(fallo instanceof Error ? fallo.message : 'No se pudo abrir la fotografía.');
+      if(solicitud===solicitudVisor.current){const mensaje=fallo instanceof Error?fallo.message:'No se pudo abrir la fotografía.';if(ampliada)setErrorVisor(mensaje);else setError(mensaje);}
     } finally {
-      setAbriendo(null);
+      if(solicitud===solicitudVisor.current){pendienteVisor.current=false;setAbriendo(null);}
     }
   }
-
-  useEffect(() => {
-    if (!ampliada) return;
-    const cerrarEscape = (evento: KeyboardEvent) => {
-      if (evento.key === 'Escape') setAmpliada(null);
-    };
-    document.addEventListener('keydown', cerrarEscape);
-    return () => document.removeEventListener('keydown', cerrarEscape);
-  }, [ampliada]);
 
   function seleccionar(archivos: FileList | null) {
     if (!archivos?.length || subiendo) return;
@@ -171,7 +179,7 @@ export default function FotografiasAvance({
         {fotos.map((foto) => (
           foto.url ? (
             <button type="button" key={foto.id} className="fotos-avance__imagen fotos-avance__foto-guardada"
-              onClick={() => void abrirImagen(foto)} disabled={abriendo !== null}
+              onClick={e => {activadorVisor.current=e.currentTarget;void abrirImagen(foto);}} disabled={abriendo !== null}
               title="Ampliar fotografía en el visor de Semilla">
               <img src={foto.url} alt={foto.titulo ?? 'Fotografía de ejecución'} loading="lazy" />
               <small>{foto.titulo ?? 'Fotografía'}</small>
@@ -180,12 +188,19 @@ export default function FotografiasAvance({
         ))}
       </div>
       {ampliada?.url && (
-        <div className="fotos-avance__visor" role="dialog" aria-modal="true" aria-label="Vista ampliada de evidencia"
-          onMouseDown={(evento) => { if (evento.target === evento.currentTarget) setAmpliada(null); }}>
+        <div ref={modal.ref} tabIndex={-1} className="fotos-avance__visor" role="dialog" aria-modal="true" aria-label="Vista ampliada de evidencia"
+          onMouseDown={(evento) => { if (evento.target === evento.currentTarget) modal.cerrar(); }}
+          onKeyDown={e=>{if(!e.defaultPrevented&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();navegar(e.key==='ArrowLeft'?-1:1);}}}>
           <div className="fotos-avance__visor-contenido">
-            <button type="button" className="fotos-avance__cerrar" onClick={() => setAmpliada(null)}>Cerrar ×</button>
+            <button type="button" className="fotos-avance__cerrar" data-modal-foco onClick={modal.cerrar}>Cerrar ×</button>
             <img src={ampliada.url} alt={ampliada.titulo ?? 'Fotografía ampliada'} />
             <p>{ampliada.titulo ?? 'Fotografía de ejecución'}</p>
+            {navegables.length>1&&<nav className="fotos-avance__navegacion" aria-label="Navegación de fotografías">
+              <button type="button" aria-keyshortcuts="ArrowLeft" disabled={indice<=0||abriendo!==null} onClick={()=>navegar(-1)}>← Anterior</button>
+              <span role="status">{abriendo?'Cargando…':indice+1+' / '+navegables.length}</span>
+              <button type="button" aria-keyshortcuts="ArrowRight" disabled={indice<0||indice>=navegables.length-1||abriendo!==null} onClick={()=>navegar(1)}>Siguiente →</button>
+            </nav>}
+            {errorVisor&&<p role="alert">{errorVisor}</p>}
           </div>
         </div>
       )}

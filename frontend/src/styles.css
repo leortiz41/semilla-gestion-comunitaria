@@ -249,15 +249,15 @@ textarea:focus-visible {
   margin-top: 12px;
 }
 
-.primary-button,
-.secondary-button,
-.text-button {
+.primary-button:not(.semilla-boton),
+.secondary-button:not(.semilla-boton),
+.text-button:not(.semilla-boton) {
   border: 0;
   cursor: pointer;
   font-weight: 760;
 }
 
-.primary-button {
+.primary-button:not(.semilla-boton) {
   padding: 12px 18px;
   border-radius: 12px;
   color: white;
@@ -265,7 +265,7 @@ textarea:focus-visible {
   box-shadow: 0 12px 24px rgba(53, 92, 58, 0.2);
 }
 
-.primary-button:hover:not(:disabled) {
+.primary-button:not(.semilla-boton):hover:not(:disabled) {
   background: linear-gradient(135deg, #518a59, #356a40);
   box-shadow: 0 16px 30px rgba(53, 92, 58, 0.26);
 }
@@ -274,7 +274,7 @@ textarea:focus-visible {
   width: 100%;
 }
 
-.secondary-button {
+.secondary-button:not(.semilla-boton) {
   padding: 10px 13px;
   border-radius: 11px;
   color: #315f3a;
@@ -282,7 +282,7 @@ textarea:focus-visible {
   box-shadow: 0 5px 14px rgba(53, 92, 58, 0.08);
 }
 
-.text-button {
+.text-button:not(.semilla-boton) {
   width: fit-content;
   padding: 0;
   color: #355c3a;
@@ -388,7 +388,7 @@ textarea:focus-visible {
   line-height: 0.92;
 }
 
-.auth-copy .text-button {
+.auth-copy .text-button:not(.semilla-boton) {
   margin-top: 8px;
 }
 

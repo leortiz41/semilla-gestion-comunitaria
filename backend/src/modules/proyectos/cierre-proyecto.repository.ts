@@ -62,6 +62,7 @@ export function consultarCierreProyecto(pool: Consultable, proyectoId: string, o
 
 export async function finalizarProyecto(pool: Pool, proyectoId: string, organizacionId: string,
   usuarioId: string, evidenciasRevisadas: boolean, recursosRevisados: boolean,
+  notificar?:(db:Consultable,org:string,auditoriaId:string)=>Promise<number>,
 ) {
   const cliente = await pool.connect();
   try {
@@ -85,13 +86,14 @@ export async function finalizarProyecto(pool: Pool, proyectoId: string, organiza
     await cliente.query(
       `UPDATE proyectos SET estado = 'FINALIZADO', actualizado_en = NOW() WHERE id = $1`, [proyectoId],
     );
-    await cliente.query(
+    const auditoria=await cliente.query<{id:string}>(
       `INSERT INTO bitacora_auditoria
         (usuario_id, accion, nombre_entidad, entidad_id, valores_anteriores, valores_nuevos)
-       VALUES ($1, 'FINALIZAR_PROYECTO', 'proyectos', $2, $3::jsonb, $4::jsonb)`,
+       VALUES ($1, 'FINALIZAR_PROYECTO', 'proyectos', $2, $3::jsonb, $4::jsonb) RETURNING id`,
       [usuarioId, proyectoId, JSON.stringify({ estado: actual.rows[0].estado }),
         JSON.stringify({ estado: 'FINALIZADO', evidenciasRevisadas, recursosRevisados, revision })],
     );
+    if(notificar)await notificar(cliente,organizacionId,auditoria.rows[0].id);
     await cliente.query('COMMIT');
     return { tipo: 'OK' } as const;
   } catch (error) {

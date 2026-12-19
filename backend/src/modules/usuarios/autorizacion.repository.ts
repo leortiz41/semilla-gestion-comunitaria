@@ -3,7 +3,7 @@ import type { Pool } from 'pg';
 /** Recalcula roles y permisos efectivos contra el estado vigente de la organización. */
 export function consultarSesionAutorizada(pool: Pool, usuarioId: string, organizacionId: string) {
   return pool.query(
-      `SELECT
+      `SELECT u.version_credenciales,
          ARRAY(SELECT DISTINCT r.nombre FROM usuarios_roles ur
            JOIN roles r ON r.id=ur.rol_id AND r.activo
            WHERE ur.usuario_id=u.id ORDER BY r.nombre) AS roles,

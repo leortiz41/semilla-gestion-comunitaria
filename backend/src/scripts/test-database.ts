@@ -1,3 +1,4 @@
+import { consultarInformacionServidor } from '../config/database.repository.js';
 import 'dotenv/config';
 import { databasePool } from '../config/database.js';
 
@@ -6,10 +7,7 @@ async function main() {
     throw new Error('DATABASE_URL no está configurada.');
   }
 
-  const result = await databasePool.query<{
-    database_name: string;
-    current_time: Date;
-  }>('SELECT current_database() AS database_name, NOW() AS current_time');
+  const result = await consultarInformacionServidor(databasePool);
 
   console.log('Conexión PostgreSQL verificada correctamente.');
   console.log(`Base de datos: ${result.rows[0]?.database_name}`);

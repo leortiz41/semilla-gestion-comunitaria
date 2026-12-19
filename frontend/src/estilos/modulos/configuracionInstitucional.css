@@ -45,3 +45,12 @@
 .config-institucional__exito{background:#ecf6ec;color:#235a36}
 @media(max-width:850px){.config-institucional__layout{grid-template-columns:1fr}.config-institucional__menu{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.config-institucional__menu,.config-institucional__colores,.config-institucional__campos-dobles{grid-template-columns:1fr}.config-institucional__logo{flex-direction:column;align-items:flex-start}}
+
+.config-portada{display:grid;gap:.75rem;border:1px solid #d1ded6;border-radius:.75rem;padding:1rem;min-width:0;margin:1rem 0}
+.config-portada legend{font-weight:700;padding:0 .5rem}
+.config-portada__muestra{position:relative;aspect-ratio:2.4;overflow:hidden;border-radius:.5rem;background:linear-gradient(145deg,#e2f0e7,#fff5db)}
+.config-portada__muestra>:is(img,svg){position:absolute;width:100%;bottom:0;left:0}
+.config-portada__muestra>img{height:100%;object-fit:cover}
+.config-portada__muestra>img+strong{background:linear-gradient(105deg,rgba(251,252,245,.97),rgba(251,252,245,.89) 43%,rgba(251,252,245,.05))}
+.config-portada__muestra strong{display:block;position:absolute;inset:0;padding:7% 30% 0 5%;font:bold clamp(1rem,2.3vw,2rem) Georgia,serif;color:#0d4037}
+.config-portada button{justify-self:start}

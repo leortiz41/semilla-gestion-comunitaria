@@ -8,7 +8,7 @@ export class ErrorSolicitudPago extends Error {
 }
 type Actor={organizacionId:string;sub:string;roles:readonly string[]};
 export type NuevaSolicitudPago={proyectoId:string;destinatarioTipo:string;destinatarioId:string;concepto:string;monto:number};
-export async function crearSolicitudPago(pool:Pool,actor:Actor,datos:NuevaSolicitudPago) {
+export async function crearSolicitudPago(pool:Pool,actor:Actor,datos:NuevaSolicitudPago,notificarNueva?:(db:import('pg').PoolClient,org:string,solicitante:string,id:string)=>Promise<number>) {
  const db=await pool.connect();
  try{
   await db.query('BEGIN');
@@ -16,10 +16,11 @@ export async function crearSolicitudPago(pool:Pool,actor:Actor,datos:NuevaSolici
   if(!(await repo.consultarDestinatario(db,datos.destinatarioTipo,datos.destinatarioId,datos.proyectoId,actor.organizacionId)).rowCount)throw new ErrorSolicitudPago(409,'Beneficiario no disponible para el proyecto.');
   const id=await repo.insertarSolicitud(db,datos,actor.sub);
   await repo.auditarSolicitud(db,actor.sub,'SOLICITAR_PAGO',id,{proyectoId:datos.proyectoId,monto:datos.monto,destinatarioTipo:datos.destinatarioTipo});
+  if(notificarNueva)await notificarNueva(db,actor.organizacionId,actor.sub,id);
   await db.query('COMMIT');return {id};
  }catch(error){await db.query('ROLLBACK');throw error;}finally{db.release();}
 }
-export async function revisarSolicitudPago(pool:Pool,actor:Actor,id:string,estado:'APROBADA'|'RECHAZADA',motivo:string,notificar?:(correo:string)=>Promise<boolean>) {
+export async function revisarSolicitudPago(pool:Pool,actor:Actor,id:string,estado:'APROBADA'|'RECHAZADA',motivo:string,notificar?:(correo:string)=>Promise<boolean>,encolar?:(db:import('pg').PoolClient,organizacionId:string,usuarioId:string,solicitudId:string)=>Promise<number>,registrarInterna?:(db:import('pg').PoolClient,organizacionId:string,usuarioId:string,solicitudId:string,estado:'APROBADA'|'RECHAZADA')=>Promise<number>) {
  const db=await pool.connect();
  try{
   await db.query('BEGIN');
@@ -37,6 +38,8 @@ export async function revisarSolicitudPago(pool:Pool,actor:Actor,id:string,estad
   if(estado==='APROBADA'&&!presupuestoDisponible(solicitud.presupuesto,await repo.consultarCompromisos(db,solicitud.proyecto_id),solicitud.monto))throw new ErrorSolicitudPago(409,'El proyecto no tiene presupuesto suficiente para aprobar esta solicitud.');
   await repo.actualizarRevision(db,id,estado,actor.sub,motivo);
   await repo.auditarSolicitud(db,actor.sub,'REVISAR_SOLICITUD',id,{estado,motivo,autoRevision:solicitud.autor===actor.sub,rolAdministrador:actor.roles.includes('ADMINISTRADOR')});
+  if(solicitud.autor&&registrarInterna) await registrarInterna(db,actor.organizacionId,solicitud.autor,id,estado);
+  if(estado==='APROBADA'&&solicitud.autor&&encolar) await encolar(db,actor.organizacionId,solicitud.autor,id);
   let correo:string|null=null;
   if(estado==='APROBADA'&&solicitud.autor&&notificar) correo=await repo.consultarCorreoSolicitante(db,solicitud.autor,actor.organizacionId);
   await db.query('COMMIT');
