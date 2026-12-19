@@ -100,7 +100,7 @@ semilla-gestion-comunitaria/
 
 ## Estado funcional actual
 
-La versión de referencia de la semana 6 integra autenticación y permisos multi-tenant, Superadministración, Dashboard, zonas, comunidades, expedientes de familias, proveedores, pagos y contratos, planificación y seguimiento de proyectos, evidencias, donantes y configuración institucional. La integración se documenta en el PR #47; el ajuste visual posterior, en el PR #51. La verificación de cada flujo en producción se distingue de las pruebas efectuadas en desarrollo y CI.
+La plataforma integra autenticación y permisos multi-tenant, Superadministración, Dashboard, zonas, comunidades, expedientes de familias, proveedores, pagos y contratos, planificación y seguimiento de proyectos, evidencias, donantes y configuración institucional. También incorpora reportes, notificaciones internas y observabilidad. Las evidencias históricas se conservan en las bitácoras. La verificación de cada flujo en producción se distingue de las pruebas efectuadas en desarrollo y CI.
 
 ## Enfoque offline-first
 
@@ -119,3 +119,85 @@ Repositorio oficial del proyecto **Semilla - Gestión Comunitaria**.
 Token de propiedad del proyecto:
 
 `LEARN-CAP-4EC8DB14`
+
+## Instalación y ejecución local
+
+Requisitos: Git, Node.js compatible con las dependencias instaladas (se recomienda Node 24 LTS), npm y una base PostgreSQL de desarrollo independiente de producción.
+
+```bash
+git clone https://github.com/leortiz41/semilla-gestion-comunitaria.git
+cd semilla-gestion-comunitaria
+git switch develop
+cd backend
+npm ci
+cp .env.example .env
+```
+
+Configura las variables privadas y prepara la base aplicando las migraciones del directorio database en su orden documentado. No ejecutes migraciones sobre producción sin respaldo y revisión. Comprueba la conexión con `npm run db:test` y ejecuta `npm run dev`.
+
+En otra terminal, desde la raíz:
+
+```bash
+cd frontend
+npm ci
+cp .env.example .env
+npm run dev
+```
+
+Abre la dirección local indicada por Vite. Para obtener acceso utiliza el procedimiento de inicialización autorizado de la plataforma; no existen credenciales públicas de producción.
+
+## Variables de entorno (sin valores)
+
+Backend: `PORT`, `NODE_ENV`, `FRONTEND_URL`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `JWT_SECRET`, `JWT_EXPIRES_IN_MINUTES`, `REFRESH_TOKEN_EXPIRES_IN_DAYS`, `REFRESH_COOKIE_NAME`.
+
+Inicialización temporal: `SEMILLA_SECRETO_INICIALIZACION`, `SEMILLA_IDENTIFICADOR_ORGANIZACION_INICIALIZACION`. Retirar el secreto después del primer uso.
+
+Observabilidad opcional: `SENTRY_ENABLED`, `SENTRY_DSN`, `SENTRY_ENVIRONMENT`.
+
+Correo y recuperación opcionales: `NOTIFICACIONES_ENABLED`, `RESEND_API_KEY`, `RESEND_FROM`, `RECUPERACION_ENABLED`, `RECUPERACION_ORIGEN`.
+
+Telegram y notificaciones opcionales: `NOTIFICACIONES_OUTBOX_ENABLED`, `TELEGRAM_ENABLED`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`, `TELEGRAM_WORKER_ENABLED`, `TELEGRAM_WEBHOOK_SECRET`, `NOTIFICACIONES_INTERNAS_ENABLED`, `NOTIFICACIONES_VENCIMIENTOS_ENABLED`.
+
+Frontend: `VITE_API_URL`, `VITE_SENTRY_ENABLED`, `VITE_SENTRY_DSN`, `VITE_SENTRY_ENVIRONMENT`.
+
+Consultar los archivos .env.example y la configuración del almacenamiento R2 antes de activar integraciones. Nunca guardar secretos en Git ni en variables VITE_, que son públicas.
+
+## Publicación
+
+1. Preparar PostgreSQL en Neon, respaldar y aplicar migraciones revisadas.
+2. Configurar almacenamiento privado R2 y credenciales exclusivamente en backend.
+3. En Render, configurar el servicio desde backend, instalación y compilación con npm ci y npm run build, inicio con npm start y variables privadas. Verificar /api/health.
+4. En Vercel, seleccionar frontend como raíz, ejecutar npm run build y publicar dist; configurar VITE_API_URL hacia la API HTTPS.
+5. Configurar FRONTEND_URL con los orígenes autorizados. Validar sesión, permisos, evidencias y disponibilidad.
+6. Promover develop a main mediante PR con checks aprobados. Verificar despliegue antes de publicar una etiqueta de entrega.
+
+## Validación reproducible
+
+```bash
+cd backend
+npm ci
+npm run build
+npm run test:expedientes
+npm run arquitectura:auditar
+npm run arquitectura:gate:test
+npm run arquitectura:gate
+npm audit --audit-level=critical
+cd ../frontend
+npm ci
+npm test
+npm run build
+npm audit --audit-level=critical
+```
+
+Usar datos descartables y servicios de prueba. Los comandos no constituyen evidencia de ejecución hasta registrar sus resultados.
+
+## Índice de documentación técnica y de usuario
+
+- [Manual por rol](docs/manual.md)
+- [Arquitectura](docs/arquitectura.md)
+- [Modelo de datos](docs/modelo-datos.md)
+- [Decisiones arquitectónicas](docs/decisiones/README.md)
+- [Estrategia de pruebas](docs/pruebas.md)
+- [Seguridad](docs/seguridad.md)
+- [Operación y disponibilidad](docs/operacion.md)
+- [Bitácora semana 9](docs/bitacora/semana-9.md)
