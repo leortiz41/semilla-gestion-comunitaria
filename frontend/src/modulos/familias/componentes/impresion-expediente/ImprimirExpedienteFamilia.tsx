@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../../../infraestructura/autenticacion/clienteSesion';
 import {useState,Fragment} from 'react';
 import {flushSync} from 'react-dom';
 import BotonDocumento from '../../../../componentes/documentos/BotonDocumento';
@@ -16,7 +17,7 @@ export default function ImprimirExpedienteFamilia({token,familiaId,nombreFamilia
  const [datos,setDatos]=useState<DatosExpediente|null>(null);
  async function preparar(){
   const pedido=await cargarDatosExpediente(familiaId,async <T,>(ruta:string)=>{
-   const r=await fetch(API+'/familias'+ruta,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+   const r=await fetchConSesion(API+'/familias'+ruta,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
    if(!r.ok)throw Error('No fue posible consultar el expediente');
    return r.json() as Promise<T>;
   });

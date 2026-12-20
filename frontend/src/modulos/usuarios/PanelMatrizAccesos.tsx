@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../infraestructura/autenticacion/clienteSesion';
 import { useEffect, useMemo, useState } from 'react';
 import '../../estilos/modulos/matrizAccesos.css';
 
@@ -7,7 +8,7 @@ type Permiso={codigo:string;modulo:string;descripcion:string|null};
 type Rol={nombre:string;descripcion:string|null;activo:boolean;permisos:string[];permisosRestringidos:string[]};
 type Configuracion={cuentas:Cuenta[];permisos:Permiso[];roles:Rol[];yo:string};
 async function api<T>(token:string,ruta:string,opciones:RequestInit={}):Promise<T>{
- const r=await fetch(API+'/usuarios/administracion'+ruta,{...opciones,cache:'no-store',headers:{
+ const r=await fetchConSesion(API+'/usuarios/administracion'+ruta,{...opciones,cache:'no-store',headers:{
   Authorization:'Bearer '+token,'Content-Type':'application/json',...opciones.headers
  }});
  if(!r.ok){const e=await r.json().catch(()=>({})) as {message?:string};throw Error(e.message||'No se pudo completar la acción.');}

@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../infraestructura/autenticacion/clienteSesion';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 
 const API=import.meta.env.VITE_API_URL||'http://localhost:3000/api';
@@ -9,7 +10,7 @@ type Opciones={familias:Familia[];brigadas:Brigada[];proyectos:Proyecto[];cuenta
 type Datos={familiaId:string;brigadaId:string;cuentaId:string;proyectoId:string;nombreProyecto:string;fechaInicio:string;nivelRiesgo:string;numeroIntegrantes:number;numeroHabitaciones:number};
 const vacio:Datos={familiaId:'',brigadaId:'',cuentaId:'',proyectoId:'',nombreProyecto:'',fechaInicio:new Date().toISOString().slice(0,10),nivelRiesgo:'',numeroIntegrantes:1,numeroHabitaciones:0};
 async function api<T>(token:string,ruta:string,opciones:RequestInit={}):Promise<T>{
-  const r=await fetch(`${API}/familias/viviendas${ruta}`,{
+  const r=await fetchConSesion(`${API}/familias/viviendas${ruta}`,{
     ...opciones,headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json',...opciones.headers},cache:'no-store',
   });
   if(!r.ok){const error=await r.json().catch(()=>({})) as {message?:string};throw Error(error.message||'No se completó la operación.');}

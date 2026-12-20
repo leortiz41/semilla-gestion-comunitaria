@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../infraestructura/autenticacion/clienteSesion';
 import {confirmarDescarteFormulario} from '../../shared/componentes/modal-operativo/tecladoModal';
 import {SelectorTipoReferente,tiposReferente,type TipoReferente} from './componentes/referente-hogar/ReferenteHogar';
 import Boton from '../../shared/componentes/boton/Boton';
@@ -9,7 +10,7 @@ type Grado={id:string;nombre:string;nivel:string;organizacionId:string|null};
 type Formulario={telefono:string;estadoCivil:string;primerNombre:string;segundoNombre:string;primerApellido:string;segundoApellido:string;fechaNacimiento:string;ocupacion:string;parentescoId:string;esJefeHogar:boolean;asisteEscuela:string;gradoEstudioId:string};
 const nuevo:Formulario={telefono:'',estadoCivil:'',primerNombre:'',segundoNombre:'',primerApellido:'',segundoApellido:'',fechaNacimiento:'',ocupacion:'',parentescoId:'',esJefeHogar:false,asisteEscuela:'',gradoEstudioId:''};
 async function consultar<T>(token:string,ruta:string,opciones:RequestInit={}):Promise<T>{
-  const respuesta=await fetch(`${API}/familias${ruta}`,{
+  const respuesta=await fetchConSesion(`${API}/familias${ruta}`,{
     ...opciones,headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json',...opciones.headers},cache:'no-store',
   });
   if(!respuesta.ok){const fallo=await respuesta.json().catch(()=>({})) as {message?:string};throw Error(fallo.message||'No fue posible completar la operación.');}

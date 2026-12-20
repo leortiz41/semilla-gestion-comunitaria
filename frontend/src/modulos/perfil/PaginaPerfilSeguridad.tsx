@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../infraestructura/autenticacion/clienteSesion';
 import PreferenciasNotificaciones from './PreferenciasNotificaciones';
 import { useEffect,useState,type FormEvent,type ChangeEvent } from 'react';
 import type { UsuarioSesion } from '../../lib/api';
@@ -61,7 +62,7 @@ export default function PaginaPerfilSeguridad({
  const permisos=[...usuario.permisos].sort((a,b)=>a.localeCompare(b));
  useEffect(()=>{
   let activo=true;setCargando(true);
-  fetch(API+'/perfil',{headers:{Authorization:'Bearer '+token},cache:'no-store'})
+  fetchConSesion(API+'/perfil',{headers:{Authorization:'Bearer '+token},cache:'no-store'})
    .then(async r=>{if(!r.ok)throw Error('No se pudo consultar el perfil.');return r.json() as Promise<{perfil:Perfil}>;})
    .then(r=>{if(!activo)return;setPerfil(r.perfil);setNombre(r.perfil.nombreVisible||'');setFoto(r.perfil.foto);})
    .catch((e:Error)=>{if(activo)setErrorPerfil(e.message);})
@@ -79,7 +80,7 @@ export default function PaginaPerfilSeguridad({
   if(guardando||cargando)return;
   setGuardando(true);setErrorPerfil('');setMensajePerfil('');
   try{
-   const r=await fetch(API+'/perfil',{method:'PUT',headers:{
+   const r=await fetchConSesion(API+'/perfil',{method:'PUT',headers:{
     Authorization:'Bearer '+token,'Content-Type':'application/json',
    },body:JSON.stringify({nombreVisible:nombre.trim(),foto})});
    if(!r.ok){const body=await r.json().catch(()=>({})) as {message?:string};throw Error(body.message||'No se pudo guardar el perfil.');}

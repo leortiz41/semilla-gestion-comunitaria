@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../../../infraestructura/autenticacion/clienteSesion';
 import {useState} from 'react';
 import {flushSync} from 'react-dom';
 import BotonDocumento from '../../../../componentes/documentos/BotonDocumento';
@@ -17,7 +18,7 @@ export default function ImprimirFichaFamilia({token,familiaId,nombreFamilia,dato
  const [datos,setDatos]=useState<Awaited<ReturnType<typeof cargarFichaFamilia>>|null>(null);
  async function preparar(){
   const pedido=await cargarFichaFamilia(familiaId,formato.campos,async <T,>(ruta:string)=>{
-   const r=await fetch(API+'/familias'+ruta,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+   const r=await fetchConSesion(API+'/familias'+ruta,{headers:{Authorization:'Bearer '+token},cache:'no-store'});
    if(!r.ok)throw Error('No fue posible consultar la ficha');
    return r.json() as Promise<T>;
   });

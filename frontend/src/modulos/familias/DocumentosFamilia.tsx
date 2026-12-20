@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../infraestructura/autenticacion/clienteSesion';
 import {esFotoExpediente as esFoto,validarArchivoExpediente} from './archivosExpediente';
 import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState } from 'react';
@@ -17,7 +18,7 @@ export type Documento = {
   revisadoEn: string | null;
 };
 async function solicitar<T>(token: string, ruta: string, opciones: RequestInit = {}): Promise<T> {
-  const respuesta = await fetch(`${API}/familias${ruta}`, {
+  const respuesta = await fetchConSesion(`${API}/familias${ruta}`, {
     ...opciones,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...opciones.headers },
     cache: 'no-store',

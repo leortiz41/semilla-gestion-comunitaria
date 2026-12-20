@@ -13,7 +13,9 @@ Estas decisiones documentan el contexto, las alternativas, la opción elegida y 
 | [006](006-arquitectura-modular-por-capas.md) | Estándar normativo de capas y límites para backend Express y frontend React | Aceptada — adopción progresiva |
 | [007](007-trabajo-campo-sin-conexion.md) | PWA offline con bóveda cifrada y sincronización de borradores | Retirada — antecedente histórico |
 
-Última actualización del registro: 19 de diciembre de 2026.
+| [008](008-renovacion-transparente-sesion.md) | Renovación transparente de la sesión durante la operación | Aceptada — validación en navegador pendiente |
+
+Última actualización del registro: 20 de diciembre de 2026.
 
 Nota histórica: se conserva la numeración 005 de los dos ADR existentes para no romper enlaces.
 

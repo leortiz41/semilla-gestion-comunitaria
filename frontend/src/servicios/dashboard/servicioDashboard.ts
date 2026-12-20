@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../infraestructura/autenticacion/clienteSesion';
 const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 export interface ResumenDashboard {
@@ -12,7 +13,7 @@ interface RespuestaErrorApi {
 export async function obtenerResumenDashboard(
   tokenAcceso: string,
 ): Promise<ResumenDashboard> {
-  const respuesta = await fetch(`${URL_API}/dashboard/resumen`, {
+  const respuesta = await fetchConSesion(`${URL_API}/dashboard/resumen`, {
     method: 'GET',
     headers: {
       Authorization: `Bearer ${tokenAcceso}`,
@@ -62,7 +63,7 @@ export interface SeleccionDashboard {
 }
 
 export async function obtenerFiltrosDashboard(tokenAcceso: string): Promise<FiltrosDashboard> {
-  const respuesta = await fetch(`${URL_API}/dashboard/filtros`, {
+  const respuesta = await fetchConSesion(`${URL_API}/dashboard/filtros`, {
     headers: { Authorization: `Bearer ${tokenAcceso}` },
   });
   if (!respuesta.ok) throw new Error('No fue posible obtener las opciones de filtrado.');
@@ -76,7 +77,7 @@ export async function obtenerEstadisticasDashboard(tokenAcceso: string, filtros:
   if (filtros.area) parametros.set('area', filtros.area);
   if (filtros.meses) parametros.set('meses', filtros.meses);
   const consulta = parametros.toString();
-  const respuesta = await fetch(`${URL_API}/dashboard/estadisticas${consulta ? '?' + consulta : ''}`, {
+  const respuesta = await fetchConSesion(`${URL_API}/dashboard/estadisticas${consulta ? '?' + consulta : ''}`, {
     headers: { Authorization: `Bearer ${tokenAcceso}` },
   });
   if (!respuesta.ok) {
@@ -98,7 +99,7 @@ export interface PreferenciasDashboard {
   posiciones: PosicionWidget[];
 }
 export async function obtenerPreferenciasDashboard(token: string): Promise<PreferenciasDashboard | null> {
-  const respuesta = await fetch(`${URL_API}/dashboard/preferencias`, {
+  const respuesta = await fetchConSesion(`${URL_API}/dashboard/preferencias`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!respuesta.ok) throw new Error('No se pudieron recuperar las preferencias personales.');
@@ -106,7 +107,7 @@ export async function obtenerPreferenciasDashboard(token: string): Promise<Prefe
   return datos.configuracion;
 }
 export async function guardarPreferenciasDashboard(token: string, configuracion: PreferenciasDashboard): Promise<void> {
-  const respuesta = await fetch(`${URL_API}/dashboard/preferencias`, {
+  const respuesta = await fetchConSesion(`${URL_API}/dashboard/preferencias`, {
     method: 'PUT',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ configuracion }),

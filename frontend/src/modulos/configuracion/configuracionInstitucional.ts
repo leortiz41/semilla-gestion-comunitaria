@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../infraestructura/autenticacion/clienteSesion';
 export type ConfiguracionInstitucional={
  organizacionId:string;
  nombrePublico:string;
@@ -17,13 +18,13 @@ export type ConfiguracionInstitucional={
 };
 const API=import.meta.env.VITE_API_URL||'http://localhost:3000/api';
 export async function cargarConfiguracion(token:string):Promise<ConfiguracionInstitucional>{
- const r=await fetch(API+'/configuracion-institucional',{cache:'no-store',headers:{Authorization:'Bearer '+token}});
+ const r=await fetchConSesion(API+'/configuracion-institucional',{cache:'no-store',headers:{Authorization:'Bearer '+token}});
  if(!r.ok)throw Error('No fue posible consultar la configuración institucional.');
  const j=await r.json() as {configuracion:ConfiguracionInstitucional};
  return j.configuracion;
 }
 export async function guardarConfiguracion(token:string,configuracion:ConfiguracionInstitucional):Promise<ConfiguracionInstitucional>{
- const r=await fetch(API+'/configuracion-institucional',{
+ const r=await fetchConSesion(API+'/configuracion-institucional',{
   method:'PUT',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
   body:JSON.stringify(configuracion),
  });

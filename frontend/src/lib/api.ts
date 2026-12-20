@@ -1,3 +1,4 @@
+import { fetchConSesion, clienteSesion } from '../infraestructura/autenticacion/clienteSesion';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 export interface OrganizacionSesion {
@@ -78,7 +79,7 @@ async function parseError(response: Response): Promise<Error> {
 }
 
 async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${API_URL}${path}`, {
+  const response = await fetchConSesion(`${API_URL}${path}`, {
     ...init,
     credentials: 'include',
     headers: {
@@ -99,10 +100,10 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export function iniciarSesion(email: string, password: string): Promise<SesionResponse> {
-  return request<SesionResponse>('/auth/login', {
+  return clienteSesion.iniciar(() => request<SesionResponse>('/auth/login', {
     method: 'POST',
     body: JSON.stringify({ email, password }),
-  });
+  }));
 }
 
 export function solicitarRecuperacion(email:string):Promise<{message:string}> {
@@ -114,9 +115,7 @@ export function restablecerContrasena(token:string,contrasena:string):Promise<vo
 }
 
 export function renovarSesion(): Promise<SesionResponse> {
-  return request<SesionResponse>('/auth/refresh', {
-    method: 'POST',
-  });
+  return clienteSesion.renovar();
 }
 
 export function obtenerEstadoInicializacionSuperadministrador(): Promise<{ disponible: boolean }> {
@@ -323,13 +322,13 @@ export function cambiarContrasena(
       Authorization: `Bearer ${accessToken}`,
     },
     body: JSON.stringify({ contrasenaActual, contrasenaNueva }),
-  });
+  }).then(() => clienteSesion.invalidar());
 }
 
 export function cerrarSesion(): Promise<void> {
-  return request<void>('/auth/logout', {
+  return clienteSesion.cerrar(() => request<void>('/auth/logout', {
     method: 'POST',
-  });
+  }));
 }
 
 export interface VisionComunidad {
@@ -776,7 +775,7 @@ export async function listarFotosStudio(token:string,proyectoId:string,actividad
  return r.evidencias.filter(e=>['image/jpeg','image/png','image/webp'].includes(e.tipoMime)).map(({id,titulo,descripcion,creadoEn})=>({id,titulo,descripcion,creadoEn}));
 }
 export async function descargarFotoStudio(token:string,proyectoId:string,actividadId:string,avanceId:string,id:string,signal:AbortSignal){
- const r=await fetch(`${API_URL}${rutaFotos(proyectoId,actividadId,avanceId)}/${encodeURIComponent(id)}/imagen`,{headers:{Authorization:`Bearer ${token}`},signal,cache:'no-store'});
+ const r=await fetchConSesion(`${API_URL}${rutaFotos(proyectoId,actividadId,avanceId)}/${encodeURIComponent(id)}/imagen`,{headers:{Authorization:`Bearer ${token}`},signal,cache:'no-store'});
  if(!r.ok)throw Error('No se pudo consultar la fotografía autorizada.');
  const b=await r.blob();
  if(!['image/jpeg','image/png','image/webp'].includes(b.type)||!b.size||b.size>10*1024*1024)throw Error('Fotografía no válida o superior a 10 MB.');
@@ -807,7 +806,7 @@ export async function obtenerFotosAvance(token:string,proyectoId:string,activida
     const cache=fotosPrivadasCache.get(evidencia.id);
     if(cache)return {...evidencia,url:cache};
     try{
-      const respuesta=await fetch(`${API_URL}${ruta}/${encodeURIComponent(evidencia.id)}/imagen`,{
+      const respuesta=await fetchConSesion(`${API_URL}${ruta}/${encodeURIComponent(evidencia.id)}/imagen`,{
         headers:{Authorization:`Bearer ${token}`},cache:'no-store',
       });
       if(!respuesta.ok)throw Error('Fotografía no disponible');
@@ -833,7 +832,7 @@ export async function subirFotoAvance(
   const ruta=rutaFotos(proyectoId,actividadId,avanceId);
   let respuesta:Response;
   try{
-    respuesta=await fetch(`${API_URL}${ruta}/subir?titulo=${encodeURIComponent(foto.name.slice(0,180))}`,{
+    respuesta=await fetchConSesion(`${API_URL}${ruta}/subir?titulo=${encodeURIComponent(foto.name.slice(0,180))}`,{
       method:'POST',
       headers:{Authorization:`Bearer ${token}`,'Content-Type':foto.type},
       body:foto,
