@@ -1,5 +1,3 @@
-import { puedePrepararTrabajoOffline } from './infraestructura/offline/borradores';
-import { bloquearAccesoOffline } from './infraestructura/offline/boveda';
 import BuscadorGlobal from './componentes/estructura/buscador-global/BuscadorGlobal';
 import type {OpcionBusqueda} from './componentes/estructura/buscador-global/busquedaGlobal';
 import {opcionesVisibles} from './tipos/opcionesNavegacion';
@@ -7,7 +5,6 @@ import {SesionReportes} from './modulos/reportes/SesionReportes';
 import {IdentidadDocumentalProvider} from './contextos/IdentidadDocumental';
 import NotificacionesProvider from './contextos/NotificacionesProvider';
 import { FormEvent, lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { WifiOff } from 'lucide-react';
 import logoSemilla from './assets/logo-semilla-app.webp';
 import BarraLateral from './componentes/estructura/BarraLateral';
 import EncabezadoAdministrativo from './componentes/estructura/EncabezadoAdministrativo';
@@ -17,7 +14,6 @@ import type { SeccionAdministrativa, SubseccionComunidades } from './tipos/naveg
 import {
   cambiarContrasena,
   cerrarSesion,
-  ErrorApi,
   iniciarSesion,
   renovarSesion,
   obtenerEstadoInicializacionSuperadministrador,
@@ -25,7 +21,6 @@ import {
   type UsuarioSesion,
 } from './lib/api';
 
-const PaginaTrabajoOffline = lazy(() => import('./modulos/offline/PaginaTrabajoOffline'));
 const RecuperarContrasena = lazy(() => import('./modulos/autenticacion/recuperacion/RecuperarContrasena'));
 const CentroPersonalNotificaciones = lazy(() => import('./modulos/notificaciones/CentroPersonalNotificaciones'));
 const PaginaReportes = lazy(() => import('./modulos/reportes/PaginaReportes'));
@@ -115,7 +110,6 @@ function rutaPermitida(usuario: UsuarioSesion): SeccionAdministrativa {
 }
 
 function App() {
-  const [mostrarOffline, setMostrarOffline] = useState(false);
   const [tokenRecuperacion,setTokenRecuperacion]=useState(()=>window.location.pathname.replace(/\/+$/,'')==='/login'?new URLSearchParams(window.location.hash.slice(1)).get('recuperacion'):null);
   const recuperacionActiva=useRef(tokenRecuperacion!==null);
   const [vista, setVista] = useState<Vista>(() => tokenRecuperacion!==null?'recuperacion':window.location.pathname.replace(/\/+$/, '') === '/inicio' ? 'inicio' : 'login');
@@ -175,9 +169,8 @@ function App() {
         setSubseccionComunidades('listado');
         setMostrarCambioClave(sesion.usuario.debeCambiarContrasena);
       })
-      .catch((err) => {
-        // Una negativa explícita bloquea el acceso local; un fallo de red no.
-        if (activo && err instanceof ErrorApi && [401, 403].includes(err.status)) void bloquearAccesoOffline().catch(() => {});
+      .catch(() => {
+        // No tener cookie activa al abrir la app es un estado normal.
       });
 
     return () => {
@@ -255,7 +248,6 @@ function App() {
       setUsuario(sesion.usuario);
       setMensaje('La sesión se renovó correctamente.');
     } catch (err) {
-      if (err instanceof ErrorApi && [401, 403].includes(err.status)) await bloquearAccesoOffline().catch(() => {});
       setAccessToken(null);
       setUsuario(null);
       setVista('login');
@@ -271,7 +263,6 @@ function App() {
     setMensaje(null);
 
     try {
-      await bloquearAccesoOffline().catch(() => { /* IndexedDB puede estar deshabilitado. */ });
       await cerrarSesion();
     } finally {
       setAccessToken(null);
@@ -316,7 +307,6 @@ function App() {
 
     try {
       await cambiarContrasena(accessToken, contrasenaActual, contrasenaNueva);
-      await bloquearAccesoOffline().catch(() => {});
       setAccessToken(null);
       setUsuario(null);
       setContrasenaActual('');
@@ -476,8 +466,6 @@ function App() {
     }
   }
 
-  if (mostrarOffline) return <Suspense fallback={<CargandoModulo />}><PaginaTrabajoOffline usuario={usuario} token={accessToken} alVolver={() => setMostrarOffline(false)} /></Suspense>;
-
   return (
     <main className={`page-shell${vista === 'inicio' ? ' page-shell--inicio' : ''}`}
       style={configuracion&&vista==='sesion'?{
@@ -591,11 +579,6 @@ function App() {
               Configurar la cuenta inicial de plataforma
             </button>}
 
-            {!esRutaSuperadministracion() && <button className="auth-offline-link" type="button" disabled={procesando} onClick={() => setMostrarOffline(true)}>
-              <WifiOff size={17} aria-hidden="true" />
-              <span>Abrir trabajo de campo sin conexión</span>
-            </button>}
-
             <p className="form-help">
               Recuerda mantener tu información de inicio de sesión segura.
               {' '}<a href="/ayuda/index.html#acceso" target="_blank" rel="noopener noreferrer">¿Necesitas ayuda para ingresar?</a>
@@ -680,7 +663,6 @@ function App() {
                   {configuracion.logo&&<img src={configuracion.logo} alt="Logotipo de la organización"/>}
                 </div>
               )}
-              {seccionVisible === 'proyectos' && puedePrepararTrabajoOffline(usuario) && <div className="notice"><button type="button" className="secondary-button" onClick={() => setMostrarOffline(true)}>Trabajo de campo sin conexión</button></div>}
               <Suspense fallback={<CargandoModulo />}>
                 {renderizarSeccionAdministrativa()}
               </Suspense>
@@ -709,4 +691,3 @@ function App() {
 }
 
 export default App;
-

@@ -162,4 +162,4 @@ El MVP será exitoso cuando un usuario autorizado pueda iniciar sesión, registr
 
 ## Evolución posterior al MVP
 
-- [Propuesta de experiencia offline-first integrada](propuestas/experiencia-offline-integrada.md): reutilizar los módulos habituales, cifrado local y sincronización segura, con implementación aplazada. El piloto actual se mantiene sin cambios.
+- [Propuesta de experiencia offline-first integrada](propuestas/experiencia-offline-integrada.md): reutilizar los módulos habituales, cifrado local y sincronización segura, con implementación aplazada. El piloto experimental se retira del producto; se conserva su aprendizaje como antecedente.

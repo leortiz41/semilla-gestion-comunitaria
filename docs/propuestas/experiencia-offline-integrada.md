@@ -6,7 +6,7 @@
 
 ## Motivación
 
-El personal de Campo del Ministerio Sal y Luz visita comunidades con conectividad intermitente. El piloto de jornada offline permite preparar actividades asignadas y registrar borradores en una pantalla independiente. En la validación de escritorio se comprobó la preparación de una jornada, la detección de desconexión y el acceso a las actividades guardadas. La sincronización de extremo a extremo y la validación en teléfonos aún están pendientes.
+El personal de Campo del Ministerio Sal y Luz visita comunidades con conectividad intermitente. El piloto de jornada offline permitía preparar actividades asignadas y registrar borradores en una pantalla independiente. En la validación de escritorio se comprobó la preparación de una jornada, la detección de desconexión y el acceso a las actividades guardadas. La sincronización de extremo a extremo y la validación en teléfonos no se completaron. El piloto fue retirado de develop para evitar duplicar interfaces; se mantiene la PWA instalable con aviso de desconexión.
 
 La orientación futura es utilizar la aplicación habitual tanto con conexión como sin ella. No se pretende duplicar formularios, navegación ni lógica de cada módulo.
 
@@ -43,13 +43,13 @@ flowchart TD
 
 La infraestructura compartida propuesta debe gestionar conectividad, almacenamiento cifrado, cola, estados y reintentos sin introducir dependencias directas entre dominios. Cada módulo define explícitamente sus datos descargables y operaciones permitidas. El backend conserva la autoridad sobre reglas, permisos, aislamiento multitenant, validaciones y auditoría.
 
-Se procurará reutilizar el Service Worker, la bóveda cifrada IndexedDB, el modelo de borradores y las claves de idempotencia del piloto. No se cachearán indiscriminadamente respuestas privadas ni se persistirán credenciales. El mecanismo de sesión local debe ser explícito y limitado; no equivale a iniciar sesión en el servidor sin conexión.
+Se evaluarán los antecedentes del Service Worker, la bóveda cifrada IndexedDB, el modelo de borradores y las claves de idempotencia del piloto retirado, disponibles en el historial de Git. No se cachearán indiscriminadamente respuestas privadas ni se persistirán credenciales. El mecanismo de sesión local debe ser explícito y limitado; no equivale a iniciar sesión en el servidor sin conexión.
 
 ## Hoja de ruta propuesta
 
 | Fase | Alcance futuro | Criterio principal de aceptación |
 |---|---|---|
-| 0 | Validación y cierre técnico del piloto existente | Borrador persistente, sincronización sin duplicados y prueba Android/iPhone |
+| 0 | Revisión del antecedente técnico y diseño integrado | Diseño revisado, riesgos y pruebas de aceptación definidos |
 | 1 | Infraestructura transversal e integración en Proyectos | Formulario habitual de nuevo avance permite guardar localmente y sincronizar sin duplicar interfaz |
 | 2 | Fotografías y evidencias | Captura/selección offline, límites de almacenamiento, cifrado, carga idempotente y verificación de autorización |
 | 3 | Familias e integrantes | Consulta y captura autorizadas, minimización de datos sensibles, prevención de duplicados y dependencias entre registros |
@@ -84,4 +84,4 @@ Se mantendrán el ADR 006 (monolito modular por capas), el Quality Gate sin exce
 
 ## Estado actual y decisión de aplazamiento
 
-No se cambia el piloto ni la aplicación actual al registrar esta propuesta. El [ADR 007](../decisiones/007-trabajo-campo-sin-conexion.md) sigue vigente para el piloto acotado; este documento no lo sustituye. La [guía actual](../trabajo-sin-conexion.md) describe lo disponible hoy y las pruebas pendientes. Ninguna fase futura debe presentarse como funcionalidad ya implementada.
+El piloto se retira del código activo. El [ADR 007](../decisiones/007-trabajo-campo-sin-conexion.md) y la [guía histórica](../trabajo-sin-conexion.md) conservan la experiencia anterior; no describen capacidades actuales. La aplicación conserva instalación PWA y aviso de desconexión. Ninguna fase futura debe presentarse como funcionalidad ya implementada.

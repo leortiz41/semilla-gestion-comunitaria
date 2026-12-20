@@ -1,6 +1,8 @@
 # ADR 007 — Trabajo de campo sin conexión y sincronización segura
 
-**Fecha:** 19/12/2026. **Estado:** Aceptada para el piloto; aceptación funcional en dispositivos pendiente.
+**Fecha:** 19/12/2026. **Estado:** Retirada del producto (piloto histórico).
+
+**Nota de retiro:** el piloto se retira de la aplicación en `develop`. Este ADR conserva la decisión experimental como antecedente, no como arquitectura vigente. La [propuesta integrada](../propuestas/experiencia-offline-integrada.md) requiere una decisión nueva antes de implementarse.
 
 ## Contexto
 

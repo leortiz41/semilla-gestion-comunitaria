@@ -5,41 +5,36 @@ import { runInNewContext } from 'node:vm';
 
 const dist = new URL('../dist/', import.meta.url);
 const source = await readFile(new URL('sw.js', dist), 'utf8');
-const build = JSON.parse(source.match(/^const BUILD = (\{.+\});$/m)[1]);
 
-test('PWA: versión de compilación y todos los recursos locales existen', async () => {
-  assert.match(build.version, /^[a-f0-9]{24}$/);
-  assert.ok(build.assets.some(x => x.endsWith('.js')));
-  assert.ok(build.assets.some(x => x.endsWith('.css')));
-  for (const path of build.assets) {
-    assert.match(path, /^\/(assets\/[^?]+|icons\/[^?]+|manifest\.webmanifest)$/);
-    await access(new URL(path.slice(1),dist));
-  }
-  await access(new URL('index.html',dist));
+test('PWA instalable: conserva manifest y página de desconexión', async () => {
+  const manifest = JSON.parse(await readFile(new URL('manifest.webmanifest', dist), 'utf8'));
+  assert.ok(manifest.start_url);
+  assert.ok(manifest.icons.length > 0);
+  await access(new URL('offline.html', dist));
 });
 
-test('PWA: precache público y navegación offline; no intercepta API, credenciales ni rutas ajenas', async () => {
+test('PWA: solo precache de aviso público, retiro de cachés antiguos y API sin interceptar', async () => {
   const eventos = {};
-  const almacen = new Map();
-  const cache = { addAll: async requests => { for (const r of requests) { assert.equal(r.credentials,'omit'); almacen.set(r.url, r.url); } }, match: async url => almacen.get(url) };
-  const caches = { open:async()=>cache, keys:async()=>[] };
-  const self = { location:{origin:'https://semilla.test'}, clients:{claim:async()=>{}}, addEventListener:(name,cb)=>eventos[name]=cb };
-  runInNewContext(source,{self,caches,URL,Request:class {constructor(url,opts){this.url=url;Object.assign(this,opts)}},Response:{error:()=>null},fetch:async()=>{throw Error('offline')}});
+  const recursos = new Map();
+  const eliminados = [];
+  const cache = { add: async r => { assert.equal(r.credentials, 'omit'); recursos.set(r.url, r.url); }, match: async url => recursos.get(url) };
+  const caches = { open: async () => cache, keys: async () => ['semilla-offline-v1', 'semilla-offline-piloto-anterior', 'semilla-offline-online-v3', 'otra-app'], delete: async key => eliminados.push(key) };
+  const self = { location: { origin: 'https://semilla.test' }, addEventListener: (name, cb) => eventos[name] = cb };
+  runInNewContext(source, { self, caches, URL, Request: class { constructor(url, opts) { this.url = url; Object.assign(this, opts); } }, Response: { error: () => null }, fetch: async () => { throw Error('offline'); } });
   let espera;
-  eventos.install({waitUntil:p=>espera=p}); await espera;
-  assert.equal(almacen.get('/index.html'),'/index.html');
-  assert.equal(almacen.size,build.assets.length+2);
-  function solicitud(path,{method='GET',mode='navigate',authorization=false}={}) {
+  eventos.install({ waitUntil: p => espera = p }); await espera;
+  assert.deepEqual([...recursos.keys()], ['/offline.html']);
+  eventos.activate({ waitUntil: p => espera = p }); await espera;
+  assert.deepEqual(eliminados, ['semilla-offline-v1', 'semilla-offline-piloto-anterior']);
+  function solicitar(path, { method = 'GET', mode = 'navigate', authorization = false } = {}) {
     let respuesta;
-    eventos.fetch({request:{method,mode,url:new URL(path,'https://semilla.test').href,headers:{has:()=>authorization}},respondWith:p=>respuesta=p});
+    eventos.fetch({ request: { method, mode, url: new URL(path, 'https://semilla.test').href, headers: { has: () => authorization } }, respondWith: p => respuesta = p });
     return respuesta;
   }
-  assert.equal(await solicitud('/proyectos'),'/index.html');
-  assert.equal(await solicitud(build.assets.find(x=>x.endsWith('.js')),{mode:'cors'}),build.assets.find(x=>x.endsWith('.js')));
-  assert.equal(solicitud('/api/proyectos'),undefined);
-  assert.equal(solicitud('/proyectos',{authorization:true}),undefined);
-  assert.equal(solicitud('/proyectos',{method:'POST'}),undefined);
-  assert.equal(solicitud('https://otro.test/proyectos'),undefined);
-  assert.equal(solicitud('/privado.jpg',{mode:'cors'}),undefined);
-  assert.equal(solicitud('/inexistente'),undefined);
+  assert.equal(await solicitar('/proyectos'), '/offline.html');
+  assert.equal(solicitar('/api/proyectos'), undefined);
+  assert.equal(solicitar('/proyectos', { authorization: true }), undefined);
+  assert.equal(solicitar('/proyectos', { method: 'POST' }), undefined);
+  assert.equal(solicitar('/assets/index.js', { mode: 'cors' }), undefined);
+  assert.equal(solicitar('https://otro.test/proyectos'), undefined);
 });

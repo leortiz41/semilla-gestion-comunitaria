@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build && node tools/pwa/generar-worker.mjs && npm run test:build",
+    "build": "tsc -b && vite build && npm run test:build",
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:build": "node --test tests-build/*.test.mjs"

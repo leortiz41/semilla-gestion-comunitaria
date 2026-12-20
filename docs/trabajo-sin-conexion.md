@@ -1,4 +1,6 @@
-# SEMILLA — Trabajo de campo sin conexión (piloto)
+# SEMILLA — Trabajo de campo sin conexión (piloto retirado)
+
+> **Registro histórico, no manual vigente.** Se retiró la pantalla, la captura y la sincronización locales del piloto. SEMILLA conserva su PWA instalable y el aviso de pérdida de conexión; las operaciones requieren Internet. No se borran automáticamente los datos cifrados que un dispositivo pudiera conservar. La guía siguiente documenta la experiencia anterior, no una funcionalidad disponible.
 
 Decisión arquitectónica: [ADR 007 — Trabajo de campo sin conexión](decisiones/007-trabajo-campo-sin-conexion.md).
 
@@ -85,4 +87,4 @@ piloto.
 
 ## Evolución futura (no implementada)
 
-La [propuesta de PWA integrada en los módulos habituales](propuestas/experiencia-offline-integrada.md) documenta la siguiente etapa acordada: una sola interfaz, formularios reutilizados y sincronización transversal. Su implementación queda aplazada; las instrucciones y límites del piloto de esta guía siguen vigentes.
+La [propuesta de PWA integrada en los módulos habituales](propuestas/experiencia-offline-integrada.md) documenta la siguiente etapa acordada: una sola interfaz, formularios reutilizados y sincronización transversal. Su implementación queda aplazada. La experiencia anterior queda archivada como antecedente; no está disponible en la versión actual de develop.

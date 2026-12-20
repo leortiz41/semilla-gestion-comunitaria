@@ -11,7 +11,7 @@ Estas decisiones documentan el contexto, las alternativas, la opción elegida y 
 | [005](005-modularizacion-proyectos.md) | Separación multicapa de Proyectos, con repositorios y preservación de contratos | En desarrollo, aceptación funcional pendiente |
 | [005 — Donantes](005-modularizacion-donantes.md) | Modularización incremental de Donantes y brigadas | En implementación |
 | [006](006-arquitectura-modular-por-capas.md) | Estándar normativo de capas y límites para backend Express y frontend React | Aceptada — adopción progresiva |
-| [007](007-trabajo-campo-sin-conexion.md) | PWA offline con bóveda cifrada y sincronización de borradores | Aceptada para piloto; validación funcional pendiente |
+| [007](007-trabajo-campo-sin-conexion.md) | PWA offline con bóveda cifrada y sincronización de borradores | Retirada — antecedente histórico |
 
 Última actualización del registro: 19 de diciembre de 2026.
 
