@@ -349,12 +349,11 @@ function PaginaProyectos({
         <>
           {!proyectoSeleccionado && <>
           {puedeGestionar && formulario && (
-            <ModalOperativo titulo={proyecto?'Editar proyecto':'Nuevo proyecto'} ocupado={guardando} onCerrar={()=>{setFormulario(null);setError('');}}><form key={proyecto?.id ?? 'nuevo'} className="roles-panel__tarjeta" onSubmit={guardar}>{error&&<p role="alert">{error}</p>}
-              <fieldset disabled={guardando}>
-                <legend>{proyecto ? 'Editar proyecto' : 'Nuevo proyecto'}</legend>
-                <div className="donantes-campos">
-                  {proyecto ? <p>Comunidad: {proyecto.comunidad}</p> : (
-                    <label>Comunidad
+            <ModalOperativo titulo={proyecto?'Editar proyecto':'Nuevo proyecto'} ocupado={guardando} onCerrar={()=>{setFormulario(null);setError('');}}><form key={proyecto?.id ?? 'nuevo'} className="proyecto-formulario" onSubmit={guardar}>{error&&<p role="alert">{error}</p>}
+              <fieldset className="proyecto-formulario__grupo" disabled={guardando}>
+                <div className="proyecto-formulario__campos">
+                  {proyecto ? <div className="proyecto-formulario__ancho-completo proyecto-formulario__comunidad-lectura"><span>Comunidad</span><p>{proyecto.comunidad}</p></div> : (
+                    <label className="proyecto-formulario__ancho-completo">Comunidad
                       <select name="comunidadId" required defaultValue="">
                         <option value="">Seleccioná una comunidad</option>
                         {datos.comunidades.map((c) => <option key={c.id} value={c.id}>{c.nombre} · {c.municipio}</option>)}
@@ -388,9 +387,9 @@ function PaginaProyectos({
                   </label>
                   <label>Fecha de inicio<input name="fechaInicio" type="date" required defaultValue={proyecto?.fechaInicio} /></label>
                   <label>Fecha de fin<input name="fechaFin" type="date" defaultValue={proyecto?.fechaFin ?? ''} /></label>
-                  <label>Descripción<textarea name="descripcion" maxLength={3000} defaultValue={proyecto?.descripcion ?? ''} /></label>
+                  <label className="proyecto-formulario__ancho-completo">Descripción<textarea name="descripcion" maxLength={3000} defaultValue={proyecto?.descripcion ?? ''} /></label>
                 </div>
-                <fieldset>
+                <fieldset className="proyecto-formulario__donantes">
                   <legend>Donantes vinculados directamente</legend>
                   <p>Seleccioná las organizaciones o iglesias que apoyan el proyecto. El acceso al portal se administra en Usuarios.</p>
                   {datos.donantes.filter((d) => d.activo || proyecto?.donanteIds.includes(d.id)).map((d) => (
@@ -404,8 +403,10 @@ function PaginaProyectos({
                   {!datos.donantes.some((d) => d.activo || proyecto?.donanteIds.includes(d.id)) &&
                     <p>Registrá una ficha activa en Donantes para vincularla.</p>}
                 </fieldset>
-                <Boton variante="primario" type="submit">{guardando ? 'Guardando…' : 'Guardar proyecto'}</Boton>{' '}
-                <Boton variante="secundario" className="brigadas-accion" type="button" onClick={e=>solicitarCierreModal(e.currentTarget.closest('dialog'))}>Cancelar</Boton>
+                <div className="proyecto-formulario__acciones">
+                  <Boton variante="secundario" type="button" onClick={e=>solicitarCierreModal(e.currentTarget.closest('dialog'))}>Cancelar</Boton>
+                  <Boton variante="primario" type="submit">{guardando ? 'Guardando…' : 'Guardar proyecto'}</Boton>
+                </div>
               </fieldset>
             </form></ModalOperativo>
           )}

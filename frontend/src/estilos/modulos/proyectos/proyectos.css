@@ -98,3 +98,92 @@ button.proyectos-accion:disabled{opacity:.5;cursor:not-allowed}
 .proyectos-tabla__vacio{margin:0;padding:1rem;color:#59725e}
 .pagos-dialogo__contenido>.roles-panel__tarjeta{margin:0;border:0;box-shadow:none;padding:0}
 @media(max-width:600px){.proyectos-explorador .proyectos-nav,.proyectos-espacio .proyectos-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.proyectos-tabla{padding:.65rem}}
+
+/* Alta y edición: el selector de comunidades nunca invade el espacio vecino.
+   El modal vive en un portal, por eso estos estilos se acotan al formulario. */
+.proyecto-formulario { min-width: 0; }
+.proyecto-formulario__grupo {
+  display: grid;
+  gap: 1.15rem;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+.proyecto-formulario__campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: .95rem 1rem;
+  min-width: 0;
+}
+.proyecto-formulario__campos > label,
+.proyecto-formulario__comunidad-lectura {
+  display: grid;
+  gap: .4rem;
+  min-width: 0;
+  font-weight: 600;
+  color: #315d39;
+  overflow-wrap: anywhere;
+}
+.proyecto-formulario__campos > label > :is(input, select, textarea) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: .7rem .8rem;
+  border: 1px solid #c8d6c6;
+  border-radius: .6rem;
+  background: #fff;
+  color: #253e2c;
+  font: inherit;
+  font-weight: 400;
+}
+.proyecto-formulario__campos > label > textarea { min-height: 90px; resize: vertical; }
+.proyecto-formulario__campos > label > small {
+  color: #596e5d;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.proyecto-formulario__ancho-completo { grid-column: 1 / -1; }
+.proyecto-formulario__comunidad-lectura p {
+  margin: 0;
+  padding: .7rem .8rem;
+  border: 1px solid #d8e6d5;
+  border-radius: .6rem;
+  background: #f4f8f2;
+  font-weight: 400;
+}
+.proyecto-formulario__donantes {
+  display: grid;
+  gap: .6rem;
+  min-width: 0;
+  margin: 0;
+  padding: .75rem 1rem;
+  border: 1px solid #d8e6d5;
+  border-radius: .65rem;
+}
+.proyecto-formulario__donantes legend { padding: 0 .35rem; color: #315d39; font-weight: 600; }
+.proyecto-formulario__donantes p { margin: 0; color: #596e5d; line-height: 1.5; overflow-wrap: anywhere; }
+.proyecto-formulario__donantes label {
+  display: flex;
+  align-items: flex-start;
+  gap: .5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.proyecto-formulario__donantes input[type="checkbox"] { flex: 0 0 auto; margin-top: .25em; accent-color: #28734c; }
+.proyecto-formulario__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .65rem;
+  padding-top: .85rem;
+  border-top: 1px solid #dce9d9;
+}
+@media (max-width: 640px) {
+  .proyecto-formulario__campos { grid-template-columns: minmax(0, 1fr); }
+  .proyecto-formulario__acciones > button { flex: 1 1 auto; }
+}
