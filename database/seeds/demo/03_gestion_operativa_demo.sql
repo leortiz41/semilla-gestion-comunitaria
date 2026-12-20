@@ -43,7 +43,7 @@ BEGIN
   END IF;
   -- Serializar los tres scripts por tenant; no bloquear otros tenants.
   PERFORM pg_advisory_xact_lock(hashtextextended('semilla-demo-v1:'||v_org::text,0));
-  v_marca := md5(v_org::text || ':semilla-demo-v1:marca-03')::uuid;
+  v_marca := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:marca-03') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
   IF EXISTS (SELECT 1 FROM bitacora_auditoria WHERE id=v_marca) THEN
     IF NOT EXISTS (SELECT 1 FROM bitacora_auditoria WHERE id=v_marca
       AND accion='SEED_DEMO_SQL_03' AND entidad_id=v_org AND nombre_entidad='semilla_demo_seed') THEN
@@ -53,28 +53,28 @@ BEGIN
     RETURN;
   END IF;
 
-  IF NOT EXISTS (SELECT 1 FROM bitacora_auditoria WHERE id=md5(v_org::text || ':semilla-demo-v1:marca-02')::uuid
+  IF NOT EXISTS (SELECT 1 FROM bitacora_auditoria WHERE id=overlay(overlay(md5(v_org::text || ':semilla-demo-v1:marca-02') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid
     AND accion='SEED_DEMO_SQL_02' AND entidad_id=v_org AND nombre_entidad='semilla_demo_seed') THEN
     RAISE EXCEPTION 'Ejecuta primero el script 02.';
   END IF;
-  c_norte := md5(v_org::text || ':semilla-demo-v1:c_norte')::uuid;
-  c_sur := md5(v_org::text || ':semilla-demo-v1:c_sur')::uuid;
-  p_1 := md5(v_org::text || ':semilla-demo-v1:p_1')::uuid;
-  p_2 := md5(v_org::text || ':semilla-demo-v1:p_2')::uuid;
-  a_11 := md5(v_org::text || ':semilla-demo-v1:a_11')::uuid;
-  a_21 := md5(v_org::text || ':semilla-demo-v1:a_21')::uuid;
-  pr_1 := md5(v_org::text || ':semilla-demo-v1:pr_1')::uuid;
-  pr_2 := md5(v_org::text || ':semilla-demo-v1:pr_2')::uuid;
-  pc_1 := md5(v_org::text || ':semilla-demo-v1:pc_1')::uuid;
-  pc_2 := md5(v_org::text || ':semilla-demo-v1:pc_2')::uuid;
-  pe_1 := md5(v_org::text || ':semilla-demo-v1:pe_1')::uuid;
-  pe_2 := md5(v_org::text || ':semilla-demo-v1:pe_2')::uuid;
-  sp_1 := md5(v_org::text || ':semilla-demo-v1:sp_1')::uuid;
-  sp_2 := md5(v_org::text || ':semilla-demo-v1:sp_2')::uuid;
-  sp_3 := md5(v_org::text || ':semilla-demo-v1:sp_3')::uuid;
-  sp_4 := md5(v_org::text || ':semilla-demo-v1:sp_4')::uuid;
-  av_1 := md5(v_org::text || ':semilla-demo-v1:av_1')::uuid;
-  av_2 := md5(v_org::text || ':semilla-demo-v1:av_2')::uuid;
+  c_norte := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:c_norte') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  c_sur := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:c_sur') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  p_1 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:p_1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  p_2 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:p_2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  a_11 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:a_11') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  a_21 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:a_21') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  pr_1 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:pr_1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  pr_2 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:pr_2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  pc_1 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:pc_1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  pc_2 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:pc_2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  pe_1 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:pe_1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  pe_2 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:pe_2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  sp_1 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:sp_1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  sp_2 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:sp_2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  sp_3 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:sp_3') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  sp_4 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:sp_4') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  av_1 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:av_1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  av_2 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:av_2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
 
   IF (SELECT count(*) FROM proyectos p JOIN comunidades c ON c.id=p.comunidad_id
       WHERE c.organizacion_id=v_org AND c.activo AND p.estado IN ('PLANIFICADO','EN_EJECUCION')
@@ -120,8 +120,8 @@ BEGIN
 
   -- Borradores: se adjuntan fotografías auténticamente de prueba desde la aplicación.
   INSERT INTO avances_proyecto(id,proyecto_id,actividad_id,responsable_usuario_id,fecha_avance,comentarios,cantidad_reportada,observaciones,estado_revision,clave_idempotencia) VALUES
-    (av_1,p_1,a_11,v_actor,CURRENT_DATE,'DEMO | Evaluación simulada de una vivienda',1,'Borrador ficticio. Adjuntar evidencia de prueba antes de enviar.','BORRADOR',md5(v_org::text||':semilla-demo-v1:idem-av1')::uuid),
-    (av_2,p_2,a_21,v_actor,CURRENT_DATE,'DEMO | Diagnóstico simulado del aula',1,'Borrador ficticio. Adjuntar evidencia de prueba antes de enviar.','BORRADOR',md5(v_org::text||':semilla-demo-v1:idem-av2')::uuid);
+    (av_1,p_1,a_11,v_actor,CURRENT_DATE,'DEMO | Evaluación simulada de una vivienda',1,'Borrador ficticio. Adjuntar evidencia de prueba antes de enviar.','BORRADOR',overlay(overlay(md5(v_org::text||':semilla-demo-v1:idem-av1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid),
+    (av_2,p_2,a_21,v_actor,CURRENT_DATE,'DEMO | Diagnóstico simulado del aula',1,'Borrador ficticio. Adjuntar evidencia de prueba antes de enviar.','BORRADOR',overlay(overlay(md5(v_org::text||':semilla-demo-v1:idem-av2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid);
 
   -- No aprobar por SQL. La aprobación por UI prueba presupuesto, permisos, auditoría y Telegram.
   INSERT INTO solicitudes_pago(id,proyecto_id,proveedor_id,personal_contratado_id,concepto,valor_solicitado,solicitado_por_usuario_id,observaciones) VALUES

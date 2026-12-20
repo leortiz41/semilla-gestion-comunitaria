@@ -35,7 +35,7 @@ BEGIN
   END IF;
   -- Serializar los tres scripts por tenant; no bloquear otros tenants.
   PERFORM pg_advisory_xact_lock(hashtextextended('semilla-demo-v1:'||v_org::text,0));
-  v_marca := md5(v_org::text || ':semilla-demo-v1:marca-01')::uuid;
+  v_marca := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:marca-01') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
   IF EXISTS (SELECT 1 FROM bitacora_auditoria WHERE id=v_marca) THEN
     IF NOT EXISTS (SELECT 1 FROM bitacora_auditoria WHERE id=v_marca
       AND accion='SEED_DEMO_SQL_01' AND entidad_id=v_org AND nombre_entidad='semilla_demo_seed') THEN
@@ -44,17 +44,17 @@ BEGIN
     RAISE NOTICE 'Script 01 ya aplicado: se conserva toda edición posterior.';
     RETURN;
   END IF;
-  z_norte := md5(v_org::text || ':semilla-demo-v1:z_norte')::uuid;
-  z_sur := md5(v_org::text || ':semilla-demo-v1:z_sur')::uuid;
-  c_norte := md5(v_org::text || ':semilla-demo-v1:c_norte')::uuid;
-  c_sur := md5(v_org::text || ':semilla-demo-v1:c_sur')::uuid;
-  f_1 := md5(v_org::text || ':semilla-demo-v1:f_1')::uuid;
-  f_2 := md5(v_org::text || ':semilla-demo-v1:f_2')::uuid;
-  f_3 := md5(v_org::text || ':semilla-demo-v1:f_3')::uuid;
-  cap_1 := md5(v_org::text || ':semilla-demo-v1:cap_1')::uuid;
-  cap_2 := md5(v_org::text || ':semilla-demo-v1:cap_2')::uuid;
-  vision_1 := md5(v_org::text || ':semilla-demo-v1:vision_1')::uuid;
-  vision_2 := md5(v_org::text || ':semilla-demo-v1:vision_2')::uuid;
+  z_norte := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:z_norte') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  z_sur := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:z_sur') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  c_norte := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:c_norte') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  c_sur := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:c_sur') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  f_1 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:f_1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  f_2 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:f_2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  f_3 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:f_3') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  cap_1 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:cap_1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  cap_2 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:cap_2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  vision_1 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:vision_1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  vision_2 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:vision_2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
 
   SELECT id INTO STRICT v_hijo FROM parentescos WHERE nombre='Hijo/a' AND activo;
   SELECT id INTO STRICT v_conyuge FROM parentescos WHERE nombre='Cónyuge' AND activo;
@@ -92,7 +92,7 @@ BEGIN
 
   -- Personas sin documentos de identidad, teléfonos ni correos de personas reales.
   INSERT INTO personas(id,primer_nombre,primer_apellido,segundo_apellido,fecha_nacimiento,ocupacion,estado_civil)
-  SELECT md5(v_org::text||':semilla-demo-v1:persona-'||v.clave)::uuid,v.nombre,v.apellido,v.segundo,
+  SELECT overlay(overlay(md5(v_org::text||':semilla-demo-v1:persona-'||v.clave) placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid,v.nombre,v.apellido,v.segundo,
     v.nacimiento,v.ocupacion,v.civil
   FROM (VALUES
     ('11','Lucía','Rivera','DEMO Alba',DATE '1991-04-12','Comerciante','CASADA'),
@@ -107,7 +107,7 @@ BEGIN
   ) v(clave,nombre,apellido,segundo,nacimiento,ocupacion,civil);
 
   INSERT INTO miembros_familia(familia_id,persona_id,parentesco_id,es_jefe_hogar,referente_tipo,asiste_escuela,grado_estudio_id)
-  SELECT v.familia,md5(v_org::text||':semilla-demo-v1:persona-'||v.clave)::uuid,
+  SELECT v.familia,overlay(overlay(md5(v_org::text||':semilla-demo-v1:persona-'||v.clave) placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid,
     CASE v.tipo WHEN 'CONYUGE' THEN v_conyuge WHEN 'HIJO' THEN v_hijo ELSE NULL END,
     v.tipo='MADRE',CASE WHEN v.tipo='MADRE' THEN 'MADRE' ELSE NULL END,
     v.tipo='HIJO',CASE WHEN v.tipo='HIJO' THEN

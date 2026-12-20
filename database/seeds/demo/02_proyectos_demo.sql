@@ -47,7 +47,7 @@ BEGIN
   END IF;
   -- Serializar los tres scripts por tenant; no bloquear otros tenants.
   PERFORM pg_advisory_xact_lock(hashtextextended('semilla-demo-v1:'||v_org::text,0));
-  v_marca := md5(v_org::text || ':semilla-demo-v1:marca-02')::uuid;
+  v_marca := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:marca-02') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
   IF EXISTS (SELECT 1 FROM bitacora_auditoria WHERE id=v_marca) THEN
     IF NOT EXISTS (SELECT 1 FROM bitacora_auditoria WHERE id=v_marca
       AND accion='SEED_DEMO_SQL_02' AND entidad_id=v_org AND nombre_entidad='semilla_demo_seed') THEN
@@ -57,32 +57,32 @@ BEGIN
     RETURN;
   END IF;
 
-  IF NOT EXISTS (SELECT 1 FROM bitacora_auditoria WHERE id=md5(v_org::text || ':semilla-demo-v1:marca-01')::uuid
+  IF NOT EXISTS (SELECT 1 FROM bitacora_auditoria WHERE id=overlay(overlay(md5(v_org::text || ':semilla-demo-v1:marca-01') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid
     AND accion='SEED_DEMO_SQL_01' AND entidad_id=v_org AND nombre_entidad='semilla_demo_seed') THEN
     RAISE EXCEPTION 'Ejecuta primero el script 01.';
   END IF;
-  z_norte := md5(v_org::text || ':semilla-demo-v1:z_norte')::uuid;
-  z_sur := md5(v_org::text || ':semilla-demo-v1:z_sur')::uuid;
-  c_norte := md5(v_org::text || ':semilla-demo-v1:c_norte')::uuid;
-  c_sur := md5(v_org::text || ':semilla-demo-v1:c_sur')::uuid;
-  f_1 := md5(v_org::text || ':semilla-demo-v1:f_1')::uuid;
-  f_2 := md5(v_org::text || ':semilla-demo-v1:f_2')::uuid;
-  f_3 := md5(v_org::text || ':semilla-demo-v1:f_3')::uuid;
-  p_1 := md5(v_org::text || ':semilla-demo-v1:p_1')::uuid;
-  p_2 := md5(v_org::text || ':semilla-demo-v1:p_2')::uuid;
-  d_1 := md5(v_org::text || ':semilla-demo-v1:d_1')::uuid;
-  d_2 := md5(v_org::text || ':semilla-demo-v1:d_2')::uuid;
-  b_1 := md5(v_org::text || ':semilla-demo-v1:b_1')::uuid;
-  b_2 := md5(v_org::text || ':semilla-demo-v1:b_2')::uuid;
-  a_11 := md5(v_org::text || ':semilla-demo-v1:a_11')::uuid;
-  a_12 := md5(v_org::text || ':semilla-demo-v1:a_12')::uuid;
-  a_13 := md5(v_org::text || ':semilla-demo-v1:a_13')::uuid;
-  a_21 := md5(v_org::text || ':semilla-demo-v1:a_21')::uuid;
-  a_22 := md5(v_org::text || ':semilla-demo-v1:a_22')::uuid;
-  a_23 := md5(v_org::text || ':semilla-demo-v1:a_23')::uuid;
-  pf_1 := md5(v_org::text || ':semilla-demo-v1:pf_1')::uuid;
-  pf_2 := md5(v_org::text || ':semilla-demo-v1:pf_2')::uuid;
-  pf_3 := md5(v_org::text || ':semilla-demo-v1:pf_3')::uuid;
+  z_norte := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:z_norte') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  z_sur := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:z_sur') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  c_norte := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:c_norte') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  c_sur := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:c_sur') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  f_1 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:f_1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  f_2 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:f_2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  f_3 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:f_3') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  p_1 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:p_1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  p_2 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:p_2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  d_1 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:d_1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  d_2 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:d_2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  b_1 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:b_1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  b_2 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:b_2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  a_11 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:a_11') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  a_12 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:a_12') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  a_13 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:a_13') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  a_21 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:a_21') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  a_22 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:a_22') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  a_23 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:a_23') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  pf_1 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:pf_1') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  pf_2 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:pf_2') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
+  pf_3 := overlay(overlay(md5(v_org::text || ':semilla-demo-v1:pf_3') placing '3' from 13 for 1) placing '8' from 17 for 1)::uuid;
 
   -- No reutilizar IDs huérfanos ni relaciones movidas a otro tenant.
   IF (SELECT count(*) FROM comunidades WHERE organizacion_id=v_org AND activo AND

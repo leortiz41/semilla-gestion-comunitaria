@@ -25,6 +25,10 @@ for(const f of files) await run(f);
 const tables=['zonas','comunidades','familias','personas','miembros_familia','proyectos','donantes','brigadas_donantes','actividades_programadas','perfiles_familia','asignaciones_familias_brigadas','proveedores','personal_contratado','avances_proyecto','solicitudes_pago','pagos','evidencias','evidencias_desembolso','notificaciones_internas'];
 const counts=async()=>Object.fromEntries(await Promise.all(tables.map(async t=>[t,Number((await db.query('SELECT count(*) AS n FROM '+t)).rows[0].n)])));
 const first=await counts(); console.log('RESULTADOS',first);
+for(const t of ['zonas','comunidades','familias','personas','proyectos','donantes','brigadas_donantes','actividades_programadas','proveedores','personal_contratado','avances_proyecto','solicitudes_pago']) {
+ const {rows}=await db.query('SELECT id::text FROM '+t);
+ for(const {id} of rows) assert.match(id,/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+}
 assert.deepEqual(Object.values(first),[3,2,3,11,9,2,2,2,6,3,3,2,2,2,4,0,0,0,0]);
 await db.exec("UPDATE proyectos SET nombre='Edición conservada' WHERE nombre LIKE 'DEMO | Viviendas%'");
 for(const f of files) await run(f);
