@@ -248,9 +248,6 @@ function App() {
       setUsuario(sesion.usuario);
       setMensaje('La sesión se renovó correctamente.');
     } catch (err) {
-      setAccessToken(null);
-      setUsuario(null);
-      setVista('login');
       setError(err instanceof Error ? err.message : 'No fue posible renovar la sesión.');
     } finally {
       setProcesando(false);

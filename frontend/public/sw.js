@@ -1,4 +1,4 @@
-const CACHE = 'semilla-offline-v1';
+const CACHE = 'semilla-offline-online-v3';
 const OFFLINE = '/offline.html';
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -17,7 +17,7 @@ self.addEventListener('fetch', event => {
   const request = event.request;
   const url = new URL(request.url);
   if (request.method !== 'GET' || request.mode !== 'navigate' ||
-      url.origin !== self.location.origin || /^\/api(?:\/|$)/.test(url.pathname)) return;
+      url.origin !== self.location.origin || request.headers.has('Authorization') || /^\/api(?:\/|$)/.test(url.pathname)) return;
   event.respondWith(fetch(request).catch(async () =>
     (await (await caches.open(CACHE)).match(OFFLINE)) || Response.error()
   ));

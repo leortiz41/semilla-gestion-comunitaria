@@ -159,3 +159,7 @@ Cada semana deberá dejar evidencia verificable en GitHub mediante:
 ## Criterio de éxito del MVP
 
 El MVP será exitoso cuando un usuario autorizado pueda iniciar sesión, registrar una comunidad y una familia, asociarlas a un proyecto o actividad, vincular recursos/evidencias y posteriormente consultar la trazabilidad básica de esa intervención desde una aplicación web desplegada públicamente.
+
+## Evolución posterior al MVP
+
+- [Propuesta de experiencia offline-first integrada](propuestas/experiencia-offline-integrada.md): reutilizar los módulos habituales, cifrado local y sincronización segura, con implementación aplazada. El piloto experimental se retira del producto; se conserva su aprendizaje como antecedente.

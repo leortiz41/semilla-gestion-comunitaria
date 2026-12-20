@@ -1,9 +1,10 @@
+import { fetchConSesion } from '../../infraestructura/autenticacion/clienteSesion';
 import Boton from '../../shared/componentes/boton/Boton';
 import { useEffect, useState } from 'react';
 const API=import.meta.env.VITE_API_URL||'http://localhost:3000/api';
 type Brigada={id:string;donante:string;lider:string;asignada:boolean};
 async function pedir<T>(ruta:string,token:string,opciones:RequestInit={}):Promise<T>{
-  const respuesta=await fetch(`${API}/familias${ruta}`,{
+  const respuesta=await fetchConSesion(`${API}/familias${ruta}`,{
     ...opciones,headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json',...opciones.headers},cache:'no-store',
   });
   if(!respuesta.ok){

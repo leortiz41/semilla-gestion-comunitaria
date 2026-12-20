@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../../infraestructura/autenticacion/clienteSesion';
 import {useEffect,useId,useState,type KeyboardEvent} from 'react';
 import {createPortal} from 'react-dom';
 import {ArrowRight,Search,X} from 'lucide-react';
@@ -34,7 +35,7 @@ export default function BuscadorGlobal({token,modulos,buscarRegistros,onElegir}:
   const control=new AbortController();
   const espera=setTimeout(async()=>{
    try{
-    const r=await fetch(API+'/busqueda?'+new URLSearchParams({q:consulta}),{headers:{Authorization:'Bearer '+token},signal:control.signal,cache:'no-store'});
+    const r=await fetchConSesion(API+'/busqueda?'+new URLSearchParams({q:consulta}),{headers:{Authorization:'Bearer '+token},signal:control.signal,cache:'no-store'});
     if(!r.ok)throw Error('No se pudieron consultar los registros.');
     const datos=await r.json() as {resultados:RegistroBusqueda[]};
     if(!control.signal.aborted)setRespuesta({q:consulta,token,registros:datos.resultados,error:''});

@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../infraestructura/autenticacion/clienteSesion';
 import { useEffect, useMemo, useState } from 'react';
 import '../../estilos/modulos/matrizAccesos.css';
 
@@ -30,7 +31,7 @@ export default function PanelPermisosTenant({token,organizacionId,nombreOrganiza
     setDatos(null);setSeleccion('');setHabilitados([]);
     setRolSeleccionado('');setRolHabilitados([]);
     setError('');setMensaje('');
-    fetch(base,{headers:{Authorization:'Bearer '+token},cache:'no-store'})
+    fetchConSesion(base,{headers:{Authorization:'Bearer '+token},cache:'no-store'})
       .then(async r=>{
         const respuesta=await r.json();
         if(!r.ok)throw Error(respuesta.message||'No fue posible consultar los permisos.');
@@ -70,7 +71,7 @@ export default function PanelPermisosTenant({token,organizacionId,nombreOrganiza
     if(!window.confirm('¿Aplicar los permisos del rol '+rol.nombre+' únicamente en '+nombreOrganizacion+'? El cambio afectará a todas las cuentas de este rol en ese tenant.'))return;
     setOcupado(true);setError('');setMensaje('');
     try{
-      const respuesta=await fetch(base+'/roles/'+encodeURIComponent(rol.nombre)+'/permisos',{
+      const respuesta=await fetchConSesion(base+'/roles/'+encodeURIComponent(rol.nombre)+'/permisos',{
         method:'PUT',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
         body:JSON.stringify({permisos:rolHabilitados}),
       });
@@ -87,7 +88,7 @@ export default function PanelPermisosTenant({token,organizacionId,nombreOrganiza
     if(!window.confirm('¿Actualizar permisos individuales de '+cuenta.email+' en '+nombreOrganizacion+'?'))return;
     setOcupado(true);setError('');setMensaje('');
     try{
-      const respuesta=await fetch(base+'/cuentas/'+encodeURIComponent(cuenta.id)+'/permisos',{
+      const respuesta=await fetchConSesion(base+'/cuentas/'+encodeURIComponent(cuenta.id)+'/permisos',{
         method:'PUT',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
         body:JSON.stringify({permisos:habilitados}),
       });

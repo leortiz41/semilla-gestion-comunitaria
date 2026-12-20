@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../infraestructura/autenticacion/clienteSesion';
 import {useModalTeclado} from '../../shared/componentes/modal-operativo/useModalTeclado';
 import Boton from '../../shared/componentes/boton/Boton';
 import TarjetaIndicador from '../../shared/componentes/tarjeta-indicador/TarjetaIndicador';
@@ -45,7 +46,7 @@ const vacia: DatosFamilia = {
 };
 
 async function solicitar<T>(ruta: string, token: string, opciones: RequestInit = {}): Promise<T> {
-  const respuesta = await fetch(`${API}/familias${ruta}`, {
+  const respuesta = await fetchConSesion(`${API}/familias${ruta}`, {
     ...opciones,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...opciones.headers },
     cache: 'no-store',

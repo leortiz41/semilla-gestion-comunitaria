@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../infraestructura/autenticacion/clienteSesion';
 import { useEffect, useState } from 'react';
 import MapaReactFlow from './componentes/MapaReactFlow';
 import { obtenerProyectosDonante, type ProyectoDonante } from '../../lib/api';
@@ -41,11 +42,11 @@ export default function PaginaMapaDonante({ token, usuarioId }: { token: string;
     setBrigadas([]);
     setSeleccion(null);
     Promise.all([
-      fetch(`${API}/donantes/mapa/proyectos/${encodeURIComponent(proyectoId)}`, {
+      fetchConSesion(`${API}/donantes/mapa/proyectos/${encodeURIComponent(proyectoId)}`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: 'no-store',
       }),
-      fetch(`${API}/donantes/mapa/proyectos/${encodeURIComponent(proyectoId)}/familias`, {
+      fetchConSesion(`${API}/donantes/mapa/proyectos/${encodeURIComponent(proyectoId)}/familias`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: 'no-store',
       }),

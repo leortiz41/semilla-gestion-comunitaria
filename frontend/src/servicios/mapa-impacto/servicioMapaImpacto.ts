@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../infraestructura/autenticacion/clienteSesion';
 const API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
 export interface ProyectoMapa {
@@ -27,7 +28,7 @@ export interface DetalleImpacto {
 }
 
 async function consultar<T>(ruta: string, token: string): Promise<T> {
-  const respuesta = await fetch(`${API}/mapa-impacto${ruta}`, {
+  const respuesta = await fetchConSesion(`${API}/mapa-impacto${ruta}`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!respuesta.ok) {
@@ -78,7 +79,7 @@ export async function guardarPreferenciasMapa(
   tipo: 'paneles' | 'nodos',
   valor: PosicionPanelMapa[] | PosicionesNodosMapa,
 ): Promise<void> {
-  const respuesta = await fetch(
+  const respuesta = await fetchConSesion(
     `${API}/mapa-impacto/proyectos/${encodeURIComponent(proyectoId)}/preferencias`, {
       method: 'PATCH',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },

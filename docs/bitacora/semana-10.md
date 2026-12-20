@@ -109,3 +109,7 @@ Para cerrar la entrega académica corresponde integrar esta bitácora a `main`, 
 - Presentación: https://semilla-gestion-comunitaria.vercel.app/presentacion.html
 - Repositorio: https://github.com/leortiz41/semilla-gestion-comunitaria
 - Token académico: `LEARN-CAP-4EC8DB14`
+
+## Anotación posterior — piloto PWA
+
+Se exploró un piloto de trabajo sin conexión en una pantalla independiente. Tras revisar la experiencia de uso se decidió retirarlo de develop y aplazar el trabajo offline integrado en los formularios habituales. Se conservan la instalación PWA, el aviso de desconexión, la [propuesta futura](../propuestas/experiencia-offline-integrada.md) y el [ADR 007 histórico](../decisiones/007-trabajo-campo-sin-conexion.md). No se modifican reglas de negocio ni datos del servidor.

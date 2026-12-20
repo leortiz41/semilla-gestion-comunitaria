@@ -1,3 +1,4 @@
+import { fetchConSesion } from '../../infraestructura/autenticacion/clienteSesion';
 import {confirmarDescarteFormulario} from '../../shared/componentes/modal-operativo/tecladoModal';
 import {useModalTeclado} from '../../shared/componentes/modal-operativo/useModalTeclado';
 import Boton from '../../shared/componentes/boton/Boton';
@@ -77,7 +78,7 @@ const mostrarSiNo=(v:boolean|null)=>v===null?'Sin determinar':v?'Sí':'No';
 const aSiNo = (v: boolean | null) => v === null ? '' : v ? 'si' : 'no';
 
 async function pedir<T>(ruta: string, token: string, opciones: RequestInit = {}): Promise<T> {
-  const respuesta = await fetch(`${API}/familias${ruta}`, {
+  const respuesta = await fetchConSesion(`${API}/familias${ruta}`, {
     ...opciones,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...opciones.headers },
     cache: 'no-store',
